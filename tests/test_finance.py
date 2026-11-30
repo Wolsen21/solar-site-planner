@@ -61,6 +61,37 @@ def _self_use_curve():
     return p
 
 
+def _with(**kw):
+    p = sample_project()
+    p["finance_inputs"].update(kw)
+    return p
+
+
+TE = "Tax equity partnership flip"
+
+
+def _ptc_transfer():
+    return _with(pv_credit_type="PTC", tax_structure="Transfer")
+
+
+def _itc_te():
+    return _with(pv_credit_type="ITC", tax_structure=TE)
+
+
+def _ptc_te():
+    return _with(pv_credit_type="PTC", tax_structure=TE)
+
+
+def _none_sl():
+    return _with(incentive_regime="None", depreciation_method="Straight-line (years)",
+                 depreciation_years=20, currency="EUR")
+
+
+def _te_need_cap():
+    return _with(tax_structure=TE, pv_credit_type="PTC", te_max_pct_of_cost=95.0,
+                 te_target_irr_pct=3.0)
+
+
 VARIANTS = {
     "sample": _sample,
     "no_storage": _no_storage,
@@ -68,6 +99,11 @@ VARIANTS = {
     "fixed_tilt": _fixed_tilt,
     "zero_debt": _zero_debt,
     "self_use_curve": _self_use_curve,
+    "ptc_transfer": _ptc_transfer,
+    "te_need_cap": _te_need_cap,
+    "itc_te": _itc_te,
+    "ptc_te": _ptc_te,
+    "none_sl": _none_sl,
 }
 
 
@@ -176,6 +212,116 @@ def test_self_use_and_merchant_curve():
     assert (df["land_lease"] == 0).all()
 
 
+def test_ptc_transfer():
+    base = run_finance(sample_project())["summary"]
+    out = run_finance(_ptc_transfer())
+    s, df = out["summary"], out["annual"]
+    _check_invariants(out)
+    assert s["credit_type"] == "PTC + ITC (BESS)"
+    # ITC only on BESS-allocated capex: 280 x 120,000 x (1 + 4% + 5%)
+    assert s["itc_amount"] == pytest.approx(0.30 * 0.95 * 280 * 120_000 * 1.09)
+    assert df["ptc"].iloc[0] == pytest.approx(172_000 * 27.5)
+    assert df["ptc"].iloc[1] == pytest.approx(172_000 * 0.995 * 27.5 * 1.02)
+    assert (df["ptc"].iloc[10:] == 0).all()
+    assert s["ptc_total_nominal"] == pytest.approx(df["ptc"].sum())
+    assert df["ptc_proceeds"].iloc[0] == pytest.approx(0.95 * df["ptc"].iloc[0])
+    assert s["depreciable_basis"] > base["depreciable_basis"]   # smaller ITC haircut
+    assert s["term_debt"] == pytest.approx(base["term_debt"])   # sizing on CFADS only
+    assert s["te_investment"] == 0 and s["te_irr"] is None
+
+
+def test_ptc_adders():
+    s0 = run_finance(_ptc_transfer())["annual"]["ptc"].iloc[0]
+    p = _ptc_transfer()
+    p["finance_inputs"].update(itc_energy_community=True, itc_domestic_content=True)
+    out = run_finance(p)
+    assert out["annual"]["ptc"].iloc[0] == pytest.approx(s0 * 1.2)
+    assert out["summary"]["itc_rate"] == pytest.approx(0.50)
+
+
+def test_itc_tax_equity():
+    out = run_finance(_itc_te())
+    s, df = out["summary"], out["annual"]
+    _check_invariants(out)
+    assert s["tax_structure"] == TE and s["itc_proceeds"] == 0
+    assert s["te_flip_year"] == 6
+    assert s["te_irr"] == pytest.approx(0.07, abs=1e-6)
+    assert s["te_investment"] > 0.99 * s["itc_amount"] / 1.07   # at least the ITC
+    assert s["sponsor_equity"] == pytest.approx(
+        s["total_project_cost"] - s["term_debt"] - s["te_investment"])
+    assert df["te_tax_alloc"].iloc[0] == pytest.approx(0.99)
+    assert df["te_tax_alloc"].iloc[6] == pytest.approx(0.05)
+    assert df["te_cash_alloc"].iloc[0] == pytest.approx(0.10)
+    assert s["sponsor_equity_irr"] == s["equity_irr"]
+
+
+def test_ptc_tax_equity():
+    out = run_finance(_ptc_te())
+    s, df = out["summary"], out["annual"]
+    _check_invariants(out)
+    assert s["te_flip_year"] == 11
+    assert df["te_credits"].iloc[1] == pytest.approx(0.99 * df["ptc"].iloc[1])
+    # sample: the 45%-of-cost cap binds, so TE earns more than its target
+    assert s["te_binding_constraint"] == "Max % of project cost"
+    assert s["te_investment"] == pytest.approx(0.45 * s["total_project_cost"])
+    assert s["te_irr"] > 0.07
+    assert any("Tax equity investment limited" in w for w in s["warnings"])
+    # lift the cap -> TE sized at its target IRR
+    p = _ptc_te()
+    p["finance_inputs"]["te_max_pct_of_cost"] = 100.0
+    s2 = run_finance(p)["summary"]
+    assert s2["te_binding_constraint"] == "Target-IRR NPV"
+    assert s2["te_irr"] == pytest.approx(0.07, abs=1e-6)
+    # explicit flip year overrides the auto default
+    p = _ptc_te()
+    p["finance_inputs"]["te_flip_year"] = 8
+    assert run_finance(p)["summary"]["te_flip_year"] == 8
+
+
+def test_tax_equity_backleverage_and_equity_floor():
+    base = run_finance(sample_project())["summary"]
+    out = run_finance(_itc_te())
+    s, df = out["summary"], out["annual"]
+    # debt is back-leverage behind TE: sized on (1 - TE cash share) x CFADS
+    assert s["term_debt"] < base["term_debt"]
+    assert df["lender_cfads_share"].iloc[0] == pytest.approx(0.90)
+    assert s["min_dscr"] == pytest.approx(1.30)
+    assert df["dscr"].iloc[0] == pytest.approx(0.9 * df["cfads"].iloc[0] / df["debt_service"].iloc[0])
+    assert df["te_cash"].iloc[0] == pytest.approx(0.10 * df["cfads"].iloc[0])
+    # an aggressive TE (low target, high cap) is limited by the funding need: equity floors at 0
+    out = run_finance(_te_need_cap())
+    s = out["summary"]
+    assert s["te_binding_constraint"] == "Remaining funding need"
+    assert s["sponsor_equity"] == pytest.approx(0.0, abs=1e-3)
+    assert s["sponsor_equity"] >= -1e-6
+    assert any("Sponsor equity is" in w for w in s["warnings"])
+
+
+def test_warnings_empty_for_sample():
+    assert run_finance(sample_project())["summary"]["warnings"] == []
+
+
+def test_no_incentives_straight_line():
+    out = run_finance(_none_sl())
+    s, df = out["summary"], out["annual"]
+    _check_invariants(out)
+    assert s["credit_type"] == "None"
+    assert s["itc_amount"] == 0 and s["ptc_total_nominal"] == 0 and s["itc_proceeds"] == 0
+    assert df["depreciation"].iloc[0] == pytest.approx(s["depreciable_basis"] / 20)
+    assert df["depreciation"].iloc[19] == pytest.approx(s["depreciable_basis"] / 20)
+    assert df["depreciation"].iloc[20] == 0
+    assert s["currency"] == "EUR"
+    assert s["equity_irr"] < run_finance(sample_project())["summary"]["equity_irr"]
+
+
+def test_legacy_itc_monetization_self_use():
+    p = sample_project()
+    p["finance_inputs"]["itc_monetization"] = "Self-use"
+    assert run_finance(p)["summary"]["tax_structure"] == "Self-use"
+    p["finance_inputs"].pop("tax_structure")
+    assert run_finance(p)["summary"]["tax_structure"] == "Self-use"
+
+
 def test_bad_case():
     with pytest.raises(ValueError):
         run_finance(sample_project(), "P95")
@@ -196,6 +342,8 @@ XL_NAMES = {
     "project_irr_pre_tax": "project_irr_pre_tax", "project_irr_after_tax": "project_irr_after_tax",
     "min_dscr": "min_dscr", "avg_dscr": "avg_dscr", "lcoe_mwh": "lcoe_mwh",
     "year1_revenue": "year1_revenue", "year1_ebitda": "year1_ebitda",
+    "ptc_total_nominal": "ptc_total", "te_investment": "te_investment", "te_irr": "te_irr",
+    "te_binding_constraint": "te_binding", "credit_type": "credit_type",
 }
 
 
@@ -216,6 +364,8 @@ def _named_value(wb, name):
 @pytest.mark.parametrize("variant,case", [
     ("sample", "P50"), ("sample", "P90"), ("no_storage", "P50"), ("merchant_only", "P50"),
     ("fixed_tilt", "P50"), ("zero_debt", "P50"), ("self_use_curve", "P75"),
+    ("ptc_transfer", "P50"), ("itc_te", "P50"), ("ptc_te", "P90"), ("none_sl", "P50"),
+    ("te_need_cap", "P50"),
 ])
 def test_excel_matches_python(tmp_path, variant, case):
     from openpyxl import load_workbook
@@ -245,6 +395,9 @@ def test_excel_matches_python(tmp_path, variant, case):
     s = run_finance(project, case)["summary"]
     for key, name in XL_NAMES.items():
         py, xl = s[key], _named_value(wb, name)
+        if isinstance(py, str):
+            assert xl == py, (key, py, xl)
+            continue
         if py is None or (isinstance(py, float) and math.isnan(py)):
             assert xl in ("n/a", None, ""), (key, xl)
             continue

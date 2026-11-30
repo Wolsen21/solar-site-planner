@@ -65,6 +65,24 @@ DEFAULT_FINANCE = {
     "itc_transfer_price": 0.92,       # $ received per $1 of credit
     "tax_rate_pct": 25.0,             # combined federal + state
     "macrs_bonus_pct": 0.0,           # bonus depreciation % (2025 law phase-down; default 0)
+    "incentive_regime": "US IRA",     # "US IRA" | "None" (no ITC/PTC, e.g. non-US projects)
+    "pv_credit_type": "ITC",          # "ITC" | "PTC" for the PV portion (BESS always ITC)
+    "ptc_rate_mwh": 27.5,             # PTC $/MWh year 1 (prevailing wage, inflation-adjusted)
+    "ptc_escalator_pct": 2.0,         # annual PTC inflation adjustment
+    "ptc_term_yrs": 10,
+    "ptc_transfer_price": 0.95,       # $ received per $1 of PTC when transferred
+    "tax_structure": "Transfer",      # "Transfer" | "Tax equity partnership flip" | "Self-use"
+                                      # (supersedes itc_monetization when present)
+    "te_target_irr_pct": 7.0,         # tax equity after-tax target IRR (sizes the investment)
+    "te_flip_year": None,             # last pre-flip operating year; None = auto (ITC 6, PTC 11)
+    "te_pre_flip_alloc_pct": 99.0,    # tax-equity share of taxable income/loss and credits pre-flip
+    "te_pre_flip_cash_pct": 10.0,     # tax-equity share of cash after debt service pre-flip
+    "te_post_flip_pct": 5.0,          # tax-equity share of tax items and cash after the flip
+    "te_max_pct_of_cost": 45.0,       # cap on TE investment as % of total project cost
+    "equity_warning_pct": 10.0,       # flag when sponsor equity < this % of total project cost
+    "depreciation_method": "5-yr MACRS",   # "5-yr MACRS" | "Straight-line (years)"
+    "depreciation_years": 20,         # used when depreciation_method is straight-line
+    "currency": "USD",                # label only (Excel headers / units)
 
     # Construction financing
     "construction_loan_pct": 80.0,    # % of construction costs funded by construction loan

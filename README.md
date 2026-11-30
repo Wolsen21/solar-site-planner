@@ -12,6 +12,18 @@ model, and exports:
 * **CIM**: a one-page investment teaser plus a project overview, as a PDF and an editable Word file.
 * **Layout GeoJSON** (opens in Google Earth Pro / QGIS) and a project JSON.
 
+**v2 adds:**
+* Basic and Advanced option panels on the main page.
+* A tax structure choice before you generate the model: ITC or PTC, monetized by transfer,
+  a tax equity partnership flip, or self-use. There is also a "None" incentive regime for
+  non-US projects, with straight-line depreciation.
+* Energy community lookup and domestic content (+10) adders.
+* Wetland and FEMA flood-zone exclusions.
+* A ranked interconnection picker with voltage-based gen-tie, POI and upgrade-risk costs.
+* A 3D view.
+* Historical merchant prices that you can turn into a merchant curve.
+* Worldwide locations: production comes from PVGIS when PVWatts doesn't cover the site.
+
 Example outputs are in `examples/`, for a ~890-acre demo site in Kings County, CA.
 
 ## Run it
@@ -55,6 +67,12 @@ to an offline estimate.
 | Solar production | NREL PVWatts v8 (NSRDB TMY), bifacial, backtracking for trackers | free key recommended |
 | Production fallback | Built-in table of ~75 US GHI reference points (approximate) | no |
 | Substations / lines | OSM via the Overpass API, then HIFLD transmission lines as a fallback | no |
+| Production outside the US | EU JRC PVGIS 5.3 | no |
+| Wetlands | USFWS National Wetlands Inventory; OSM wetland/water polygons elsewhere | no |
+| Flood zones | FEMA NFHL (Special Flood Hazard Areas), US only | no |
+| Energy communities | see `data/energy_community/SOURCE.md` | no |
+| Merchant history | see `data/merchant/SOURCE.md`; optional live `gridstatus` fetch | no |
+| 3D view | deck.gl TerrainLayer (AWS elevation + Esri imagery), or an offline DEM mesh | no |
 | Queue context | ISO/utility queue snapshots from `Wolsen21/QueueDashboard` (`data/queue/`) | no |
 
 ## Key assumptions (also printed in the app, the Excel model and the CIM)
@@ -97,9 +115,13 @@ examples/              sample Excel / CIM outputs
 
 ## Known limitations / next steps
 
-* No 3D rendering yet. The layout is drawn as 2D rows on the map.
+* The 3D view is a schematic (tables, containers, poles on the terrain), not a photoreal
+  render. If "Satellite terrain" shows blank (it needs unpkg.com plus the tile servers), switch
+  the Ground setting to "Elevation mesh".
 * Row layout is a scan-line fill with no road network, inverter blocks or string sizing.
 * Slope screening is 10–20 m DEM based. Get a survey before design.
-* Merchant prices are an input curve, not pulled from a market feed. A gridstatus / ISO LMP
-  hookup would be a natural next step.
-* Tax equity (partnership flip) is not modelled. Only transferability or self-use of the ITC.
+* The tax equity flip is a screening model. It is sized as the NPV of the investor's benefits at a
+  target IRR, capped at a % of cost, with fixed pre- and post-flip allocations. There are no
+  capital accounts, DRO or buyout.
+* Interconnection costs are voltage-class rules of thumb, not study results.
+* Flood screening is US-only. Wetland screening outside the US relies on OSM and is incomplete.

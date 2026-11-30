@@ -1,0 +1,34 @@
+iso,hub,year,avg_lmp,price_basis,value_type,source_id
+ERCOT,HB_NORTH,2025,37.33,STEO wholesale (RTO/ISO data; EIA describes 2025 hub prices as day-ahead),actual,EIA_STEO_NOV2026_T7A
+CAISO,SP15,2025,28.56,STEO wholesale (RTO/ISO data; EIA describes 2025 hub prices as day-ahead),actual,EIA_STEO_NOV2026_T7A
+ISONE,.H.INTERNAL_HUB,2025,75.58,STEO wholesale (RTO/ISO data; EIA describes 2025 hub prices as day-ahead),actual,EIA_STEO_NOV2026_T7A
+NYISO,ZONE_G_HUDSON_VL,2025,72.10,STEO wholesale (RTO/ISO data; EIA describes 2025 hub prices as day-ahead),actual,EIA_STEO_NOV2026_T7A
+PJM,WESTERN_HUB,2025,60.09,STEO wholesale (RTO/ISO data; EIA describes 2025 hub prices as day-ahead),actual,EIA_STEO_NOV2026_T7A
+MISO,ILLINOIS_HUB,2025,46.82,STEO wholesale (RTO/ISO data; EIA describes 2025 hub prices as day-ahead),actual,EIA_STEO_NOV2026_T7A
+SPP,SPP_SOUTH_HUB,2025,37.91,STEO wholesale (RTO/ISO data; EIA describes 2025 hub prices as day-ahead),actual,EIA_STEO_NOV2026_T7A
+SOUTHEAST,INTO_SOUTHERN,2025,41.41,STEO wholesale (SERC index),actual,EIA_STEO_NOV2026_T7A
+FLORIDA,FRCC,2025,44.60,STEO wholesale (FRCC index),actual,EIA_STEO_NOV2026_T7A
+WEST,MID_C,2025,45.57,STEO wholesale (Northwest index),actual,EIA_STEO_NOV2026_T7A
+WEST,PALO_VERDE,2025,31.43,STEO wholesale (Southwest index),actual,EIA_STEO_NOV2026_T7A
+ERCOT,HB_NORTH,2026,34.40,STEO wholesale,estimate (Jan-Oct actual + forecast),EIA_STEO_NOV2026_T7A
+CAISO,SP15,2026,26.66,STEO wholesale,estimate (Jan-Oct actual + forecast),EIA_STEO_NOV2026_T7A
+ISONE,.H.INTERNAL_HUB,2026,73.62,STEO wholesale,estimate (Jan-Oct actual + forecast),EIA_STEO_NOV2026_T7A
+NYISO,ZONE_G_HUDSON_VL,2026,77.48,STEO wholesale,estimate (Jan-Oct actual + forecast),EIA_STEO_NOV2026_T7A
+PJM,WESTERN_HUB,2026,87.97,STEO wholesale,estimate (Jan-Oct actual + forecast),EIA_STEO_NOV2026_T7A
+MISO,ILLINOIS_HUB,2026,55.13,STEO wholesale,estimate (Jan-Oct actual + forecast),EIA_STEO_NOV2026_T7A
+SPP,SPP_SOUTH_HUB,2026,35.99,STEO wholesale,estimate (Jan-Oct actual + forecast),EIA_STEO_NOV2026_T7A
+SOUTHEAST,INTO_SOUTHERN,2026,47.14,STEO wholesale,estimate (Jan-Oct actual + forecast),EIA_STEO_NOV2026_T7A
+FLORIDA,FRCC,2026,52.67,STEO wholesale,estimate (Jan-Oct actual + forecast),EIA_STEO_NOV2026_T7A
+WEST,MID_C,2026,36.80,STEO wholesale,estimate (Jan-Oct actual + forecast),EIA_STEO_NOV2026_T7A
+WEST,PALO_VERDE,2026,26.98,STEO wholesale,estimate (Jan-Oct actual + forecast),EIA_STEO_NOV2026_T7A
+ERCOT,HB_NORTH,2027,36.73,STEO wholesale,forecast,EIA_STEO_NOV2026_T7A
+CAISO,SP15,2027,31.21,STEO wholesale,forecast,EIA_STEO_NOV2026_T7A
+ISONE,.H.INTERNAL_HUB,2027,68.89,STEO wholesale,forecast,EIA_STEO_NOV2026_T7A
+NYISO,ZONE_G_HUDSON_VL,2027,65.89,STEO wholesale,forecast,EIA_STEO_NOV2026_T7A
+PJM,WESTERN_HUB,2027,90.00,STEO wholesale,forecast,EIA_STEO_NOV2026_T7A
+MISO,ILLINOIS_HUB,2027,50.29,STEO wholesale,forecast,EIA_STEO_NOV2026_T7A
+SPP,SPP_SOUTH_HUB,2027,33.71,STEO wholesale,forecast,EIA_STEO_NOV2026_T7A
+SOUTHEAST,INTO_SOUTHERN,2027,42.00,STEO wholesale,forecast,EIA_STEO_NOV2026_T7A
+FLORIDA,FRCC,2027,44.17,STEO wholesale,forecast,EIA_STEO_NOV2026_T7A
+WEST,MID_C,2027,33.64,STEO wholesale,forecast,EIA_STEO_NOV2026_T7A
+WEST,PALO_VERDE,2027,28.98,STEO wholesale,forecast,EIA_STEO_NOV2026_T7A

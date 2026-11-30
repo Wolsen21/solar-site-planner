@@ -5,13 +5,12 @@ Run:  streamlit run app.py
 from __future__ import annotations
 
 import base64
-import copy
 import io
 import json
 import os
-import tempfile
 from datetime import datetime
 
+import altair as alt
 import folium
 import numpy as np
 import pandas as pd
@@ -20,9 +19,20 @@ from folium.plugins import Draw, Fullscreen, Geocoder, MeasureControl
 from PIL import Image
 from streamlit_folium import st_folium
 
+import ui_options
+from core import environment as env
 from core import interconnect as ic
 from core import resource, site
-from core.schema import ASSUMPTION_NOTES, DEFAULT_FINANCE, TECHNOLOGIES
+from core.schema import ASSUMPTION_NOTES
+
+try:
+    from core import energy_community
+except Exception:  # noqa: BLE001
+    energy_community = None
+try:
+    from core import merchant
+except Exception:  # noqa: BLE001
+    merchant = None
 
 st.set_page_config(page_title="Solar Site Planner", page_icon="☀️", layout="wide")
 
@@ -33,143 +43,63 @@ DEMO_POLY = [[-119.812, 36.293], [-119.789, 36.292], [-119.786, 36.304],
              [-119.798, 36.309], [-119.813, 36.305], [-119.812, 36.293]]
 
 ss = st.session_state
-ss.setdefault("center", [36.30, -119.80])
-ss.setdefault("zoom", 14)
-ss.setdefault("polygon", None)          # list of [lon, lat]
-ss.setdefault("marker", None)           # user-placed BESS location [lon, lat]
-ss.setdefault("result", None)
-ss.setdefault("place", "")
-ss.setdefault("map_key", 0)
+for k, v in {"center": [36.30, -119.80], "zoom": 14, "polygon": None, "marker": None,
+             "result": None, "place": "", "map_key": 0}.items():
+    ss.setdefault(k, v)
+
+
+def fmt_m(x):
+    return f"${x / 1e6:,.1f}M" if isinstance(x, (int, float)) and x == x else "n/a"
+
+
+def fmt_pct(x):
+    return f"{x * 100:.1f}%" if isinstance(x, (int, float)) and x == x else "n/a"
 
 
 # ====================================================================================== sidebar
-def num(label, key, default, step=None, fmt=None, help=None, minv=None, maxv=None):
-    return st.number_input(label, value=default, step=step, format=fmt, help=help,
-                           key=key, min_value=minv, max_value=maxv)
-
-
 with st.sidebar:
     st.title("☀️ Site Planner")
     project_name = st.text_input("Project name", "Project Sunrise")
-
-    st.subheader("1 · Location")
-    q = st.text_input("Address, place, or 'lat, lon'", placeholder="e.g. Hanford, CA  or  36.30, -119.80")
+    st.subheader("Location")
+    q = st.text_input("Address, place, or 'lat, lon' (worldwide)",
+                      placeholder="e.g. Hanford, CA · Seville, Spain · 36.30, -119.80")
     c1, c2 = st.columns(2)
     if c1.button("Search", width="stretch") and q:
         try:
             g = ic.geocode(q)
             if g:
                 ss.center, ss.zoom, ss.place = [g["lat"], g["lon"]], 15, g["display_name"]
+                ss.map_key += 1
             else:
                 st.warning("Not found. Try 'lat, lon'.")
         except Exception as exc:  # noqa: BLE001
             st.error(f"Geocoder unavailable ({exc}). Enter coordinates as 'lat, lon'.")
     if c2.button("Load demo site", width="stretch"):
         ss.polygon, ss.center, ss.zoom, ss.result = DEMO_POLY, [36.30, -119.80], 15, None
+        ss.place, ss.marker = "Demo: Kings County, CA", None
         ss.map_key += 1
-        ss.place = "Demo: Kings County, CA"
+    if ss.place:
+        st.caption(f"📍 {ss.place}")
+    st.subheader("Keys (optional)")
+    nrel_key = st.text_input("NREL API key", type="password", value=os.environ.get("NREL_API_KEY", ""),
+                             help="Free at developer.nrel.gov/signup. Blank = DEMO_KEY (rate-limited). "
+                                  "Outside the US, PVGIS is used and needs no key.")
+    st.divider()
+    st.caption("Workflow: draw a site → Run analysis → review tabs → Exports. Basic and Advanced "
+               "options are on the main page.")
 
-    st.subheader("2 · Layout")
-    tech = st.radio("Technology", TECHNOLOGIES, index=1, horizontal=True)
-    is_tracker = tech.startswith("Single")
-    gcr = st.slider("Ground coverage ratio (GCR)", 0.20, 0.60, 0.35 if is_tracker else 0.45, 0.01,
-                    help="Collector width / row pitch. Trackers typically 0.30-0.40; fixed 0.40-0.55.")
-    tilt = st.slider("Fixed tilt angle (deg)", 5, 40, 25, disabled=is_tracker)
-    dc_ac = st.slider("DC/AC ratio", 1.00, 1.60, 1.30, 0.01)
-    module_w = st.number_input("Module rating (W)", 300, 800, 600, 5)
-    target_mwac = st.number_input("Target MWac (0 = fill site)", 0.0, 2000.0, 0.0, 5.0)
-    with st.expander("Site screening"):
-        slope_limit = st.slider("Max slope (%)", 2.0, 25.0, 10.0 if is_tracker else 15.0, 0.5,
-                                help="Typical: trackers ≤ 8-15% N-S, fixed tilt ≤ 15-20%.")
-        north_limit = st.slider("Max north-facing slope (%)", 1.0, 25.0, 5.0, 0.5,
-                                help="North-facing ground loses yield and needs wider pitch.")
-        setback = st.number_input("Perimeter setback (m)", 0.0, 300.0, 30.0, 5.0)
-        packing = st.slider("Packing factor (roads, pads, gaps)", 0.60, 1.00, 0.88, 0.01)
 
-    st.subheader("3 · Storage")
-    bess_on = st.checkbox("Include battery storage (BESS)", True)
-    bess_mw = st.number_input("BESS power (MW)", 0.0, 2000.0, 50.0, 5.0, disabled=not bess_on)
-    bess_h = st.number_input("Duration (hours)", 1.0, 12.0, 4.0, 0.5, disabled=not bess_on)
-    st.caption("Draw a **marker** on the map to fix the BESS/substation pad location; "
-               "otherwise it is placed nearest the interconnection.")
+# ====================================================================================== main
+st.title(project_name)
+st.caption("Screening-level solar + storage site planner. Placeholder assumptions are flagged ⚠️.")
 
-    st.subheader("4 · Production")
-    nrel_key = st.text_input("NREL API key (optional)", type="password",
-                             value=os.environ.get("NREL_API_KEY", ""),
-                             help="Free at developer.nrel.gov/signup. Blank = DEMO_KEY "
-                                  "(rate-limited), then offline fallback.")
-    use_api = st.checkbox("Use NREL PVWatts (online)", True)
-    losses = st.slider("PVWatts system losses (%)", 5.0, 25.0, 14.0, 0.5)
-    avail = st.slider("Availability (%)", 90.0, 100.0, 99.0, 0.1)
-    sig_iav = st.slider("Interannual variability σ (%)", 2.0, 10.0, 5.0, 0.1,
-                        help="Year-to-year GHI variability. NSRDB typically 3-6% in the US.")
-    sig_mod = st.slider("Model / data uncertainty σ (%)", 0.0, 10.0, 3.0, 0.1)
-
-    st.subheader("5 · Interconnection")
-    radius = st.slider("Search radius (km)", 5, 80, 25)
-    min_kv = st.selectbox("Minimum voltage (kV)", [34.5, 69, 115, 138, 230, 345], index=1)
-    manual_poi = st.text_input("Override POI ('lat, lon', optional)")
-
-    st.subheader("6 · Finance")
-    fin_in = copy.deepcopy(DEFAULT_FINANCE)
-    with st.expander("Revenue: PPA / merchant"):
-        fin_in["revenue_mode"] = st.selectbox("PV revenue", ["PPA then merchant", "Merchant only"])
-        fin_in["ppa_price_mwh"] = num("PPA price ($/MWh)", "ppa", 55.0, 1.0)
-        fin_in["ppa_escalator_pct"] = num("PPA escalator (%/yr)", "ppaesc", 2.0, 0.25)
-        fin_in["ppa_term_yrs"] = int(num("PPA term (yrs)", "ppaterm", 20, 1))
-        fin_in["merchant_price_mwh"] = num("Merchant capture price yr 1 ($/MWh)", "mp", 42.0, 1.0)
-        fin_in["merchant_escalator_pct"] = num("Merchant escalator (%/yr)", "mpesc", 2.0, 0.25)
-        curve = st.text_input("Merchant curve override ($/MWh by op. year, comma-sep, optional)")
-        if curve.strip():
-            try:
-                fin_in["merchant_curve"] = [float(x) for x in curve.split(",") if x.strip()]
-            except ValueError:
-                st.warning("Could not parse merchant curve; ignoring.")
-        fin_in["rec_price_mwh"] = num("REC value ($/MWh)", "rec", 3.0, 0.5)
-    with st.expander("Revenue: battery"):
-        fin_in["bess_revenue_mode"] = st.selectbox("BESS revenue", ["Tolling / capacity", "Merchant arbitrage"])
-        fin_in["bess_toll_per_kw_month"] = num("Toll / RA ($/kW-month)", "toll", 9.0, 0.5)
-        fin_in["bess_toll_term_yrs"] = int(num("Toll term (yrs)", "tollterm", 15, 1))
-        fin_in["bess_merchant_spread_mwh"] = num("Arbitrage spread ($/MWh)", "spread", 45.0, 1.0)
-        fin_in["bess_cycles_per_yr"] = int(num("Cycles / yr", "cyc", 330, 10))
-        fin_in["bess_rte_pct"] = num("Round-trip efficiency (%)", "rte", 86.0, 0.5)
-    with st.expander("Capex"):
-        fin_in["pv_capex_per_wdc"] = num("PV EPC ($/Wdc)", "pvcap", 1.05, 0.01, "%.2f")
-        fin_in["tracker_adder_per_wdc"] = num("Tracker adder ($/Wdc)", "trk", 0.08, 0.01, "%.2f")
-        fin_in["bess_capex_per_kwh"] = num("BESS installed ($/kWh)", "bcap", 280.0, 5.0)
-        fin_in["interconnection_fixed"] = num("Interconnection / network upgrades ($)", "icx", 3_000_000.0, 250_000.0, "%.0f")
-        fin_in["gen_tie_per_mile"] = num("Gen-tie ($/mile)", "gt", 1_500_000.0, 100_000.0, "%.0f")
-        fin_in["dev_cost_pct"] = num("Development costs (% of hard)", "dev", 4.0, 0.5)
-        fin_in["contingency_pct"] = num("Contingency (% of hard)", "cont", 5.0, 0.5)
-    with st.expander("Opex"):
-        fin_in["pv_opex_per_kwdc_yr"] = num("PV O&M ($/kWdc-yr)", "pvom", 16.0, 0.5)
-        fin_in["bess_opex_per_kwh_yr"] = num("BESS O&M ($/kWh-yr)", "bom", 7.0, 0.5)
-        fin_in["bess_augmentation_per_kwh_yr"] = num("BESS augmentation reserve ($/kWh-yr)", "aug", 3.0, 0.5)
-        fin_in["land_lease_per_acre_yr"] = num("Land lease ($/acre-yr)", "lease", 900.0, 50.0)
-        fin_in["property_tax_pct_capex"] = num("Property tax (% capex/yr)", "ptax", 0.5, 0.05)
-        fin_in["opex_escalator_pct"] = num("Opex escalator (%/yr)", "opesc", 2.5, 0.25)
-        fin_in["degradation_pct"] = num("PV degradation (%/yr)", "deg", 0.5, 0.05)
-    with st.expander("ITC & tax"):
-        fin_in["itc_pct"] = num("ITC base rate (%)", "itc", 30.0, 1.0)
-        fin_in["itc_energy_community"] = st.checkbox("Energy community adder (+10%)")
-        fin_in["itc_domestic_content"] = st.checkbox("Domestic content adder (+10%)")
-        fin_in["itc_eligible_pct"] = num("ITC-eligible share of capex (%)", "elig", 95.0, 1.0)
-        fin_in["itc_transfer_price"] = num("Transfer price ($ per $1 credit)", "tp", 0.92, 0.01, "%.2f")
-        fin_in["tax_rate_pct"] = num("Tax rate (%)", "tax", 25.0, 0.5)
-    with st.expander("Debt"):
-        fin_in["construction_months"] = int(num("Construction period (months)", "cm", 12, 1))
-        fin_in["construction_loan_pct"] = num("Construction loan (% of costs)", "clp", 80.0, 1.0)
-        fin_in["construction_loan_rate_pct"] = num("Construction loan rate (%)", "clr", 7.5, 0.25)
-        fin_in["debt_rate_pct"] = num("Term debt rate (%)", "dr", 6.25, 0.25)
-        fin_in["debt_tenor_yrs"] = int(num("Term debt tenor (yrs)", "ten", 18, 1))
-        fin_in["dscr_target_p50"] = num("Target DSCR on P50", "d50", 1.30, 0.05, "%.2f")
-        fin_in["dscr_target_p99"] = num("Target DSCR on P99", "d99", 1.00, 0.05, "%.2f")
-        fin_in["max_gearing_pct"] = num("Max gearing (%)", "gear", 75.0, 1.0)
-    with st.expander("Timing & returns"):
-        fin_in["cod_year"] = int(num("COD year", "cod", 2028, 1))
-        fin_in["project_life_yrs"] = int(num("Project life (yrs)", "life", 35, 1))
-        fin_in["discount_rate_pct"] = num("Equity discount rate (%)", "disc", 8.0, 0.25)
-    case = st.selectbox("Energy case for finance", ["P50", "P75", "P90", "P99"])
+res = ss.result
+ctx_us = res["us"] if res else True
+opts = ui_options.render({"us": ctx_us, "ec": res.get("ec") if res else None})
+fin_in = opts["fin"]
+tech, is_tracker = opts["tech"], opts["tech"].startswith("Single")
+bess_on, bess_mw, bess_h = opts["bess_on"], opts["bess_mw"], opts["bess_h"]
+case = opts["case"]
 
 
 # ====================================================================================== helpers
@@ -197,7 +127,6 @@ def lonlat_to_latlon(coords):
 
 
 def extract_drawings(out):
-    """Pull the latest polygon / marker drawn on the map."""
     if not out:
         return
     for f in (out.get("all_drawings") or []):
@@ -210,87 +139,138 @@ def extract_drawings(out):
 
 # ====================================================================================== analysis
 def run_analysis():
+    o = opts
     poly_ll = site.polygon_from_lonlat(ss.polygon)
     c = poly_ll.centroid
     lat, lon = c.y, c.x
     proj = site.Projector.for_point(lon, lat)
-    res = {"warnings": []}
+    res = {"warnings": [], "info": [], "opts": {k: v for k, v in o.items() if k != "fin"}}
 
     with st.status("Running site analysis…", expanded=True) as status:
-        st.write("Reverse-geocoding location…")
+        st.write("Locating site…")
         loc = ic.reverse_geocode(lat, lon)
+        us = (loc.get("country_code") == "US") if loc.get("country_code") else env.is_us(lat, lon)
+        res["us"] = us
         res["location"] = {"lat": lat, "lon": lon, "address": ss.place or loc["label"],
-                           "state": loc["state"], "county": loc["county"]}
+                           "state": loc["state"], "county": loc["county"],
+                           "country": loc.get("country") or ("United States" if us else "")}
 
-        st.write("Finding nearest substations / transmission lines…")
-        poi = None
-        if manual_poi.strip() and ic.parse_latlon(manual_poi):
-            plat, plon = ic.parse_latlon(manual_poi)
-            grid = {"substations": [], "lines": [], "source": "User override"}
-            poi = {"name": "User-specified POI", "kind": "substation", "voltage_kv": None,
-                   "lat": plat, "lon": plon, "distance_mi": ic.haversine_mi(lat, lon, plat, plon)}
+        st.write("Searching substations and transmission lines…")
+        if o["manual_poi"].strip() and ic.parse_latlon(o["manual_poi"]):
+            plat, plon = ic.parse_latlon(o["manual_poi"])
+            grid = {"substations": [{"name": "User-specified POI", "kind": "substation", "voltage_kv": None,
+                                     "lat": plat, "lon": plon, "operator": "",
+                                     "distance_mi": ic.haversine_mi(lat, lon, plat, plon)}],
+                    "lines": [], "source": "User override"}
         else:
-            grid = ic.find_grid(lat, lon, radius, min_kv)
-            poi = grid.get("poi")
-            if not poi:
-                res["warnings"].append("Could not reach OpenStreetMap/HIFLD grid data (network). Enter a POI "
-                                       "override ('lat, lon') in the sidebar; gen-tie cost uses 0 mi until then.")
-                res["grid_errors"] = grid.get("errors", [])
+            grid = ic.find_grid(lat, lon, o["radius"], o["min_kv"])
+            if not (grid.get("substations") or grid.get("lines")):
+                res["warnings"].append("Could not reach OpenStreetMap/HIFLD grid data. Enter a POI override "
+                                       "('lat, lon') under Advanced → Interconnection; gen-tie uses 0 mi until then.")
         res["grid"] = grid
+        qdf, qmsg = ic.queue_context(loc["state"], loc["county"]) if us else (pd.DataFrame(), "Queue data is US-only.")
+        res["queue"], res["queue_msg"] = qdf, qmsg
 
-        st.write("Fetching elevation tiles and computing slope…")
-        terr = site.analyze_terrain(poly_ll, proj, slope_limit, None if is_tracker else north_limit)
+        st.write("Fetching elevation and computing slope…")
+        terr = site.analyze_terrain(poly_ll, proj, o["slope_limit"], None if is_tracker else o["north_limit"])
         if not terr.ok:
             res["warnings"].append(terr.message)
         res["terrain"] = terr
 
+        st.write("Screening wetlands and flood zones…")
+        scr = env.screen(poly_ll, us, o["screen_wetlands"], o["screen_flood"]) if (
+            o["screen_wetlands"] or o["screen_flood"]) else {"wetlands": None, "flood": None, "ran": [], "failed": []}
+        res["env"] = scr
+        if scr["failed"]:
+            res["warnings"].append("Environmental screens not run (source unreachable): "
+                                   + ", ".join(f.split(":")[0] for f in scr["failed"]))
+            res["env_errors"] = scr["failed"]
+        excl = {}
+        if scr.get("wetlands") is not None and not scr["wetlands"].is_empty:
+            excl["wetlands"] = (proj.fwd(scr["wetlands"]), o["wetland_buffer"])
+        if scr.get("flood") is not None and not scr["flood"].is_empty:
+            excl["flood"] = (proj.fwd(scr["flood"]), 0.0)
+
+        if energy_community and us:
+            st.write("Checking energy community status…")
+            try:
+                res["ec"] = energy_community.lookup(lat, lon)
+            except Exception as exc:  # noqa: BLE001
+                res["ec"] = {"status": "Unknown", "notes": str(exc)[:150]}
+
+        # rank POIs using a first-pass capacity estimate (rule of thumb) so the pad sits near the best POI
+        mwac_guess = o["target_mwac"] or site.acres(proj.fwd(poly_ll)) / 5.0
+        ranked = ic.rank_pois(grid, mwac_guess, qdf)
+        res["poi_table"] = ranked
+        best = ranked.iloc[0].to_dict() if not ranked.empty else None
+
         st.write("Laying out rows and BESS pad…")
         lp = site.LayoutParams(
-            technology=tech, gcr=gcr, tilt_deg=tilt, module_w=int(module_w), dc_ac_ratio=dc_ac,
-            setback_m=setback, packing_factor=packing, target_mwac=target_mwac,
+            technology=tech, gcr=o["gcr"], tilt_deg=o["tilt"], module_w=int(o["module_w"]), dc_ac_ratio=o["dc_ac"],
+            setback_m=o["setback"], packing_factor=o["packing"], target_mwac=o["target_mwac"],
             bess_enabled=bess_on, bess_mw=bess_mw, bess_mwh=bess_mw * bess_h,
             bess_lonlat=tuple(ss.marker) if ss.marker else None,
-            poi_lonlat=(poi["lon"], poi["lat"]) if poi else None)
-        lay = site.layout_rows(poly_ll, proj, lp, terr.steep_m if terr.ok else None)
-        res["layout"] = lay
+            poi_lonlat=(best["lon"], best["lat"]) if best else None)
+        lay = site.layout_rows(poly_ll, proj, lp, terr.steep_m if terr.ok else None, excl)
+        res["layout"], res["proj"] = lay, proj
         s = lay.stats
+        if not ranked.empty:   # re-rank with the real MWac
+            res["poi_table"] = ic.rank_pois(grid, s["mwac"], qdf)
 
-        st.write("Getting solar resource / production…")
-        rsrc = resource.get_production(lat, lon, tech, dc_ac, gcr, tilt, losses, nrel_key or None, use_api)
+        st.write("Modelling production…")
+        rsrc = resource.get_production(lat, lon, tech, o["dc_ac"], o["gcr"], o["tilt"], o["losses"],
+                                       nrel_key or None, o["use_api"], us=us)
         if rsrc.get("is_estimate"):
-            res["warnings"].append("Production uses the offline fallback estimate: " + rsrc["source"])
-        prod = resource.build_production(s["mwdc"], s["mwac"], rsrc, sig_iav, sig_mod, avail)
-        res["production"] = prod
+            res["warnings"].append("Production uses the offline estimate: " + rsrc["source"])
+        res["production"] = resource.build_production(s["mwdc"], s["mwac"], rsrc, o["sig_iav"], o["sig_mod"], o["avail"])
 
-        qdf, qmsg = ic.queue_context(loc["state"], loc["county"])
-        res["queue"], res["queue_msg"] = qdf, qmsg
+        if merchant and us:
+            try:
+                iso, hub = merchant.hub_for_location(lat, lon, loc["state"])
+                res["market"] = {"iso": iso, "hub": hub}
+            except Exception as exc:  # noqa: BLE001
+                res["market"] = {"iso": None, "hub": None, "error": str(exc)[:150]}
         status.update(label="Analysis complete", state="complete")
     ss.result = res
 
 
+def selected_poi(res):
+    t = res.get("poi_table")
+    if t is None or t.empty:
+        return None
+    idx = ss.get("poi_idx", 0)
+    idx = idx if idx < len(t) else 0
+    return t.iloc[idx].to_dict()
+
+
 def build_project(res) -> dict:
-    s = res["layout"].stats
-    terr = res["terrain"]
-    poi = res["grid"].get("poi") or {}
-    prod = res["production"]
+    s, terr, prod = res["layout"].stats, res["terrain"], res["production"]
+    ro = res["opts"]
+    poi = selected_poi(res) or {}
+    fin = dict(fin_in)
+    dist = float(poi.get("distance_mi") or 0.0)
+    if ro.get("auto_ic_cost", True) and poi:
+        fin["interconnection_fixed"] = float(poi["poi_cost"] + poi["upgrade_risk_cost"])
+        fin["gen_tie_per_mile"] = float(poi["gen_tie_cost"] / dist) if dist > 0 else 0.0
     mwh = bess_mw * bess_h if bess_on else 0.0
+    env_ac = s.get("excluded_env_acres", {})
     return {
         "name": project_name,
         "location": res["location"],
         "site": {
             "polygon_lonlat": ss.polygon,
             "gross_acres": s["gross_acres"], "buildable_acres": s["buildable_acres"],
-            "array_acres": s["array_acres"],
-            "excluded_steep_acres": s["excluded_steep_acres"], "setback_acres": s["setback_acres"],
-            "mean_slope_pct": terr.mean_slope_pct, "p95_slope_pct": terr.p95_slope_pct,
-            "slope_limit_pct": slope_limit, "elevation_m_mean": terr.elev_mean_m,
+            "array_acres": s["array_acres"], "excluded_steep_acres": s["excluded_steep_acres"],
+            "excluded_wetland_acres": env_ac.get("wetlands", 0.0), "excluded_flood_acres": env_ac.get("flood", 0.0),
+            "setback_acres": s["setback_acres"], "mean_slope_pct": terr.mean_slope_pct,
+            "p95_slope_pct": terr.p95_slope_pct, "slope_limit_pct": ro["slope_limit"],
+            "elevation_m_mean": terr.elev_mean_m,
         },
         "design": {
-            "technology": tech, "mwdc": s["mwdc"], "mwac": s["mwac"], "dc_ac_ratio": dc_ac,
-            "gcr": gcr, "row_pitch_m": s["row_pitch_m"], "tilt_deg": s["tilt_deg"],
-            "module_w": int(module_w), "modules": s["modules"], "num_rows": s["num_rows"],
-            "acres_per_mwdc": s["acres_per_mwdc"], "rule_of_thumb_mwdc": s["gross_acres"] / 5 * dc_ac,
-            "rows_lonlat": res["layout"].rows_ll,
+            "technology": s["technology"], "mwdc": s["mwdc"], "mwac": s["mwac"], "dc_ac_ratio": s["dc_ac_ratio"],
+            "gcr": s["gcr"], "row_pitch_m": s["row_pitch_m"], "tilt_deg": s["tilt_deg"],
+            "module_w": s["module_w"], "modules": s["modules"], "num_rows": s["num_rows"],
+            "acres_per_mwdc": s["acres_per_mwdc"], "rule_of_thumb_mwdc": s["gross_acres"] / 5 * s["dc_ac_ratio"],
         },
         "storage": {
             "enabled": bess_on, "mw": bess_mw if bess_on else 0.0, "mwh": mwh,
@@ -301,37 +281,45 @@ def build_project(res) -> dict:
         "production": prod,
         "interconnection": {
             "name": poi.get("name", "Not found"), "kind": poi.get("kind", ""),
-            "voltage_kv": poi.get("voltage_kv"), "distance_mi": poi.get("distance_mi", 0.0) or 0.0,
+            "voltage_kv": poi.get("voltage_kv"), "distance_mi": dist,
             "lat": poi.get("lat"), "lon": poi.get("lon"),
             "source": res["grid"].get("source", ""), "queue_context": res.get("queue_msg", ""),
+            "est_gen_tie_cost": poi.get("gen_tie_cost"), "est_poi_cost": poi.get("poi_cost"),
+            "est_upgrade_risk_cost": poi.get("upgrade_risk_cost"),
         },
-        "finance_inputs": fin_in,
+        "incentives": {"energy_community": res.get("ec")},
+        "finance_inputs": fin,
         "assumptions": list(ASSUMPTION_NOTES) + [
-            f"Layout: {tech}, GCR {gcr:.2f}, setback {setback:.0f} m, packing factor {packing:.0%}, "
-            f"slope limit {slope_limit:.1f}%" + ("" if is_tracker else f", north-facing limit {north_limit:.1f}%"),
+            f"Layout: {s['technology']}, GCR {s['gcr']:.2f}, setback {ro['setback']:.0f} m, packing "
+            f"{ro['packing']:.0%}, slope limit {ro['slope_limit']:.1f}%.",
             f"Production source: {prod['source']}",
+            "Interconnection cost: voltage-class rules of thumb (gen-tie $/mi, POI bay/switchyard, "
+            "upgrade-risk adder when MWac exceeds a typical limit for the voltage). Placeholder." if ro.get("auto_ic_cost")
+            else "Interconnection cost: user inputs.",
+            "Environmental screens run: " + (", ".join(res["env"].get("ran", [])) or "none") + ".",
         ],
         "generated": datetime.now().isoformat(timespec="minutes"),
     }
 
 
+@st.cache_data(show_spinner=False)
+def _run_fin_cached(project_json: str, case: str):
+    from core import finance
+    return finance.run_finance(json.loads(project_json), case=case)
+
+
 def run_fin(project):
     try:
-        from core import finance
-        return finance.run_finance(project, case=case), None
+        return _run_fin_cached(json.dumps(project, default=str), case), None
     except Exception as exc:  # noqa: BLE001
         return None, exc
 
 
-# ====================================================================================== main
-st.title(f"{project_name}")
-st.caption("Screening-level solar + storage site planner · draw a site, run the analysis, export the "
-           "finance model and CIM. All placeholder assumptions are flagged ⚠️.")
-
+# ====================================================================================== tabs
 warn_box = st.container()
-tabs = st.tabs(["🗺️ Site", "📐 Layout", "⚡ Production", "🔌 Interconnection", "💵 Finance", "📦 Exports"])
+tabs = st.tabs(["🗺️ Site", "📐 Layout", "🧊 3D view", "⚡ Production", "🔌 Interconnection",
+                "💵 Finance", "📦 Exports"])
 
-# ------------------------------------------------------------------ Site tab
 with tabs[0]:
     left, right = st.columns([3, 1])
     with left:
@@ -351,15 +339,15 @@ with tabs[0]:
             folium.Marker([ss.marker[1], ss.marker[0]], tooltip="BESS / substation pad",
                           icon=folium.Icon(color="green", icon="flash")).add_to(m)
         folium.LayerControl(collapsed=True).add_to(m)
-        out = st_folium(m, height=620, use_container_width=True, key=f"drawmap{ss.map_key}",
+        out = st_folium(m, height=600, use_container_width=True, key=f"drawmap{ss.map_key}",
                         returned_objects=["all_drawings"])
         extract_drawings(out)
     with right:
         st.markdown("**How to use**")
-        st.markdown("1. Search an address (sidebar) or use the 🔍 on the map.\n"
+        st.markdown("1. Search a location (sidebar or 🔍 on the map).\n"
                     "2. Draw a polygon ⬟ or rectangle ▭ around the site.\n"
-                    "3. Optional: drop a marker 📍 where the BESS/substation should go.\n"
-                    "4. Click **Run analysis**.")
+                    "3. Optional: drop a marker 📍 for the BESS/substation pad.\n"
+                    "4. Set Basic / Advanced options above, then **Run analysis**.")
         with st.expander("Paste GeoJSON / coordinates"):
             txt = st.text_area("GeoJSON polygon or [[lon,lat],...]", height=100)
             if st.button("Use pasted shape") and txt.strip():
@@ -373,25 +361,26 @@ with tabs[0]:
                     else:
                         coords = js
                     ss.polygon = coords
-                    ss.center = [np.mean([c[1] for c in coords]), np.mean([c[0] for c in coords])]
+                    ss.center = [float(np.mean([c[1] for c in coords])), float(np.mean([c[0] for c in coords]))]
+                    ss.map_key += 1
+                    st.rerun()
                 except Exception as exc:  # noqa: BLE001
                     st.error(f"Could not parse: {exc}")
         if ss.polygon:
             p = site.polygon_from_lonlat(ss.polygon)
             pr = site.Projector.for_point(p.centroid.x, p.centroid.y)
             ac = site.acres(pr.fwd(p))
-            st.metric("Drawn area", f"{ac:,.1f} acres")
+            st.metric("Drawn area", f"{ac:,.1f} acres", f"{ac * 0.404686:,.1f} ha", delta_color="off")
             st.caption(f"Rule of thumb (5 ac/MWac): **~{ac / 5:,.0f} MWac**")
             if st.button("▶️ Run analysis", type="primary", width="stretch"):
                 run_analysis()
+                st.rerun()
             if st.button("Clear site", width="stretch"):
                 ss.polygon, ss.marker, ss.result = None, None, None
                 ss.map_key += 1
                 st.rerun()
         else:
             st.info("No site drawn yet.")
-        if ss.place:
-            st.caption(f"📍 {ss.place}")
 
 res = ss.result
 project = build_project(res) if res else None
@@ -415,8 +404,8 @@ with tabs[1]:
         k[3].metric("MWac", f"{s['mwac']:,.1f}", f"5 ac/MW rule: {s['rule_of_thumb_mwac']:,.0f}", delta_color="off")
         k[4].metric("Acres / MWac", f"{s['acres_per_mwac']:,.2f}")
         k[5].metric("BESS MW / MWh", f"{bess_mw:,.0f} / {bess_mw * bess_h:,.0f}" if bess_on else "—")
-        st.caption("Layout reflects the sidebar settings at the time you clicked **Run analysis**; re-run after "
-                   "changing layout, slope or storage inputs. Finance inputs update live.")
+        st.caption("Layout reflects the options when you clicked **Run analysis**; re-run after changing design, "
+                   "site or storage inputs. Finance inputs update live.")
 
         lc = res["location"]
         m2 = folium.Map(location=[lc["lat"], lc["lon"]], zoom_start=15, tiles=None, control_scale=True)
@@ -427,62 +416,88 @@ with tabs[1]:
             folium.raster_layers.ImageOverlay(rgba_to_data_url(terr.raster["image"]),
                                               bounds=terr.raster["bounds"], name="Slope",
                                               opacity=0.6, show=False).add_to(m2)
+        e = res.get("env") or {}
+        for key, color, label in (("wetlands", "#00b8d4", "Wetlands / water"), ("flood", "#7c4dff", "Flood zone (SFHA)")):
+            g = e.get(key)
+            if g is not None and not g.is_empty:
+                folium.GeoJson(site.geojson(g), name=label,
+                               style_function=lambda f, c=color: {"color": c, "weight": 1, "fillOpacity": 0.45}).add_to(m2)
         if lay.excluded_ll is not None:
-            folium.GeoJson(site.geojson(lay.excluded_ll), name="Excluded (setback/steep)",
-                           style_function=lambda f: {"color": "#ff3b30", "weight": 1, "fillOpacity": 0.25}).add_to(m2)
+            folium.GeoJson(site.geojson(lay.excluded_ll), name="All exclusions",
+                           style_function=lambda f: {"color": "#ff3b30", "weight": 1, "fillOpacity": 0.2}).add_to(m2)
         rows_fg = folium.FeatureGroup(name=f"PV rows ({s['num_rows']})")
         if lay.rows_ll:
             folium.GeoJson({"type": "MultiLineString", "coordinates": lay.rows_ll},
-                           style_function=lambda f: {"color": "#2b6cff", "weight": 2, "opacity": 0.9}
-                           ).add_to(rows_fg)
+                           style_function=lambda f: {"color": "#2b6cff", "weight": 2, "opacity": 0.9}).add_to(rows_fg)
         rows_fg.add_to(m2)
         if lay.bess_ll is not None:
             folium.GeoJson(site.geojson(lay.bess_ll), name="BESS + substation pad",
                            style_function=lambda f: {"color": "#00c853", "weight": 2, "fillOpacity": 0.6},
                            tooltip=f"BESS + project substation ({s['bess_pad_acres']:.1f} ac)").add_to(m2)
-        poi = res["grid"].get("poi")
+        poi = selected_poi(res)
         if poi and lay.bess_center:
             folium.Marker([poi["lat"], poi["lon"]], tooltip=f"POI: {poi['name']}",
                           icon=folium.Icon(color="red", icon="bolt", prefix="fa")).add_to(m2)
             folium.PolyLine([[lay.bess_center[1], lay.bess_center[0]], [poi["lat"], poi["lon"]]],
                             color="#ff9500", dash_array="8", weight=3,
-                            tooltip=f"Gen-tie ~{poi['distance_mi']:.1f} mi").add_to(m2)
+                            tooltip=f"Gen-tie ~{poi['route_mi']:.1f} mi routed").add_to(m2)
         folium.LayerControl(collapsed=False).add_to(m2)
-        st_folium(m2, height=560, use_container_width=True, key="layoutmap", returned_objects=[])
+        st_folium(m2, height=540, use_container_width=True, key="layoutmap", returned_objects=[])
 
         c1, c2 = st.columns(2)
         with c1:
             st.markdown("**Layout details**")
+            env_ac = s.get("excluded_env_acres", {})
             st.dataframe(pd.DataFrame({
-                "Item": ["Technology", "GCR", "Row pitch (m)", "Collector width (m)", "Tilt (deg)",
-                         "Rows", "Total row length (km)", "Modules", "Module (W)", "DC/AC",
-                         "Setback area (ac)", "Steep/north excluded (ac)", "Array footprint (ac)",
-                         "BESS + substation pad (ac)"],
+                "Item": ["Technology", "GCR", "Row pitch (m)", "Collector width (m)", "Tilt (deg)", "Rows",
+                         "Total row length (km)", "Modules", "Module (W)", "DC/AC", "Setback area (ac)",
+                         "Steep/north excluded (ac)", "Wetlands excluded (ac)", "Flood zone excluded (ac)",
+                         "Array footprint (ac)", "BESS + substation pad (ac)"],
                 "Value": [s["technology"], f"{s['gcr']:.2f}", f"{s['row_pitch_m']:.1f}",
                           f"{s['collector_width_m']:.2f}", f"{s['tilt_deg']:.0f}", f"{s['num_rows']:,}",
                           f"{s['row_length_km']:.1f}", f"{s['modules']:,}", f"{s['module_w']}",
-                          f"{s['dc_ac_ratio']:.2f}", f"{s['setback_acres']:.1f}",
-                          f"{s['excluded_steep_acres']:.1f}", f"{s['array_acres']:.1f}",
-                          f"{s['bess_pad_acres']:.1f}"]}), hide_index=True, width="stretch")
+                          f"{s['dc_ac_ratio']:.2f}", f"{s['setback_acres']:.1f}", f"{s['excluded_steep_acres']:.1f}",
+                          f"{env_ac.get('wetlands', 0):.1f}", f"{env_ac.get('flood', 0):.1f}",
+                          f"{s['array_acres']:.1f}", f"{s['bess_pad_acres']:.1f}"]}),
+                hide_index=True, width="stretch")
+            st.caption("Environmental screens run: " + (", ".join(e.get("ran", [])) or "none"))
         with c2:
             st.markdown("**Terrain**")
             if terr.ok:
-                st.caption(terr.message + " · source: AWS Terrain Tiles (USGS 3DEP/NED in US)")
+                st.caption(terr.message + " · AWS Terrain Tiles (USGS 3DEP/NED in the US; SRTM etc. elsewhere)")
                 t1, t2, t3 = st.columns(3)
                 t1.metric("Mean slope", f"{terr.mean_slope_pct:.1f}%")
                 t2.metric("P95 slope", f"{terr.p95_slope_pct:.1f}%")
                 t3.metric("Elevation", f"{terr.elev_min_m:.0f}–{terr.elev_max_m:.0f} m")
-                import altair as alt
                 hdf = pd.DataFrame({"Slope": list(terr.slope_hist), "% of site": list(terr.slope_hist.values())})
                 st.altair_chart(alt.Chart(hdf).mark_bar().encode(
                     x=alt.X("Slope", sort=None), y="% of site",
-                    tooltip=["Slope", alt.Tooltip("% of site", format=".1f")]).properties(height=200),
-                    width="stretch")
+                    tooltip=["Slope", alt.Tooltip("% of site", format=".1f")]).properties(height=200), width="stretch")
             else:
                 st.warning(terr.message)
 
-# ------------------------------------------------------------------ Production tab
+# ------------------------------------------------------------------ 3D tab
 with tabs[2]:
+    if not res:
+        st.info("Run the analysis first.")
+    else:
+        from core import view3d
+        c1, c2, c3 = st.columns([1, 1, 2])
+        exag = c1.slider("Vertical exaggeration", 1.0, 5.0, 1.0, 0.5)
+        ground = c2.radio("Ground", ["Satellite terrain (online)", "Elevation mesh (offline)", "None"],
+                          help="Satellite terrain streams AWS elevation + Esri imagery tiles. If it shows blank, "
+                               "use the offline elevation mesh.")
+        show_ter = ground != "None"
+        c3.caption("Drag to pan, right-drag / Ctrl-drag to rotate and tilt, scroll to zoom. Panels, BESS "
+                   "containers and the gen-tie are drawn to scale on the elevation model.")
+        with st.spinner("Building 3D scene…"):
+            deck = view3d.build_deck(project, res["layout"], res["terrain"], res["proj"],
+                                     tracker_angle_deg=opts.get("tracker_angle", 25), exaggeration=exag,
+                                     show_terrain=show_ter, ground="mesh" if ground.startswith("Elevation") else "satellite")
+        st.pydeck_chart(deck, height=650, width="stretch")
+
+# ------------------------------------------------------------------ Production tab
+with tabs[3]:
     if not res:
         st.info("Run the analysis first.")
     else:
@@ -497,7 +512,6 @@ with tabs[2]:
         c1, c2 = st.columns([2, 1])
         with c1:
             months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-            import altair as alt
             mdf = pd.DataFrame({"Month": months, "P50 MWh": p["monthly_mwh"]})
             st.altair_chart(alt.Chart(mdf).mark_bar(color="#f5a623").encode(
                 x=alt.X("Month", sort=None), y=alt.Y("P50 MWh", title="MWh"),
@@ -514,34 +528,42 @@ with tabs[2]:
                        f"{p['sigma_model_pct']:.1f}%²). Pxx = P50·(1 − z·σ).")
 
 # ------------------------------------------------------------------ Interconnection tab
-with tabs[3]:
+with tabs[4]:
     if not res:
         st.info("Run the analysis first.")
     else:
-        g = res["grid"]
-        poi = g.get("poi")
-        if poi:
-            kv = f"{poi['voltage_kv']:.0f} kV" if poi.get("voltage_kv") else "voltage n/a"
-            st.success(f"**Selected POI:** {poi['name']} ({kv}) — {poi['distance_mi']:.2f} mi from site centroid "
-                       f"· source: {g.get('source', '')}")
+        g, t = res["grid"], res.get("poi_table")
+        if t is not None and not t.empty:
+            labels = [f"{r['name']} · {('%.0f kV' % r['voltage_kv']) if r['voltage_kv'] == r['voltage_kv'] and r['voltage_kv'] else 'kV n/a'}"
+                      f" · {r['route_mi']:.1f} mi · {fmt_m(r['total_cost'])}" for _, r in t.iterrows()]
+            st.selectbox("Point of interconnection (ranked by estimated cost)", range(len(labels)),
+                         format_func=lambda i: labels[i], key="poi_idx")
+            poi = selected_poi(res)
+            k = st.columns(5)
+            k[0].metric("Routed gen-tie", f"{poi['route_mi']:.1f} mi")
+            k[1].metric("Gen-tie cost", fmt_m(poi["gen_tie_cost"]))
+            k[2].metric("POI / switchyard", fmt_m(poi["poi_cost"]))
+            k[3].metric("Upgrade-risk adder", fmt_m(poi["upgrade_risk_cost"]))
+            k[4].metric("Queue at this POI", f"{poi['queue_active_mw']:,.0f} MW active",
+                        f"{poi['queue_requests']} requests", delta_color="off")
+            if poi["fits"] == "over":
+                st.warning(f"Project ({project['design']['mwac']:.0f} MWac) exceeds the typical "
+                           f"~{poi['rule_of_thumb_max_mw']:.0f} MW for {poi['voltage_kv']:.0f} kV; expect network "
+                           "upgrades or pick a higher-voltage POI.")
+            st.caption("The selected POI drives the finance model (when *Use estimated gen-tie / POI costs* is on). "
+                       "The BESS pad was placed toward the top-ranked POI at analysis time. Source: "
+                       f"{g.get('source', '')}. Costs are voltage-class rules of thumb, not a study.")
+            show = t.drop(columns=["geometry", "lat", "lon"], errors="ignore").copy()
+            for c in ("gen_tie_cost", "poi_cost", "upgrade_risk_cost", "total_cost"):
+                show[c] = show[c] / 1e6
+            st.dataframe(show.rename(columns={"gen_tie_cost": "gen-tie $M", "poi_cost": "POI $M",
+                                              "upgrade_risk_cost": "upgrade risk $M", "total_cost": "total $M"}),
+                         hide_index=True, width="stretch",
+                         column_config={c: st.column_config.NumberColumn(format="%.2f") for c in
+                                        ["distance_mi", "route_mi", "gen-tie $M", "POI $M", "upgrade risk $M", "total $M"]})
         else:
-            st.warning("No POI found. Use the sidebar override.")
-        c1, c2 = st.columns(2)
-        with c1:
-            st.markdown("**Nearby substations**")
-            if g.get("substations"):
-                st.dataframe(pd.DataFrame(g["substations"])[["name", "voltage_kv", "distance_mi", "operator", "lat", "lon"]]
-                             .round({"distance_mi": 2, "lat": 5, "lon": 5}), hide_index=True, width="stretch")
-            else:
-                st.caption("None returned.")
-        with c2:
-            st.markdown("**Nearby transmission lines**")
-            if g.get("lines"):
-                st.dataframe(pd.DataFrame(g["lines"])[["name", "voltage_kv", "distance_mi", "operator"]]
-                             .round({"distance_mi": 2}), hide_index=True, width="stretch")
-            else:
-                st.caption("None returned.")
-        st.markdown("**Interconnection queue context** (from Wolsen21/QueueDashboard snapshots)")
+            st.warning("No POI candidates. Use Advanced → Interconnection → Override POI.")
+        st.markdown("**Interconnection queue context** (Wolsen21/QueueDashboard snapshots)")
         st.caption(res["queue_msg"])
         qdf = res["queue"]
         if isinstance(qdf, pd.DataFrame) and not qdf.empty:
@@ -552,79 +574,120 @@ with tabs[3]:
             st.dataframe(pois, width="stretch")
             with st.expander(f"All {len(qdf)} queue entries"):
                 st.dataframe(qdf, hide_index=True, width="stretch")
-        st.caption("⚠️ Distance is straight-line from the site centroid. Available capacity / upgrade cost at the POI "
-                   "is not studied; network upgrade cost is the sidebar placeholder.")
 
 # ------------------------------------------------------------------ Finance tab
-with tabs[4]:
+with tabs[5]:
     if not res:
         st.info("Run the analysis first.")
     elif fin is None:
         st.error(f"Finance module error: {fin_err}")
     else:
         sm = fin["summary"]
-
-        def pct(x):
-            return f"{x * 100:.1f}%" if isinstance(x, (int, float)) and x == x else "n/a"
-
-        def mm(x):
-            return f"${x / 1e6:,.1f}M" if isinstance(x, (int, float)) else "n/a"
-        st.caption(f"Energy case: **{case}** · PV revenue: **{fin_in['revenue_mode']}** · "
-                   f"BESS revenue: **{fin_in['bess_revenue_mode'] if bess_on else 'n/a'}**")
+        ec = res.get("ec")
+        st.caption(f"Energy case **{case}** · PV revenue **{fin_in['revenue_mode']}** · "
+                   f"Incentives **{fin_in.get('incentive_regime')}**"
+                   + (f" · **{fin_in.get('pv_credit_type')}** via **{fin_in.get('tax_structure')}**"
+                      if fin_in.get("incentive_regime") == "US IRA" else "")
+                   + (f" · Energy community lookup: **{ec.get('status')}**" if ec else ""))
         k = st.columns(6)
-        k[0].metric("Total capex", mm(sm.get("total_capex")))
-        k[1].metric("Term debt", mm(sm.get("term_debt")), f"{sm.get('gearing_pct', 0):.0f}% gearing", delta_color="off")
-        k[2].metric("ITC proceeds", mm(sm.get("itc_proceeds")))
-        k[3].metric("Sponsor equity", mm(sm.get("sponsor_equity")))
-        k[4].metric("Equity IRR", pct(sm.get("equity_irr")))
+        k[0].metric("Total capex", fmt_m(sm.get("total_capex")))
+        k[1].metric("Term debt", fmt_m(sm.get("term_debt")), f"{sm.get('gearing_pct', 0):.0f}% gearing", delta_color="off")
+        te = sm.get("te_investment") or 0
+        if te:
+            k[2].metric("Tax equity", fmt_m(te), f"TE IRR {fmt_pct(sm.get('te_irr'))}", delta_color="off")
+        else:
+            k[2].metric("Credit transfer (COD)", fmt_m(sm.get("itc_proceeds")))
+        k[3].metric("Sponsor equity", fmt_m(sm.get("sponsor_equity")))
+        k[4].metric("Sponsor equity IRR", fmt_pct(sm.get("sponsor_equity_irr", sm.get("equity_irr"))))
         k[5].metric("Min DSCR", f"{sm.get('min_dscr', float('nan')):.2f}x")
         k = st.columns(6)
-        k[0].metric("Project IRR (after-tax)", pct(sm.get("project_irr_after_tax")))
-        k[1].metric("Project IRR (pre-tax)", pct(sm.get("project_irr_pre_tax")))
+        k[0].metric("Project IRR (after-tax)", fmt_pct(sm.get("project_irr_after_tax")))
+        k[1].metric("Project IRR (pre-tax)", fmt_pct(sm.get("project_irr_pre_tax")))
         k[2].metric("LCOE ($/MWh)", f"${sm.get('lcoe_mwh', 0):,.1f}")
-        k[3].metric("Yr-1 revenue", mm(sm.get("year1_revenue")))
-        k[4].metric("Yr-1 EBITDA", mm(sm.get("year1_ebitda")))
-        k[5].metric("Equity NPV", mm(sm.get("equity_npv")))
-        c1, c2 = st.columns([2, 1])
+        k[3].metric("Yr-1 revenue", fmt_m(sm.get("year1_revenue")))
+        k[4].metric("Yr-1 EBITDA", fmt_m(sm.get("year1_ebitda")))
+        k[5].metric("ITC / PTC (nominal)", fmt_m((sm.get("itc_amount") or 0) + (sm.get("ptc_total_nominal") or 0)))
+        for w in sm.get("warnings") or []:
+            st.warning("⚠️ " + str(w))
         an = fin["annual"]
+        c1, c2 = st.columns([2, 1])
         with c1:
-            import altair as alt
             names = {"total_revenue": "Revenue", "cfads": "CFADS", "debt_service": "Debt service",
-                     "equity_cf": "Equity cash flow"}
+                     "equity_cf": "Sponsor equity CF"}
             cols = [c for c in names if c in an.columns]
-            long = (an[["year"] + cols].rename(columns=names)
-                    .melt("year", var_name="Series", value_name="$M"))
+            long = an[["year"] + cols].rename(columns=names).melt("year", var_name="Series", value_name="$M")
             long["$M"] = long["$M"] / 1e6
-            st.altair_chart(alt.Chart(long).mark_line(point=False).encode(
+            st.altair_chart(alt.Chart(long).mark_line().encode(
                 x=alt.X("year:O", title="Operating year", axis=alt.Axis(labelAngle=0, values=list(an["year"])[::5])),
                 y=alt.Y("$M:Q", title="$ millions"), color=alt.Color("Series:N", legend=alt.Legend(orient="bottom")),
-                tooltip=["year", "Series", alt.Tooltip("$M:Q", format=",.2f")]).properties(height=330), width="stretch")
+                tooltip=["year", "Series", alt.Tooltip("$M:Q", format=",.2f")]).properties(height=320), width="stretch")
         with c2:
             cb = sm.get("capex_breakdown") or {}
-            if cb:
-                st.markdown("**Capex breakdown**")
-                labels = {"pv_epc": "PV EPC", "tracker_adder": "Tracker adder", "bess": "BESS",
-                          "interconnection_fixed": "Interconnection / upgrades", "gen_tie": "Gen-tie",
-                          "hard_costs": "Hard costs (subtotal)", "development": "Development",
-                          "contingency": "Contingency", "land_purchase": "Land purchase",
-                          "total_capex": "Total capex"}
-                st.dataframe(pd.DataFrame({"Item": [labels.get(k, k) for k in cb],
-                                           "$M": [v / 1e6 for v in cb.values()]})
-                             .style.format({"$M": "{:,.2f}"}), hide_index=True, width="stretch")
+            labels = {"pv_epc": "PV EPC", "tracker_adder": "Tracker adder", "bess": "BESS",
+                      "interconnection_fixed": "POI / upgrades", "gen_tie": "Gen-tie",
+                      "hard_costs": "Hard costs (subtotal)", "development": "Development",
+                      "contingency": "Contingency", "land_purchase": "Land purchase", "total_capex": "Total capex"}
+            st.markdown("**Capex breakdown**")
+            st.dataframe(pd.DataFrame({"Item": [labels.get(k, k) for k in cb], "$M": [v / 1e6 for v in cb.values()]})
+                         .style.format({"$M": "{:,.2f}"}), hide_index=True, width="stretch")
+
+        # ---- merchant history -> curve
+        st.markdown("### Merchant price history")
+        mk = res.get("market") or {}
+        if merchant is None:
+            st.caption("Merchant price module not installed.")
+        elif not mk.get("iso"):
+            st.caption("No ISO/hub mapping for this location (non-US or unmapped). Use the merchant curve "
+                       "input under Advanced → Revenue detail.")
+        else:
+            try:
+                hist = merchant.history(mk["iso"], mk["hub"])
+                c1, c2 = st.columns([2, 1])
+                with c1:
+                    hl = hist.melt("year", value_vars=[c for c in ["avg_lmp", "solar_capture_price"] if c in hist.columns],
+                                   var_name="Series", value_name="$/MWh").dropna()
+                    st.altair_chart(alt.Chart(hl).mark_line(point=True).encode(
+                        x=alt.X("year:O", axis=alt.Axis(labelAngle=0)), y="$/MWh:Q", color="Series:N",
+                        tooltip=["year", "Series", alt.Tooltip("$/MWh:Q", format=",.1f")]).properties(
+                        height=260, title=f"{mk['iso']} · {mk['hub']}"), width="stretch")
+                with c2:
+                    lookback = st.slider("Average of last N years", 1, 8, 3, key="mk_lb")
+                    esc = st.number_input("Curve escalator (%/yr)", 0.0, 10.0, 2.0, 0.25, key="mk_esc")
+                    curve = merchant.build_curve(mk["iso"], mk["hub"], int(fin_in["cod_year"]),
+                                                 int(fin_in["project_life_yrs"]), lookback=lookback, escalator_pct=esc)
+
+                    def _apply(c=curve):
+                        ss["curve"] = ", ".join(f"{x:.2f}" for x in c)
+                    st.button("Use as merchant curve", on_click=_apply, width="stretch",
+                              help="Fills Advanced → Revenue detail → merchant curve override.")
+                    st.caption(f"Year-1 merchant capture ≈ ${curve[0]:,.1f}/MWh. Sources: "
+                               + "; ".join(sorted(set(hist.get("source", pd.Series(dtype=str)).dropna().astype(str))))[:300])
+            except Exception as exc:  # noqa: BLE001
+                st.caption(f"Merchant history unavailable: {exc}")
+
         with st.expander("Annual cash flows"):
             st.dataframe(an.style.format(precision=0, thousands=","), width="stretch")
 
 # ------------------------------------------------------------------ Exports tab
-with tabs[5]:
+with tabs[6]:
     if not res:
         st.info("Run the analysis first.")
     else:
         slug = "".join(ch if ch.isalnum() else "_" for ch in project_name).strip("_") or "project"
+        st.markdown("#### Model structure (applied to the exports)")
+        cc = st.columns(4)
+        cc[0].metric("Incentives", fin_in.get("incentive_regime", "US IRA"))
+        cc[1].metric("PV credit", fin_in.get("pv_credit_type", "ITC") if fin_in.get("incentive_regime") == "US IRA" else "—")
+        cc[2].metric("Monetization", (fin_in.get("tax_structure") or "").replace("partnership ", "")
+                     if fin_in.get("incentive_regime") == "US IRA" else "—")
+        cc[3].metric("Energy case", case)
+        st.caption("Change these under **Basic options → Tax credits & structure** before generating. "
+                   "Every choice is also a live input in the workbook.")
         c1, c2, c3, c4 = st.columns(4)
         with c1:
             st.markdown("**Excel finance model**")
-            st.caption("Live formulas; blue cells are inputs. Change the case selector on Summary.")
-            if st.button("Build Excel", width="stretch"):
+            st.caption("Live formulas; blue cells are inputs.")
+            if st.button("Generate Excel", width="stretch", type="primary"):
                 try:
                     from core import excel_model
                     path = os.path.join(OUT_DIR, f"{slug}_finance_model.xlsx")
@@ -638,7 +701,7 @@ with tabs[5]:
         with c2:
             st.markdown("**CIM (PDF)**")
             st.caption("One-pager + project overview.")
-            if st.button("Build CIM PDF", width="stretch"):
+            if st.button("Generate CIM PDF", width="stretch"):
                 try:
                     from core import cim
                     png = cim.render_site_png(project, os.path.join(OUT_DIR, f"{slug}_site.png"),
@@ -654,7 +717,7 @@ with tabs[5]:
         with c3:
             st.markdown("**CIM (Word)**")
             st.caption("Editable version of the same content.")
-            if st.button("Build CIM Word", width="stretch"):
+            if st.button("Generate CIM Word", width="stretch"):
                 try:
                     from core import cim
                     png = cim.render_site_png(project, os.path.join(OUT_DIR, f"{slug}_site.png"),
@@ -669,9 +732,8 @@ with tabs[5]:
                                    file_name=os.path.basename(ss.docx), width="stretch")
         with c4:
             st.markdown("**Project data**")
-            st.caption("Site polygon, layout and all inputs (JSON / GeoJSON).")
-            export = {k: v for k, v in project.items()}
-            st.download_button("⬇️ Project JSON", json.dumps(export, default=str, indent=1),
+            st.caption("Site, layout and inputs (JSON / GeoJSON).")
+            st.download_button("⬇️ Project JSON", json.dumps(project, default=str, indent=1),
                                file_name=f"{slug}.json", width="stretch")
             gj = {"type": "FeatureCollection", "features": [
                 {"type": "Feature", "properties": {"layer": "site"},
@@ -681,8 +743,8 @@ with tabs[5]:
             if res["layout"].bess_ll is not None:
                 gj["features"].append({"type": "Feature", "properties": {"layer": "bess_pad"},
                                        "geometry": site.geojson(res["layout"].bess_ll)})
-            st.download_button("⬇️ Layout GeoJSON (open in Google Earth/QGIS)", json.dumps(gj),
-                               file_name=f"{slug}_layout.geojson", width="stretch")
+            st.download_button("⬇️ Layout GeoJSON", json.dumps(gj), file_name=f"{slug}_layout.geojson",
+                               width="stretch")
         st.divider()
         st.markdown("**Assumptions** ⚠️")
         for a in project["assumptions"]:

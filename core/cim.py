@@ -205,7 +205,7 @@ def _sources_uses(s: dict):
     sources: list[tuple[str, float | None]] = []
     for key, label in (("term_debt", "Term debt"),
                        ("itc_proceeds", "ITC transfer proceeds"),
-                       ("tax_equity", "Tax equity"),
+                       ("te_investment", "Tax equity"),
                        ("sponsor_equity", "Sponsor equity")):
         v = _num(s.get(key))
         if v is not None and abs(v) > 0:
@@ -264,6 +264,19 @@ def _highlights(project: dict, s: dict) -> list[str]:
 
     itc = _num(s.get("itc_amount"))
     rate = _itc_rate(fi)
+    ptc = _num(s.get("ptc_total_nominal"))
+    struct = str(_g(fi, "tax_structure", default="Transfer"))
+    if str(_g(fi, "incentive_regime", default="US IRA")) == "None":
+        itc = None
+    elif ptc:
+        out.append(f"PV elects the PTC ({_money(ptc)} nominal over {_fmt(_g(fi, 'ptc_term_yrs'), 0)} years)"
+                   f"{'; BESS ITC ' + _money(itc) if itc else ''}, monetized via {struct.lower()}"
+                   f"{' (' + _money(s.get('te_investment')) + ' tax equity)' if _num(s.get('te_investment')) else ''}.")
+        itc = None
+    if itc and _num(s.get("te_investment")):
+        out.append(f"{rate:.0f}% ITC worth {_money(itc)} supports a {_money(s.get('te_investment'))} "
+                   f"tax equity partnership flip investment.")
+        itc = None
     if itc:
         rs = f"{rate:.0f}% " if rate else ""
         out.append(f"{rs}ITC worth {_money(itc)}, monetized via "
@@ -411,8 +424,10 @@ def _content(project: dict, fin: dict | None) -> dict:
         ("Total capex", _money(s.get("total_capex"))),
         ("Term debt", _money(s.get("term_debt"))),
         ("Sponsor equity", _money(s.get("sponsor_equity"))),
-        ("ITC (credit / proceeds)", f"{_money(s.get('itc_amount'))} / {_money(s.get('itc_proceeds'))}"),
-        ("Equity IRR (after-tax)", _pct(s.get("equity_irr"))),
+        ("Tax credits", (f"PTC {_money(s.get('ptc_total_nominal'))} nominal" if _num(s.get("ptc_total_nominal")) else
+                         f"ITC {_money(s.get('itc_amount'))}") + f" · {_g(fi, 'tax_structure', default='Transfer')}"),
+        ("Tax equity", _money(s.get("te_investment")) if _num(s.get("te_investment")) else "—"),
+        ("Sponsor equity IRR (after-tax)", _pct(s.get("equity_irr"))),
         ("Project IRR (after-tax)", _pct(s.get("project_irr_after_tax"))),
         ("Min / avg DSCR", f"{_x(s.get('min_dscr'))} / {_x(s.get('avg_dscr'))}"),
         ("LCOE", f"{_fmt(s.get('lcoe_mwh'), 2, prefix='$')}/MWh" if _num(s.get("lcoe_mwh")) is not None else NA),

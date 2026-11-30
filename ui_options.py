@@ -1,0 +1,205 @@
+"""Main-page option panels: Basic (the handful of choices that define the project) and
+Advanced (every engineering and finance assumption). Returns a single options dict."""
+from __future__ import annotations
+
+import copy
+
+import streamlit as st
+
+from core.schema import DEFAULT_FINANCE, TECHNOLOGIES
+
+# (key, label, step, format, help) — numeric finance inputs shown in Advanced, by group
+FIN_GROUPS = {
+    "Capex": [
+        ("pv_capex_per_wdc", "PV EPC ($/Wdc)", 0.01, "%.2f", None),
+        ("tracker_adder_per_wdc", "Tracker adder ($/Wdc)", 0.01, "%.2f", None),
+        ("bess_capex_per_kwh", "BESS installed ($/kWh)", 5.0, "%.0f", None),
+        ("dc_premium_per_wdc", "Domestic content premium ($/Wdc)", 0.01, "%.2f",
+         "Extra module/tracker cost to qualify for the domestic content adder (app-level input)."),
+        ("dev_cost_pct", "Development (% of hard costs)", 0.5, "%.1f", None),
+        ("contingency_pct", "Contingency (% of hard costs)", 0.5, "%.1f", None),
+        ("land_purchase", "Land purchase ($, 0 = lease)", 100_000.0, "%.0f", None),
+    ],
+    "Opex": [
+        ("pv_opex_per_kwdc_yr", "PV O&M ($/kWdc-yr)", 0.5, "%.1f", None),
+        ("bess_opex_per_kwh_yr", "BESS O&M ($/kWh-yr)", 0.5, "%.1f", None),
+        ("bess_augmentation_per_kwh_yr", "BESS augmentation reserve ($/kWh-yr)", 0.5, "%.1f", None),
+        ("land_lease_per_acre_yr", "Land lease ($/acre-yr)", 50.0, "%.0f", None),
+        ("property_tax_pct_capex", "Property tax (% of capex/yr)", 0.05, "%.2f", None),
+        ("opex_escalator_pct", "Opex escalator (%/yr)", 0.25, "%.2f", None),
+        ("degradation_pct", "PV degradation (%/yr)", 0.05, "%.2f", None),
+    ],
+    "Revenue detail": [
+        ("ppa_escalator_pct", "PPA escalator (%/yr)", 0.25, "%.2f", None),
+        ("merchant_price_mwh", "Merchant capture price yr 1 ($/MWh)", 1.0, "%.1f",
+         "Used when no merchant curve is set. The Finance tab can build a curve from historical prices."),
+        ("merchant_escalator_pct", "Merchant escalator (%/yr)", 0.25, "%.2f", None),
+        ("rec_price_mwh", "REC value in merchant years ($/MWh)", 0.5, "%.1f", None),
+        ("bess_toll_per_kw_month", "BESS toll / RA ($/kW-month)", 0.5, "%.2f", None),
+        ("bess_toll_term_yrs", "BESS toll term (yrs)", 1, "%d", None),
+        ("bess_merchant_spread_mwh", "BESS arbitrage spread ($/MWh)", 1.0, "%.1f", None),
+        ("bess_cycles_per_yr", "BESS cycles / yr", 10, "%d", None),
+        ("bess_rte_pct", "BESS round-trip efficiency (%)", 0.5, "%.1f", None),
+        ("bess_revenue_escalator_pct", "BESS revenue escalator (%/yr)", 0.25, "%.2f", None),
+    ],
+    "Tax & incentives": [
+        ("itc_pct", "ITC base rate (%)", 1.0, "%.1f", None),
+        ("itc_eligible_pct", "ITC-eligible share of capex (%)", 1.0, "%.1f", None),
+        ("itc_transfer_price", "ITC transfer price ($ per $1)", 0.01, "%.2f", None),
+        ("ptc_rate_mwh", "PTC rate yr 1 ($/MWh)", 0.5, "%.2f", "Before EC/DC adders (each ×1.1)."),
+        ("ptc_escalator_pct", "PTC inflation adj. (%/yr)", 0.25, "%.2f", None),
+        ("ptc_term_yrs", "PTC term (yrs)", 1, "%d", None),
+        ("ptc_transfer_price", "PTC transfer price ($ per $1)", 0.01, "%.2f", None),
+        ("tax_rate_pct", "Tax rate (%)", 0.5, "%.1f", None),
+        ("macrs_bonus_pct", "Bonus depreciation (%)", 5.0, "%.0f", None),
+        ("depreciation_years", "Straight-line years", 1, "%d", None),
+        ("te_target_irr_pct", "Tax equity target IRR (%)", 0.25, "%.2f", None),
+        ("te_pre_flip_alloc_pct", "TE pre-flip tax allocation (%)", 1.0, "%.0f", None),
+        ("te_pre_flip_cash_pct", "TE pre-flip cash allocation (%)", 1.0, "%.0f", None),
+        ("te_post_flip_pct", "TE post-flip allocation (%)", 1.0, "%.0f", None),
+        ("te_max_pct_of_cost", "TE max (% of project cost)", 1.0, "%.0f", None),
+    ],
+    "Debt & timing": [
+        ("construction_months", "Construction period (months)", 1, "%d", None),
+        ("construction_loan_pct", "Construction loan (% of costs)", 1.0, "%.0f", None),
+        ("construction_loan_rate_pct", "Construction loan rate (%)", 0.25, "%.2f", None),
+        ("construction_fee_pct", "Construction loan fee (%)", 0.25, "%.2f", None),
+        ("debt_rate_pct", "Term debt rate (%)", 0.25, "%.2f", None),
+        ("debt_tenor_yrs", "Term debt tenor (yrs)", 1, "%d", None),
+        ("dscr_target_p50", "Target DSCR on P50", 0.05, "%.2f", None),
+        ("dscr_target_p99", "Target DSCR on P99", 0.05, "%.2f", None),
+        ("debt_fee_pct", "Term debt fee (%)", 0.25, "%.2f", None),
+        ("max_gearing_pct", "Max gearing (%)", 1.0, "%.0f", None),
+        ("cod_year", "COD year", 1, "%d", None),
+        ("project_life_yrs", "Project life (yrs)", 1, "%d", None),
+        ("discount_rate_pct", "Equity discount rate (%)", 0.25, "%.2f", None),
+    ],
+}
+EXTRA_DEFAULTS = {"dc_premium_per_wdc": 0.05}
+
+
+def _num(key, label, step, fmt, help_):
+    default = DEFAULT_FINANCE.get(key, EXTRA_DEFAULTS.get(key))
+    if default is None:
+        default = 0
+    if fmt == "%d":
+        return int(st.number_input(label, value=int(default), step=int(step), key=f"fin_{key}", help=help_))
+    return st.number_input(label, value=float(default), step=float(step), format=fmt,
+                           key=f"fin_{key}", help=help_)
+
+
+def render(context: dict) -> dict:
+    """context: {'us': bool, 'ec': dict|None}. Returns opts with 'fin' (finance inputs)."""
+    o: dict = {}
+    fin = copy.deepcopy(DEFAULT_FINANCE)
+    us = context.get("us", True)
+
+    basic, adv = st.tabs(["⚙️ Basic options", "🛠️ Advanced options"])
+    with basic:
+        c1, c2, c3, c4 = st.columns(4)
+        with c1:
+            st.markdown("**Design**")
+            o["tech"] = st.radio("Technology", TECHNOLOGIES, index=1, key="tech")
+            o["target_mwac"] = st.number_input("Target MWac (0 = fill site)", 0.0, 5000.0, 0.0, 5.0, key="target")
+            o["dc_ac"] = st.slider("DC/AC ratio", 1.00, 1.60, 1.30, 0.01, key="dcac")
+        with c2:
+            st.markdown("**Storage**")
+            o["bess_on"] = st.toggle("Include BESS", True, key="bess_on")
+            o["bess_mw"] = st.number_input("BESS power (MW)", 0.0, 5000.0, 50.0, 5.0, key="bess_mw",
+                                           disabled=not o["bess_on"])
+            o["bess_h"] = st.number_input("Duration (h)", 1.0, 12.0, 4.0, 0.5, key="bess_h",
+                                          disabled=not o["bess_on"])
+            fin["bess_revenue_mode"] = st.selectbox("BESS revenue", ["Tolling / capacity", "Merchant arbitrage"],
+                                                    key="bess_rev", disabled=not o["bess_on"])
+        with c3:
+            st.markdown("**Revenue**")
+            fin["revenue_mode"] = st.selectbox("PV revenue", ["PPA then merchant", "Merchant only"], key="rev_mode")
+            ppa = fin["revenue_mode"] != "Merchant only"
+            fin["ppa_price_mwh"] = st.number_input("PPA price ($/MWh)", 0.0, 500.0, 55.0, 1.0, key="ppa", disabled=not ppa)
+            fin["ppa_term_yrs"] = int(st.number_input("PPA term (yrs)", 1, 40, 20, 1, key="ppa_term", disabled=not ppa))
+            o["case"] = st.selectbox("Energy case", ["P50", "P75", "P90", "P99"], key="case")
+        with c4:
+            st.markdown("**Tax credits & structure**")
+            regime_default = 0 if us else 1
+            fin["incentive_regime"] = st.selectbox("Incentive regime", ["US IRA", "None"], index=regime_default,
+                                                   key=f"regime_{int(us)}",
+                                                   help="'None' for projects outside the US (no ITC/PTC).")
+            on = fin["incentive_regime"] == "US IRA"
+            fin["pv_credit_type"] = st.radio("PV credit", ["ITC", "PTC"], horizontal=True, key="credit", disabled=not on)
+            fin["tax_structure"] = st.selectbox("Monetization", ["Transfer", "Tax equity partnership flip", "Self-use"],
+                                                key="tax_struct", disabled=not on)
+            fin["itc_monetization"] = "Self-use" if fin["tax_structure"] == "Self-use" else "Transfer"
+            ec = context.get("ec") or {}
+            ec_auto = ec.get("status") == "Yes"
+            ec_help = f"Lookup: {ec.get('status', 'not run')} — {ec.get('notes', '')}"[:300]
+            fin["itc_energy_community"] = st.checkbox("Energy community adder (+10)", value=ec_auto,
+                                                      key=f"ec_{ec.get('status', 'na')}", help=ec_help, disabled=not on)
+            fin["itc_domestic_content"] = st.checkbox("Domestic content adder (+10)", False, key="dc",
+                                                      help="Adds the domestic content cost premium (Advanced → Capex).",
+                                                      disabled=not on)
+
+    with adv:
+        a1, a2, a3 = st.columns(3)
+        with a1:
+            with st.expander("Layout & site screening", expanded=True):
+                tr = o["tech"].startswith("Single")
+                o["gcr"] = st.slider("Ground coverage ratio", 0.20, 0.60, 0.35 if tr else 0.45, 0.01, key=f"gcr_{tr}")
+                o["tilt"] = st.slider("Fixed tilt (deg)", 5, 40, 25, key="tilt", disabled=tr)
+                o["tracker_angle"] = st.slider("3D view tracker angle (deg)", -60, 60, 25, key="trk_ang", disabled=not tr)
+                o["module_w"] = st.number_input("Module rating (W)", 300, 800, 600, 5, key="mod_w")
+                o["slope_limit"] = st.slider("Max slope (%)", 2.0, 25.0, 10.0 if tr else 15.0, 0.5, key=f"slope_{tr}")
+                o["north_limit"] = st.slider("Max north-facing slope (%)", 1.0, 25.0, 5.0, 0.5, key="north",
+                                             help="Fixed tilt only (equator-facing in the south).")
+                o["setback"] = st.number_input("Perimeter setback (m)", 0.0, 300.0, 30.0, 5.0, key="setback")
+                o["packing"] = st.slider("Packing factor", 0.60, 1.00, 0.88, 0.01, key="packing")
+                o["screen_wetlands"] = st.checkbox("Exclude wetlands / water", True, key="sw")
+                o["wetland_buffer"] = st.number_input("Wetland buffer (m)", 0.0, 200.0, 15.0, 5.0, key="wb")
+                o["screen_flood"] = st.checkbox("Exclude FEMA 100-yr flood zones (US)", True, key="sf")
+            with st.expander("Production"):
+                o["use_api"] = st.checkbox("Use online production model (PVWatts / PVGIS)", True, key="use_api")
+                o["losses"] = st.slider("System losses (%)", 5.0, 25.0, 14.0, 0.5, key="losses")
+                o["avail"] = st.slider("Availability (%)", 90.0, 100.0, 99.0, 0.1, key="avail")
+                o["sig_iav"] = st.slider("Interannual variability σ (%)", 2.0, 10.0, 5.0, 0.1, key="iav")
+                o["sig_mod"] = st.slider("Model / data uncertainty σ (%)", 0.0, 10.0, 3.0, 0.1, key="sigm")
+        with a2:
+            with st.expander("Interconnection", expanded=True):
+                o["radius"] = st.slider("Search radius (km)", 5, 80, 25, key="radius")
+                o["min_kv"] = st.selectbox("Minimum voltage (kV)", [34.5, 69, 115, 138, 230, 345], index=1, key="minkv")
+                o["manual_poi"] = st.text_input("Override POI ('lat, lon')", key="mpoi")
+                o["auto_ic_cost"] = st.checkbox("Use estimated gen-tie / POI costs", True, key="autoic",
+                                                help="From voltage-class rules of thumb. Untick to use the two inputs below.")
+                fin["interconnection_fixed"] = st.number_input("POI / network upgrades ($)", value=3_000_000.0,
+                                                               step=250_000.0, format="%.0f", key="icfix",
+                                                               disabled=o["auto_ic_cost"])
+                fin["gen_tie_per_mile"] = st.number_input("Gen-tie ($/mile)", value=1_500_000.0, step=100_000.0,
+                                                          format="%.0f", key="gtpm", disabled=o["auto_ic_cost"])
+            for g in ("Capex", "Opex"):
+                with st.expander(g):
+                    for k, lbl, step, fmt, h in FIN_GROUPS[g]:
+                        fin[k] = _num(k, lbl, step, fmt, h)
+        with a3:
+            for g in ("Revenue detail", "Tax & incentives", "Debt & timing"):
+                with st.expander(g, expanded=(g == "Tax & incentives")):
+                    if g == "Revenue detail":
+                        curve = st.text_input("Merchant curve override ($/MWh by op. year, comma-sep)", key="curve")
+                        if curve.strip():
+                            try:
+                                fin["merchant_curve"] = [float(x) for x in curve.split(",") if x.strip()]
+                            except ValueError:
+                                st.warning("Could not parse the merchant curve.")
+                    if g == "Tax & incentives":
+                        fin["depreciation_method"] = st.selectbox(
+                            "Depreciation", ["5-yr MACRS", "Straight-line (years)"],
+                            index=0 if us else 1, key=f"dep_{int(us)}")
+                        flip = st.number_input("Tax equity flip year (0 = auto: ITC 6 / PTC 11)", 0, 30, 0, 1, key="flip")
+                        fin["te_flip_year"] = int(flip) or None
+                        fin["currency"] = st.text_input("Currency label", "USD" if us else "USD", key="ccy")
+                    for k, lbl, step, fmt, h in FIN_GROUPS[g]:
+                        fin[k] = _num(k, lbl, step, fmt, h)
+
+    # domestic content premium flows into PV capex
+    if fin.get("itc_domestic_content") and fin["incentive_regime"] == "US IRA":
+        fin["pv_capex_per_wdc"] = fin["pv_capex_per_wdc"] + fin.get("dc_premium_per_wdc", 0.0)
+    fin.pop("dc_premium_per_wdc", None)
+    o["fin"] = fin
+    return o

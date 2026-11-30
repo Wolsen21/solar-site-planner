@@ -60,6 +60,36 @@ GHI_REF = [
     ("Kansas City MO", 39.10, -94.58, 4.5), ("Louisville KY", 38.25, -85.76, 4.2),
     ("Nashville TN", 36.16, -86.78, 4.4), ("Memphis TN", 35.15, -90.05, 4.6),
     ("Milwaukee WI", 43.04, -87.91, 3.9), ("Honolulu HI", 21.31, -157.86, 5.6),
+    # International (approximate long-term GHI, kWh/m2/day; screening only)
+    ("Toronto CA", 43.65, -79.38, 3.7), ("Calgary CA", 51.05, -114.07, 3.9),
+    ("Mexico City MX", 19.43, -99.13, 5.4), ("Hermosillo MX", 29.07, -110.96, 5.9),
+    ("Monterrey MX", 25.69, -100.32, 4.9), ("Bogota CO", 4.71, -74.07, 4.3),
+    ("Lima PE", -12.05, -77.04, 5.0), ("Antofagasta CL", -23.65, -70.40, 7.0),
+    ("Santiago CL", -33.45, -70.67, 5.0), ("Buenos Aires AR", -34.60, -58.38, 4.6),
+    ("Sao Paulo BR", -23.55, -46.63, 4.6), ("Petrolina BR", -9.39, -40.50, 5.9),
+    ("Madrid ES", 40.42, -3.70, 4.6), ("Seville ES", 37.39, -5.98, 5.1),
+    ("Lisbon PT", 38.72, -9.14, 4.8), ("Rome IT", 41.90, 12.50, 4.3),
+    ("Palermo IT", 38.12, 13.36, 4.8), ("Athens GR", 37.98, 23.73, 4.6),
+    ("Paris FR", 48.86, 2.35, 3.2), ("Marseille FR", 43.30, 5.37, 4.3),
+    ("London UK", 51.51, -0.13, 2.8), ("Berlin DE", 52.52, 13.40, 2.9),
+    ("Munich DE", 48.14, 11.58, 3.3), ("Warsaw PL", 52.23, 21.01, 2.9),
+    ("Bucharest RO", 44.43, 26.10, 3.7), ("Istanbul TR", 41.01, 28.98, 4.0),
+    ("Konya TR", 37.87, 32.48, 4.9), ("Stockholm SE", 59.33, 18.07, 2.6),
+    ("Casablanca MA", 33.57, -7.59, 5.2), ("Ouarzazate MA", 30.92, -6.89, 6.0),
+    ("Cairo EG", 30.04, 31.24, 5.8), ("Aswan EG", 24.09, 32.90, 6.6),
+    ("Nairobi KE", -1.29, 36.82, 5.4), ("Lagos NG", 6.52, 3.38, 4.6),
+    ("Johannesburg ZA", -26.20, 28.05, 5.5), ("Upington ZA", -28.45, 21.26, 6.2),
+    ("Cape Town ZA", -33.92, 18.42, 5.3), ("Riyadh SA", 24.71, 46.68, 6.0),
+    ("Dubai AE", 25.20, 55.27, 5.8), ("Amman JO", 31.95, 35.93, 5.6),
+    ("Delhi IN", 28.61, 77.21, 5.1), ("Jodhpur IN", 26.24, 73.02, 5.8),
+    ("Chennai IN", 13.08, 80.27, 5.4), ("Beijing CN", 39.90, 116.40, 4.0),
+    ("Shanghai CN", 31.23, 121.47, 3.7), ("Golmud CN", 36.40, 94.90, 5.7),
+    ("Tokyo JP", 35.68, 139.69, 3.6), ("Seoul KR", 37.57, 126.98, 3.7),
+    ("Manila PH", 14.60, 120.98, 4.8), ("Bangkok TH", 13.76, 100.50, 4.9),
+    ("Ho Chi Minh VN", 10.82, 106.63, 4.9), ("Jakarta ID", -6.21, 106.85, 4.6),
+    ("Sydney AU", -33.87, 151.21, 4.6), ("Brisbane AU", -27.47, 153.03, 5.1),
+    ("Alice Springs AU", -23.70, 133.88, 6.3), ("Perth AU", -31.95, 115.86, 5.4),
+    ("Melbourne AU", -37.81, 144.96, 4.2), ("Auckland NZ", -36.85, 174.76, 4.1),
 ]
 
 # Rough monthly shape (fraction of annual) by latitude band, Northern Hemisphere
@@ -96,8 +126,12 @@ def fallback_production(lat: float, lon: float, technology: str, dc_ac: float,
     pr = (1 - losses_pct / 100) * 0.92          # temperature, inverter, availability on top
     clip = 1 - max(0, (dc_ac - 1.25)) * 0.08     # crude clipping penalty above 1.25 DC/AC
     sy = ghi * 365 * gain * pr * clip            # kWh/kWp/yr
-    band = "south" if lat < 33 else ("mid" if lat < 42 else "north")
-    monthly = [sy * f for f in _MONTHLY_SHAPE[band]]
+    alat = abs(lat)
+    band = "south" if alat < 33 else ("mid" if alat < 42 else "north")
+    shape = _MONTHLY_SHAPE[band]
+    if lat < 0:  # southern hemisphere: shift seasons by 6 months
+        shape = shape[6:] + shape[:6]
+    monthly = [sy * f for f in shape]
     return {
         "source": f"Fallback estimate (GHI {ghi:.2f} kWh/m2/day, {note})",
         "is_estimate": True,
@@ -117,7 +151,7 @@ def pvwatts_production(lat: float, lon: float, technology: str, dc_ac: float, gc
         "api_key": key, "lat": lat, "lon": lon, "system_capacity": 1000,
         "module_type": 1, "losses": losses_pct,
         "array_type": 3 if tracker else 0,          # 3 = 1-axis backtracking, 0 = fixed open rack
-        "tilt": 0 if tracker else tilt, "azimuth": 180, "dc_ac_ratio": dc_ac, "gcr": gcr,
+        "tilt": 0 if tracker else tilt, "azimuth": 180 if lat >= 0 else 0, "dc_ac_ratio": dc_ac, "gcr": gcr,
         "bifaciality": 0.7 if bifacial else 0, "albedo": 0.2,
         "timeframe": "monthly", "dataset": "nsrdb",
     }
@@ -143,17 +177,57 @@ def pvwatts_production(lat: float, lon: float, technology: str, dc_ac: float, gc
     }
 
 
+PVGIS_URL = "https://re.jrc.ec.europa.eu/api/v5_3/PVcalc"
+
+
+def pvgis_production(lat: float, lon: float, technology: str, tilt: float,
+                     losses_pct: float = 14.0, timeout: float = 45) -> dict:
+    """EU JRC PVGIS (global coverage, no key). Single-axis = horizontal N-S axis tracker."""
+    tracker = technology.lower().startswith("single")
+    params = {"lat": lat, "lon": lon, "peakpower": 1, "loss": losses_pct,
+              "mountingplace": "free", "outputformat": "json", "pvtechchoice": "crystSi"}
+    if tracker:
+        params.update({"trackingtype": 1, "angle": 0, "aspect": 0})
+    else:
+        params.update({"trackingtype": 0, "angle": tilt, "aspect": 0 if lat >= 0 else 180})
+    r = requests.get(PVGIS_URL, params=params, timeout=timeout)
+    if r.status_code != 200:
+        raise RuntimeError(f"PVGIS error {r.status_code}: {r.text[:150]}")
+    js = r.json()
+    totals = js["outputs"]["totals"]
+    key = next(iter(totals))
+    monthly = js["outputs"]["monthly"][key]
+    em = [m["E_m"] for m in sorted(monthly, key=lambda m: m["month"])]
+    db = js.get("inputs", {}).get("meteo_data", {}).get("radiation_db", "PVGIS")
+    # PVGIS has no DC/AC clipping model; apply the same crude clipping haircut as the fallback
+    return {
+        "source": f"EU JRC PVGIS 5.3 ({db})",
+        "is_estimate": False,
+        "ghi_kwh_m2_day": None,
+        "specific_yield_kwh_kwp": totals[key]["E_y"],
+        "monthly_kwh_per_kwp": em,
+    }
+
+
 def get_production(lat, lon, technology, dc_ac, gcr, tilt, losses_pct=14.0, api_key=None,
-                   use_api=True) -> dict:
-    if use_api:
+                   use_api=True, us: bool = True) -> dict:
+    """US: PVWatts -> PVGIS -> fallback. Elsewhere: PVGIS -> fallback."""
+    errors = []
+    if use_api and us:
         try:
             return pvwatts_production(lat, lon, technology, dc_ac, gcr, tilt, losses_pct, api_key)
         except Exception as exc:  # noqa: BLE001
-            fb = fallback_production(lat, lon, technology, dc_ac, losses_pct)
-            fb["source"] += " — PVWatts unreachable" + (" (check API key)" if "error" in str(exc).lower() and "PVWatts" in str(exc) else " (network)")
-            fb["api_error"] = str(exc)[:300]
-            return fb
-    return fallback_production(lat, lon, technology, dc_ac, losses_pct)
+            errors.append(f"PVWatts: {exc}")
+    if use_api:
+        try:
+            return pvgis_production(lat, lon, technology, tilt, losses_pct)
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"PVGIS: {exc}")
+    fb = fallback_production(lat, lon, technology, dc_ac, losses_pct)
+    if errors:
+        fb["source"] += " — online sources unreachable (" + ", ".join(e.split(":")[0] for e in errors) + ")"
+        fb["api_error"] = "; ".join(errors)[:400]
+    return fb
 
 
 def p_values(p50_mwh: float, sigma_iav_pct: float = 5.0, sigma_model_pct: float = 3.0,

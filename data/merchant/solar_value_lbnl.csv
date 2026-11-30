@@ -1,0 +1,18 @@
+region,year,metric,value,unit,source_id,note
+US,2023,solar_market_value,48,$/MWh,LBNL_USS_2025_SLIDES,energy+capacity value; national generation-weighted average (slide 12)
+US,2024,solar_market_value,32,$/MWh,LBNL_USS_2025_SLIDES,energy+capacity value (slides 12/59); 2026 edition restates 2024 as $31
+US,2024,value_factor,0.80,ratio,LBNL_USS_2025_SLIDES,national average value factor (slide 60)
+ISO_ALL,2024,value_factor,0.72,ratio,LBNL_USS_2025_SLIDES,all solar in the seven ISOs (slide 61)
+CAISO,2024,solar_market_value,18,$/MWh,LBNL_USS_2025_SLIDES,standalone solar; lowest of ISOs (slides 12/59)
+CAISO,2024,value_factor,0.30,ratio,LBNL_USS_2025_SLIDES,at 30% solar penetration (slide 60)
+SPP,2024,solar_market_value,60,$/MWh,LBNL_USS_2025_SLIDES,total value supported by high capacity value (slides 12/59)
+SPP,2024,value_factor,1.81,ratio,LBNL_USS_2025_SLIDES,at 1% penetration; driven by capacity value (slide 60)
+US,2025,solar_market_value,41,$/MWh,LBNL_USS_2026_SLIDES,energy+capacity value (slides 4/11/60); slide 76 shows $37
+US,2025,value_factor,0.82,ratio,LBNL_USS_2026_SLIDES,national average at 9% penetration (slide 61)
+ISO_ALL,2025,value_factor,0.84,ratio,LBNL_USS_2026_SLIDES,all solar in the seven ISOs (slide 62)
+ERCOT,2025,solar_market_value,23,$/MWh,LBNL_USS_2026_SLIDES,standalone solar (slides 11/60)
+SPP,2025,solar_market_value,62,$/MWh,LBNL_USS_2026_SLIDES,total value (slides 11/60)
+SPP,2025,value_factor,1.68,ratio,LBNL_USS_2026_SLIDES,at 1% penetration (slide 61)
+US,2025,pv_battery_value,79,$/MWh,LBNL_USS_2026_SLIDES,idealized PV+battery operations (slides 13/76)
+ERCOT,2025,pv_battery_value,31,$/MWh,LBNL_USS_2026_SLIDES,idealized PV+battery; lowest region (slide 13)
+PJM,2025,pv_battery_value,136,$/MWh,LBNL_USS_2026_SLIDES,idealized PV+battery; highest region (slide 13)

@@ -66,8 +66,8 @@ def geocode(query: str) -> dict | None:
     ll = parse_latlon(query)
     if ll:
         return {"lat": ll[0], "lon": ll[1], "display_name": query}
-    r = requests.get(f"{NOMINATIM}/search", params={"q": query, "format": "json", "limit": 1,
-                                                    "countrycodes": "us"}, headers=UA, timeout=20)
+    r = requests.get(f"{NOMINATIM}/search", params={"q": query, "format": "json", "limit": 1},
+                     headers=UA, timeout=20)
     r.raise_for_status()
     js = r.json()
     if not js:
@@ -98,10 +98,13 @@ def reverse_geocode(lat: float, lon: float) -> dict:
         a = r.json().get("address", {})
         county = a.get("county", "").replace(" County", "").replace(" Parish", "")
         state = STATE_ABBR.get(a.get("state", ""), a.get("state", ""))
-        return {"county": county, "state": state,
-                "label": ", ".join(x for x in [a.get("county"), a.get("state")] if x)}
+        return {"county": county, "state": state, "country": a.get("country", ""),
+                "country_code": (a.get("country_code") or "").upper(),
+                "label": ", ".join(x for x in [a.get("county") or a.get("state_district"),
+                                               a.get("state"), a.get("country")] if x)}
     except Exception:  # noqa: BLE001
-        return {"county": "", "state": "", "label": f"{lat:.4f}, {lon:.4f}"}
+        return {"county": "", "state": "", "country": "", "country_code": "",
+                "label": f"{lat:.4f}, {lon:.4f}"}
 
 
 # ------------------------------------------------------------------------------- grid assets
@@ -277,3 +280,70 @@ def queue_context(state: str, county: str) -> tuple[pd.DataFrame, str]:
            f"({len(active)} active; {len(solar_bess)} solar/storage; "
            f"{pd.to_numeric(active['Capacity (MW)'], errors='coerce').sum():,.0f} MW active).")
     return sub.drop(columns=["County_norm"]), msg
+
+
+# ------------------------------------------------------------------------------- cost ranking
+# Screening-level placeholders (2026 $). Replace with utility / consultant estimates.
+GEN_TIE_COST_PER_MI = [(69, 1.0e6), (138, 1.6e6), (230, 2.4e6), (345, 3.2e6), (1e9, 4.2e6)]
+POI_COST = [(69, 2.5e6), (138, 4.0e6), (230, 6.0e6), (345, 9.0e6), (1e9, 12.0e6)]
+TAP_SWITCHYARD_ADDER = [(138, 4.0e6), (230, 7.0e6), (1e9, 11.0e6)]
+# rule-of-thumb maximum injection without major network upgrades, MW
+TYPICAL_MAX_MW = [(35, 20), (69, 60), (115, 150), (138, 200), (161, 250), (230, 400),
+                  (345, 1000), (1e9, 1500)]
+ROUTE_FACTOR = 1.2   # routed gen-tie length / straight-line distance
+
+
+def _lookup(table, kv):
+    kv = kv or 115.0
+    for lim, val in table:
+        if kv <= lim:
+            return val
+    return table[-1][1]
+
+
+def queue_at_poi(name: str, qdf: pd.DataFrame | None) -> tuple[int, float]:
+    """Requests and active MW in the queue whose POI text mentions this substation's name."""
+    if qdf is None or qdf.empty or not name or name.lower().startswith(("unnamed", "tap:")):
+        return 0, 0.0
+    key = name.lower().replace("substation", "").strip()
+    if len(key) < 4:
+        return 0, 0.0
+    m = qdf["Interconnection Location"].astype(str).str.lower().str.contains(key, regex=False, na=False)
+    sub = qdf[m]
+    act = sub[sub["Status"].astype(str).str.lower().str.contains("active", na=False)]
+    return len(sub), float(pd.to_numeric(act["Capacity (MW)"], errors="coerce").sum())
+
+
+def rank_pois(grid: dict, project_mwac: float, qdf: pd.DataFrame | None = None,
+              n: int = 12) -> pd.DataFrame:
+    """Score each candidate substation / line tap by estimated interconnection cost."""
+    rows = []
+    for c in (grid.get("substations") or [])[:n] + (grid.get("lines") or [])[:n]:
+        kv = c.get("voltage_kv")
+        route_mi = c["distance_mi"] * ROUTE_FACTOR
+        gt = route_mi * _lookup(GEN_TIE_COST_PER_MI, kv)
+        poi = _lookup(POI_COST, kv)
+        if c["kind"] == "line":
+            poi += _lookup(TAP_SWITCHYARD_ADDER, kv)
+        cap = _lookup(TYPICAL_MAX_MW, kv) if kv else None
+        oversize = cap is not None and project_mwac > cap
+        q_n, q_mw = queue_at_poi(c["name"], qdf) if c["kind"] == "substation" else (0, 0.0)
+        # crude network-upgrade risk adder when the project exceeds the voltage rule of thumb
+        upg = (project_mwac - cap) * 150_000 if oversize else 0.0
+        rows.append({
+            "name": c["name"] if c["kind"] == "substation" else f"Tap: {c['name']}",
+            "kind": c["kind"], "voltage_kv": kv, "distance_mi": c["distance_mi"],
+            "route_mi": route_mi, "gen_tie_cost": gt, "poi_cost": poi,
+            "upgrade_risk_cost": upg, "total_cost": gt + poi + upg,
+            "rule_of_thumb_max_mw": cap, "fits": "unknown kV" if cap is None else ("yes" if not oversize else "over"),
+            "queue_requests": q_n, "queue_active_mw": q_mw,
+            "lat": c["lat"], "lon": c["lon"], "operator": c.get("operator", ""),
+            "geometry": c.get("geometry"),
+        })
+    df = pd.DataFrame(rows)
+    if df.empty:
+        return df
+    # unknown-voltage candidates go after known ones at similar cost
+    df["_unk"] = df["voltage_kv"].isna()
+    df = df.sort_values(["_unk", "total_cost"]).drop(columns="_unk").reset_index(drop=True)
+    return df

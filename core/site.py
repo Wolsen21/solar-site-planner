@@ -85,6 +85,22 @@ class TerrainResult:
     steep_m: object = None              # shapely geometry (metres) of excluded steep area
     slope_hist: dict = field(default_factory=dict)
     raster: dict = field(default_factory=dict)   # for map overlay: bounds + RGBA image
+    dem: object = None                           # terrain.DEM, kept for 3D view sampling
+
+    def elevation_at(self, lon, lat):
+        """Bilinear elevation (m) at lon/lat arrays; NaN-safe fallback to the site mean."""
+        lon = np.atleast_1d(np.asarray(lon, dtype=float))
+        lat = np.atleast_1d(np.asarray(lat, dtype=float))
+        if self.dem is None:
+            return np.full(lon.shape, self.elev_mean_m if self.elev_mean_m == self.elev_mean_m else 0.0)
+        c, r = self.dem.lonlat_to_pixel(lon, lat)
+        e = self.dem.elev
+        c = np.clip(c, 0, e.shape[1] - 1.001)
+        r = np.clip(r, 0, e.shape[0] - 1.001)
+        c0, r0 = np.floor(c).astype(int), np.floor(r).astype(int)
+        fc, fr = c - c0, r - r0
+        return (e[r0, c0] * (1 - fc) * (1 - fr) + e[r0, c0 + 1] * fc * (1 - fr)
+                + e[r0 + 1, c0] * (1 - fc) * fr + e[r0 + 1, c0 + 1] * fc * fr)
 
 
 def analyze_terrain(poly_ll: Polygon, proj: Projector, slope_limit_pct: float,
@@ -141,6 +157,7 @@ def analyze_terrain(poly_ll: Polygon, proj: Projector, slope_limit_pct: float,
         slope_hist={l: float(h) / inside.sum() * 100 for l, h in zip(labels, hist)},
         raster={"image": rgba, "bounds": [[float(lat_a[1]), float(lon_a[0])],
                                           [float(lat_a[0]), float(lon_a[1])]]},
+        dem=dem,
     )
 
 
@@ -200,7 +217,8 @@ def _place_bess(buildable_m, side_m: float, anchor_m: Point | None):
 
 
 def layout_rows(poly_ll: Polygon, proj: Projector, params: LayoutParams,
-                steep_m=None) -> LayoutResult:
+                steep_m=None, exclusions_m: dict | None = None) -> LayoutResult:
+    """exclusions_m: optional {label: (geometry_in_metres, buffer_m)} e.g. wetlands, flood."""
     site_m = proj.fwd(poly_ll)
     gross_ac = acres(site_m)
     inner = site_m.buffer(-params.setback_m) if params.setback_m > 0 else site_m
@@ -209,6 +227,14 @@ def layout_rows(poly_ll: Polygon, proj: Projector, params: LayoutParams,
     steep_in = inner.intersection(steep_m) if not steep_m.is_empty else Polygon()
     buildable = inner.difference(steep_m.buffer(2)) if not steep_m.is_empty else inner
     buildable = buildable.buffer(0)
+    env_acres = {}
+    for label, (g, buf) in (exclusions_m or {}).items():
+        if g is None or g.is_empty:
+            env_acres[label] = 0.0
+            continue
+        gb = g.buffer(buf) if buf else g
+        env_acres[label] = acres(buildable.intersection(gb))
+        buildable = buildable.difference(gb).buffer(0)
 
     # BESS + project substation pad (always place a substation pad; BESS adds to it)
     mwh = params.bess_mwh if params.bess_enabled else 0.0
@@ -284,6 +310,7 @@ def layout_rows(poly_ll: Polygon, proj: Projector, params: LayoutParams,
         "gross_acres": gross_ac,
         "setback_acres": setback_ac,
         "excluded_steep_acres": acres(steep_in) if not steep_in.is_empty else 0.0,
+        "excluded_env_acres": env_acres,
         "buildable_acres": buildable_ac,
         "array_acres": used_ac,
         "bess_pad_acres": pad_ac if pad is not None else 0.0,
