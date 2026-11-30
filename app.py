@@ -641,7 +641,7 @@ with tabs[5]:
                        "input under Advanced → Revenue detail.")
         else:
             try:
-                hist = merchant.history(mk["iso"], mk["hub"])
+                hist = merchant.history(mk["iso"], mk["hub"], include_forecast=True)
                 c1, c2 = st.columns([2, 1])
                 with c1:
                     hl = hist.melt("year", value_vars=[c for c in ["avg_lmp", "solar_capture_price"] if c in hist.columns],
@@ -653,8 +653,12 @@ with tabs[5]:
                 with c2:
                     lookback = st.slider("Average of last N years", 1, 8, 3, key="mk_lb")
                     esc = st.number_input("Curve escalator (%/yr)", 0.0, 10.0, 2.0, 0.25, key="mk_esc")
+                    cr_def, cr_note = merchant.default_capture_ratio(mk["iso"])
+                    cr = st.slider("Solar capture ratio (× hub average)", 0.2, 1.2, float(round(cr_def, 2)), 0.01,
+                                   key=f"mk_cr_{mk['iso']}", help=cr_note)
                     curve = merchant.build_curve(mk["iso"], mk["hub"], int(fin_in["cod_year"]),
-                                                 int(fin_in["project_life_yrs"]), lookback=lookback, escalator_pct=esc)
+                                                 int(fin_in["project_life_yrs"]), lookback=lookback,
+                                                 escalator_pct=esc, capture_ratio=cr)
 
                     def _apply(c=curve):
                         ss["curve"] = ", ".join(f"{x:.2f}" for x in c)
@@ -662,6 +666,20 @@ with tabs[5]:
                               help="Fills Advanced → Revenue detail → merchant curve override.")
                     st.caption(f"Year-1 merchant capture ≈ ${curve[0]:,.1f}/MWh. Sources: "
                                + "; ".join(sorted(set(hist.get("source", pd.Series(dtype=str)).dropna().astype(str))))[:300])
+                with st.expander("Pull more history with gridstatus (runs on your machine)"):
+                    st.caption("Bundled history is thin (EIA STEO 2025 actuals + 2026-27 forecast). If `gridstatus` "
+                               "is installed (`pip install gridstatus`), this fetches hourly day-ahead LMPs for the "
+                               "hub, computes annual averages and battery top-4/bottom-4 spreads, and saves them into "
+                               "data/merchant/. Large downloads; a few years at a time is best.")
+                    yrs = st.slider("Years", 2015, 2026, (2021, 2025), key="gs_years")
+                    if st.button("Fetch with gridstatus", key="gs_fetch"):
+                        try:
+                            with st.spinner("Downloading LMPs…"):
+                                rows = merchant.fetch_gridstatus_annual(mk["iso"], mk["hub"], list(range(yrs[0], yrs[1] + 1)))
+                                merchant.save_history(rows)
+                            st.success(f"Saved {len(rows)} rows. Re-open this tab to see them.")
+                        except Exception as exc:  # noqa: BLE001
+                            st.error(f"gridstatus fetch failed: {exc}")
             except Exception as exc:  # noqa: BLE001
                 st.caption(f"Merchant history unavailable: {exc}")
 
