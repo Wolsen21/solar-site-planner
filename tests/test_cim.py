@@ -144,3 +144,18 @@ def test_formatters():
     assert cim._pct(12.4) == "12.4%"
     assert cim._pct(math.nan) == "n/a"
     assert cim._x(1.3) == "1.30x"
+
+
+def test_cim_deck_pptx(tmp_path):
+    from pptx import Presentation
+
+    from core import cim_deck
+    from core.finance import run_finance
+    from core.schema import sample_project
+    p = sample_project()
+    out = cim_deck.build_cim_pptx(p, run_finance(p), str(tmp_path / "deck.pptx"))
+    prs = Presentation(out)
+    assert len(prs.slides) == 9
+    assert prs.slide_width > prs.slide_height
+    out2 = cim_deck.build_cim_pptx(p, None, str(tmp_path / "deck_nofin.pptx"))
+    assert len(Presentation(out2).slides) == 9

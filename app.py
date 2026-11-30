@@ -717,21 +717,35 @@ with tabs[6]:
                 st.download_button("⬇️ Download .xlsx", open(ss.xlsx, "rb").read(),
                                    file_name=os.path.basename(ss.xlsx), width="stretch")
         with c2:
-            st.markdown("**CIM (PDF)**")
-            st.caption("One-pager + project overview.")
-            if st.button("Generate CIM PDF", width="stretch"):
+            st.markdown("**CIM deck (PowerPoint)**")
+            st.caption("Landscape 16:9 deck with editable charts. PDF of the old one-pager is below.")
+            if st.button("Generate CIM deck", width="stretch"):
                 try:
-                    from core import cim
+                    from core import cim, cim_deck
                     png = cim.render_site_png(project, os.path.join(OUT_DIR, f"{slug}_site.png"),
                                               rows_lonlat=res["layout"].rows_ll)
-                    path = os.path.join(OUT_DIR, f"{slug}_CIM.pdf")
-                    cim.build_cim_pdf(project, fin, path, site_png=png)
-                    ss.pdf = path
+                    path = os.path.join(OUT_DIR, f"{slug}_CIM.pptx")
+                    cim_deck.build_cim_pptx(project, fin, path, site_png=png)
+                    ss.pptx = path
                 except Exception as exc:  # noqa: BLE001
-                    st.error(f"CIM build failed: {exc}")
-            if ss.get("pdf") and os.path.exists(ss.pdf):
-                st.download_button("⬇️ Download PDF", open(ss.pdf, "rb").read(),
-                                   file_name=os.path.basename(ss.pdf), width="stretch")
+                    st.error(f"CIM deck build failed: {exc}")
+            if ss.get("pptx") and os.path.exists(ss.pptx):
+                st.download_button("⬇️ Download .pptx", open(ss.pptx, "rb").read(),
+                                   file_name=os.path.basename(ss.pptx), width="stretch")
+            with st.expander("Portrait PDF version"):
+                if st.button("Generate CIM PDF", width="stretch"):
+                    try:
+                        from core import cim
+                        png = cim.render_site_png(project, os.path.join(OUT_DIR, f"{slug}_site.png"),
+                                                  rows_lonlat=res["layout"].rows_ll)
+                        path = os.path.join(OUT_DIR, f"{slug}_CIM.pdf")
+                        cim.build_cim_pdf(project, fin, path, site_png=png)
+                        ss.pdf = path
+                    except Exception as exc:  # noqa: BLE001
+                        st.error(f"CIM build failed: {exc}")
+                if ss.get("pdf") and os.path.exists(ss.pdf):
+                    st.download_button("⬇️ Download PDF", open(ss.pdf, "rb").read(),
+                                       file_name=os.path.basename(ss.pdf), width="stretch")
         with c3:
             st.markdown("**CIM (Word)**")
             st.caption("Editable version of the same content.")

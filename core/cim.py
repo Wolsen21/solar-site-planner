@@ -178,6 +178,18 @@ def _itc_rate(fi: dict) -> float | None:
 
 def _sources_uses(s: dict):
     """Return (uses_rows, uses_total, sources_rows, sources_total). Rows are (label, value)."""
+    su = s.get("sources_uses")
+    if isinstance(su, dict) and su.get("uses") and su.get("sources"):
+        labels = {"pv_epc": "PV EPC", "tracker_adder": "Tracker adder", "bess": "BESS",
+                  "interconnection_fixed": "POI / network upgrades", "gen_tie": "Gen-tie",
+                  "development": "Development", "contingency": "Contingency", "land_purchase": "Land"}
+        uses = [(labels.get(k, _title_case_key(k)), float(v)) for k, v in (s.get("capex_breakdown") or {}).items()
+                if k not in ("hard_costs", "total_capex", "bess_allocated") and _num(v)]
+        if not uses:
+            uses = [("Capex", float(su["uses"].get("Capex", 0)))]
+        uses += [(k, float(v)) for k, v in su["uses"].items() if k not in ("Capex", "Total") and _num(v)]
+        sources = [(k, float(v)) for k, v in su["sources"].items() if k != "Total" and _num(v)]
+        return uses, sum(v for _, v in uses), sources, sum(v for _, v in sources)
     uses: list[tuple[str, float | None]] = []
     bd = s.get("capex_breakdown")
     if isinstance(bd, dict) and bd:

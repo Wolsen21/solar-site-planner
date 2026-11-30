@@ -9,7 +9,9 @@ model, and exports:
   with IDC, term debt sculpted to DSCR on P50 and P99, PPA vs merchant (with an editable
   merchant price curve row), BESS tolling or arbitrage revenue, ITC (transfer or self-use) and
   MACRS, annual cash flows, project and equity IRR. The P-case dropdown is on `Summary!B4`.
-* **CIM**: a one-page investment teaser plus a project overview, as a PDF and an editable Word file.
+* **CIM deck**: a 9-slide landscape PowerPoint (cover, teaser, site, energy, interconnection,
+  financing, cash flows, risks, assumptions) with editable native charts. A portrait PDF and a
+  Word version are also available.
 * **Layout GeoJSON** (opens in Google Earth Pro / QGIS) and a project JSON.
 
 **v2 adds:**
