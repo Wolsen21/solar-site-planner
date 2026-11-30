@@ -11,10 +11,13 @@ Summary       project description, case selector, sources & uses, returns, DSCRs
 Inputs        every input (blue), units, range name, status (PLACEHOLDER flagged), notes
 Capex         capex build-up, financing costs, ITC, tax basis, sources & uses
 Construction  monthly S-curve draws, construction loan, capitalized interest (IDC)
-Debt          CFADS under P50 / P99, sculpted target debt service, NPV sizing, MIN logic,
-              amortization schedule, DSCR
+Debt          OpCo senior debt: lender CFADS (P50 / P99, merchant haircut, contracted vs
+              merchant DSCRs), sculpted sizing with NPV / MIN logic, scheduled and actual
+              amortization (cash sweep), DSCRs P50/P90/P99, DSRA / O&M reserves, LLCR/PLCR
+BackLeverage  HoldCo back-leverage sized on sponsor distributions, amortization, HoldCo DSCR
 CashFlow      annual operating model (50 columns; years beyond project life are zero),
-              tax, equity and unlevered cash flows, IRR / NPV / LCOE
+              tax, distribution waterfall, sponsor / unlevered cash flows, split valuation
+TaxEquity     partnership-flip allocations, benefit stream, NPV sizing with caps
 Assumptions   assumption notes and data sources from the project dict
 
 Colour convention: blue font = hard-coded input; black = formula; green = link to
@@ -36,10 +39,11 @@ from openpyxl.worksheet.datavalidation import DataValidation
 
 try:
     from core.finance import (CASES, MACRS_5YR, MAX_CONSTRUCTION_MONTHS, MAX_LIFE_YRS,
-                              TRACKER, finance_inputs, tax_structure)
+                              TRACKER, finance_inputs, sensitivity_table, tax_structure)
 except ImportError:  # pragma: no cover
     from finance import (CASES, MACRS_5YR, MAX_CONSTRUCTION_MONTHS,  # type: ignore
-                         MAX_LIFE_YRS, TRACKER, finance_inputs, tax_structure)
+                         MAX_LIFE_YRS, TRACKER, finance_inputs,
+                         sensitivity_table, tax_structure)
 
 # --------------------------------------------------------------------------------------
 # Styles
@@ -98,7 +102,7 @@ FIN_SECTIONS = [
     ("Timing", [
         ("cod_year", "COD / first full operating year", "year", "int", "Model setting", "Operating year 1"),
         ("construction_months", "Construction period", "months", "int", "PLACEHOLDER", f"Max {N_MONTHS}"),
-        ("project_life_yrs", "Project useful life", "years", "int", "Model setting", f"Max {N_YRS}; no terminal value / decommissioning"),
+        ("project_life_yrs", "Project useful life", "years", "int", "Model setting", f"Max {N_YRS}; terminal value / decommissioning below"),
     ]),
     ("Capex", [
         ("pv_capex_per_wdc", "PV EPC (modules, racking, BOS, labor)", "$/Wdc", "usd2", "PLACEHOLDER", "All-in EPC, late-2026 US utility-scale estimate"),
@@ -161,25 +165,54 @@ FIN_SECTIONS = [
         ("te_target_irr_pct", "Tax equity target IRR (after tax)", "%", "pct", "PLACEHOLDER", "Sizes the TE investment = NPV of its benefit stream"),
         ("te_flip_year", "Flip year (last pre-flip year)", "year #", "int", "PLACEHOLDER", "Blank = auto: 6 for PV ITC, 11 for PV PTC"),
         ("te_pre_flip_alloc_pct", "TE share of tax items pre-flip", "%", "pct", "PLACEHOLDER", "Taxable income/loss and credits"),
-        ("te_pre_flip_cash_pct", "TE share of cash pre-flip", "%", "pct", "PLACEHOLDER", "Of cash after debt service"),
+        ("te_pre_flip_cash_pct", "TE share of cash pre-flip", "%", "pct", "PLACEHOLDER", "Of cash available for distribution after OpCo debt service"),
         ("te_post_flip_pct", "TE share of tax items and cash post-flip", "%", "pct", "PLACEHOLDER", ""),
-        ("te_max_pct_of_cost", "Max TE investment", "% of total project cost", "pct", "PLACEHOLDER", "Market range ~30-45%; when binding, TE IRR exceeds target"),
+        ("te_max_pct_of_cost", "Max TE investment", "% of project cost before BL fee", "pct", "PLACEHOLDER", "Market range ~30-45%; when binding, TE IRR exceeds target"),
     ]),
     ("Construction financing", [
-        ("construction_loan_pct", "Construction loan share of draws", "%", "pct", "Financing", "Pro rata with equity"),
+        ("construction_loan_pct", "Construction loan share of draws", "%", "pct", "Financing", "Equity commitment = (1 - this) x capex"),
         ("construction_loan_rate_pct", "Construction loan rate", "% / yr", "pct", "PLACEHOLDER", "Monthly = annual / 12, on prior-month balance"),
-        ("construction_fee_pct", "Construction loan upfront fee", "% of commitment", "pct", "PLACEHOLDER", "Commitment = loan share x capex"),
+        ("construction_fee_pct", "Construction loan upfront fee", "% of commitment", "pct", "PLACEHOLDER", "Commitment = loan share x capex (100% x capex if equity back-ended)"),
+        ("equity_funding", "Equity funding during construction", "list", "text", "Financing", "Upfront (pro-rata) | Equity first | Back-ended (LC-backed)"),
+        ("equity_lc_fee_pct", "Equity LC fee (back-ended only)", "% / yr of committed equity", "pct", "PLACEHOLDER", "Charged over the construction period"),
+        ("itc_bridge", "ITC bridge loan", "TRUE/FALSE", "bool", "Financing", "Funds equity draws up to ITC x transfer price; repaid at COD by ITC proceeds / TE"),
+        ("bridge_rate_pct", "Bridge loan rate", "% / yr", "pct", "PLACEHOLDER", "Interest capitalized into IDC"),
+        ("construction_takeout", "Construction loan take-out", "list", "text", "Financing", "Refinanced at COD | Term conversion (term loan <= construction loan balance)"),
+        ("conversion_fee_pct", "Conversion fee (term conversion only)", "% of term loan", "pct", "PLACEHOLDER", "Replaces the term debt upfront fee"),
     ]),
-    ("Term debt", [
+    ("OpCo senior term debt", [
+        ("debt_structure", "Debt structure", "list", "text", "Financing", "Project-level term loan | HoldCo back-leverage | Both (OpCo senior + HoldCo back-leverage)"),
         ("debt_rate_pct", "Term debt all-in rate", "% / yr", "pct", "PLACEHOLDER", ""),
-        ("debt_tenor_yrs", "Tenor", "years", "int", "Financing", "Capped at project life"),
-        ("dscr_target_p50", "Target DSCR on P50 CFADS", "x", "x", "Financing", ""),
-        ("dscr_target_p99", "Target DSCR on P99 (1-yr) CFADS", "x", "x", "Financing", ""),
+        ("debt_tenor_yrs", "Tenor", "years", "int", "Financing", "Capped at project life (and PPA term if toggled)"),
+        ("tenor_within_ppa", "Cap tenors at the PPA term", "TRUE/FALSE", "bool", "Financing", "Applies to OpCo and HoldCo debt when revenue mode has a PPA"),
+        ("dscr_target_p50", "Target DSCR - contracted CFADS (P50)", "x", "x", "Financing", "Also accepted as dscr_contracted"),
+        ("dscr_merchant", "Target DSCR - merchant CFADS (P50)", "x", "x", "Financing", "Merchant = PV energy outside the PPA + BESS arbitrage; opex allocated pro rata to revenue"),
+        ("dscr_target_p99", "Target DSCR on P99 (1-yr) CFADS", "x", "x", "Financing", "Single ratio on all P99 CFADS"),
+        ("merchant_haircut_pct", "Lender haircut on merchant revenue", "%", "pct", "Financing", "Lender cases only (P50 and P99 sizing)"),
         ("debt_fee_pct", "Term debt upfront fee", "% of term debt", "pct", "PLACEHOLDER", ""),
-        ("max_gearing_pct", "Max gearing", "% of project cost", "pct", "Financing", "Applied to project cost before the term-debt fee (avoids circularity)"),
+        ("max_gearing_pct", "Max gearing", "% of project cost", "pct", "Financing", "On project cost before debt fees and reserves (avoids circularity)"),
     ]),
-    ("Returns", [
+    ("HoldCo back-leverage (used when debt structure includes HoldCo)", [
+        ("bl_rate_pct", "Back-leverage all-in rate", "% / yr", "pct", "PLACEHOLDER", ""),
+        ("bl_tenor_yrs", "Back-leverage tenor", "years", "int", "Financing", ""),
+        ("bl_dscr_target", "Target DSCR on P50 sponsor distributions", "x", "x", "Financing", "Distributions = (lender CFADS - OpCo DS) x (1 - TE cash share)"),
+        ("bl_dscr_p99", "Target DSCR on P99 sponsor distributions", "x", "x", "Financing", ""),
+        ("bl_fee_pct", "Back-leverage upfront fee", "% of amount", "pct", "PLACEHOLDER", ""),
+        ("bl_max_pct_of_cost", "Max back-leverage", "% of project cost", "pct", "Financing", "On project cost before debt fees and reserves"),
+    ]),
+    ("Reserves, cash sweep and covenants", [
+        ("dsra_months", "DSRA", "months of yr-1 OpCo DS", "num1", "Financing", "Funded at COD; released at OpCo debt maturity"),
+        ("om_reserve_months", "O&M reserve", "months of yr-1 opex", "num1", "Financing", "Funded at COD; released at end of life"),
+        ("reserve_interest_pct", "Interest earned on reserves", "% / yr", "pct", "PLACEHOLDER", "Taxable; paid to the distribution waterfall"),
+        ("cash_sweep_pct_merchant", "Cash sweep in merchant years", "% of cash after DS", "pct", "Financing", "Prepays OpCo senior debt (years outside the PPA)"),
+        ("lockup_dscr", "Distribution lock-up DSCR", "x", "x", "Financing", "Years below are counted (cash not trapped in v1)"),
+    ]),
+    ("Returns, valuation and end of life", [
         ("discount_rate_pct", "Discount rate (equity NPV, LCOE)", "%", "pct", "Model setting", "Nominal"),
+        ("discount_rate_contracted_pct", "Discount rate - contracted cash flows", "%", "pct", "Model setting", "Split valuation of unlevered pre-tax CFADS"),
+        ("discount_rate_merchant_pct", "Discount rate - merchant cash flows", "%", "pct", "Model setting", "Also applied to terminal value"),
+        ("terminal_value_multiple", "Terminal value", "x final-year EBITDA", "num2", "PLACEHOLDER", "Received in the final year; not taxed"),
+        ("decom_cost", "Decommissioning cost net of salvage", "$", "usd", "PLACEHOLDER", "Paid in the final year"),
         ("equity_warning_pct", "Thin sponsor-equity warning threshold", "% of total project cost", "pct", "Model setting", "Summary flags sponsor IRR as not meaningful below this"),
     ]),
 ]
@@ -197,6 +230,9 @@ VALIDATION_LISTS = {
     "revenue_mode": '"PPA then merchant,Merchant only"',
     "bess_revenue_mode": '"Tolling / capacity,Merchant arbitrage"',
     "tax_structure": '"Transfer,Tax equity partnership flip,Self-use"',
+    "debt_structure": '"Project-level term loan,HoldCo back-leverage,Both (OpCo senior + HoldCo back-leverage)"',
+    "construction_takeout": '"Refinanced at COD,Term conversion"',
+    "equity_funding": '"Upfront (pro-rata),Equity first,Back-ended (LC-backed)"',
     "incentive_regime": '"US IRA,None"',
     "pv_credit_type": '"ITC,PTC"',
     "depreciation_method": '"5-yr MACRS,Straight-line (years)"',
@@ -215,6 +251,7 @@ class _Book:
         self.wb = Workbook()
         self.wb.remove(self.wb.active)
         self.dv: dict[str, DataValidation] = {}
+        self.rows: dict[str, dict] = {}   # sheet -> {row key: row number} for [[Sheet.key]] tokens
 
     def sheet(self, title: str):
         return self.wb.create_sheet(title)
@@ -399,18 +436,62 @@ def _inputs_sheet(bk: _Book, project: dict, fi: dict) -> None:
         ws.column_dimensions[col].width = w
 
 
+
+
+# --------------------------------------------------------------------------------------
+# Shared helpers for annual sheets
+# --------------------------------------------------------------------------------------
+TOKEN_RE = __import__("re").compile(r"\[\[(\w+)\.(\w+)\]\]")
+
+
+def _resolve_tokens(bk: "_Book") -> None:
+    """Replace ``[[Sheet.key]]`` placeholders with row numbers (cross-sheet forward refs)."""
+    for ws in bk.wb.worksheets:
+        for row in ws.iter_rows():
+            for c in row:
+                if isinstance(c.value, str) and "[[" in c.value:
+                    c.value = TOKEN_RE.sub(lambda m: str(bk.rows[m.group(1)][m.group(2)]), c.value)
+
+
+def _kv_block(bk, ws, g, items, col=None):
+    """Label / value rows with the value in the year-0 column (sizing and metric blocks).
+
+    items: (key, label, formula, fmt, range_name or None, highlight)."""
+    C = col or _col(0)
+    for key, label, f, fmt, nm, hi in items:
+        r = g.r
+        ws.cell(row=r, column=1, value=label).font = F_BOLD if hi else F_CALC
+        _put(ws, f"{C}{r}", f, fmt, F_BOLD_CALC if hi else F_CALC, FILL_KEY if hi else None)
+        if nm:
+            bk.name(nm, ws, f"{C}{r}")
+        g.R[key] = r
+        g.r += 1
+
+
+def _annual_widths(ws, label_w=56):
+    ws.column_dimensions["A"].width = label_w
+    ws.column_dimensions["B"].width = 11
+    ws.column_dimensions[_col(0)].width = 16
+    for c in range(FIRST_YR_COL, LAST_YR_COL + 1):
+        ws.column_dimensions[get_column_letter(c)].width = 13
+
+
+# --------------------------------------------------------------------------------------
+# Capex, switches, incentives, sources & uses
+# --------------------------------------------------------------------------------------
 def _capex_sheet(bk: _Book) -> None:
     ws = bk.sheet("Capex")
-    _title(ws, "Capex, financing costs, ITC and sources & uses", "All figures in nominal $")
+    _title(ws, "Capex, switches, financing costs, incentives and sources & uses",
+           "All figures in nominal currency. Switch cells (1/0) translate the dropdown inputs.")
     _hdr(ws, 3, ["Item", _unit("$"), "% of capex", "Formula logic"])
     ws.freeze_panes = "A4"
     r = 4
     rows: dict[str, int] = {}
 
-    def line(key, label, formula, note="", fmt=FMT_USD, bold=False, name=None, pct=True):
+    def line(key, label, formula, note="", fmt=FMT_USD, bold=False, name=None, pct=True, font=None):
         nonlocal r
         ws.cell(row=r, column=1, value=label).font = F_BOLD if bold else F_CALC
-        _put(ws, f"B{r}", formula, fmt, F_BOLD_CALC if bold else F_CALC)
+        _put(ws, f"B{r}", formula, fmt, font or (F_BOLD_CALC if bold else F_CALC))
         if pct and fmt == FMT_USD:
             _put(ws, f"C{r}", f"=IF(capex_total=0,0,B{r}/capex_total)", FMT_PCT)
         ws.cell(row=r, column=4, value=note).font = F_NOTE
@@ -421,6 +502,9 @@ def _capex_sheet(bk: _Book) -> None:
             bk.name(name, ws, f"B{r}")
         rows[key] = r
         r += 1
+
+    def flag(key, label, formula, note, name):
+        line(key, label, formula, note, FMT_INT, name=name, pct=False)
 
     _section(ws, r, "Capex (construction costs)", 4); r += 1
     line("pv", "PV EPC", "=pv_capex_per_wdc*mwdc*1000000", "$/Wdc x MWdc x 1e6")
@@ -438,34 +522,34 @@ def _capex_sheet(bk: _Book) -> None:
     line("perw", "Capex per Wdc", "=IF(mwdc=0,0,capex_total/(mwdc*1000000))", "$/Wdc", FMT_USD2, pct=False)
     r += 1
 
-    _section(ws, r, "Financing costs", 4); r += 1
-    line("idc", "Interest during construction (IDC)", "=Construction!C4", "From Construction sheet",
-         name="idc")
-    ws[f"B{rows['idc']}"].font = F_LINK
-    line("commit", "Construction loan commitment", "=construction_loan_pct*capex_total",
-         "Loan share x capex (memo; excludes IDC)", name="cons_commit", pct=False)
-    line("cfee", "Construction loan fee", "=construction_fee_pct*cons_commit", "Fee % x commitment",
-         name="cons_fee")
-    line("tpc0", "Project cost before term-debt fee", f"=capex_total+idc+cons_fee", bold=True,
-         name="tpc_pre_fee", note="Basis for the max-gearing test")
-    line("dfee", "Term debt fee", "=debt_fee_pct*term_debt", "Fee % x term debt (Debt sheet)",
-         name="debt_fee")
-    line("tpc", "Total project cost (uses)", "=tpc_pre_fee+debt_fee", bold=True, name="total_uses")
-    r += 1
-
-    _section(ws, r, "Incentives, tax structure switches and tax basis", 4); r += 1
-    line("ira", "US IRA incentives on? (1/0)", '=IF(incentive_regime="US IRA",1,0)', "Incentive regime",
-         FMT_INT, name="ira_on", pct=False)
-    line("pvptc", "PV takes the PTC? (1/0)", '=IF(AND(ira_on=1,pv_credit_type="PTC"),1,0)',
-         "Else PV takes the ITC (BESS always ITC)", FMT_INT, name="pv_ptc", pct=False)
+    _section(ws, r, "Structure switches (1 = on)", 4); r += 1
+    flag("ira", "US IRA incentives", '=IF(incentive_regime="US IRA",1,0)', "Incentive regime", "ira_on")
+    flag("pvptc", "PV takes the PTC", '=IF(AND(ira_on=1,pv_credit_type="PTC"),1,0)',
+         "Else PV takes the ITC (BESS always ITC)", "pv_ptc")
     line("ctype", "Credit type", '=IF(ira_on=0,"None",IF(pv_ptc=1,IF(storage_enabled,"PTC + ITC (BESS)","PTC"),"ITC"))',
          "", FMT_GEN, name="credit_type", pct=False)
-    line("tstr", "Transfer structure? (1/0)", '=IF(tax_structure="Transfer",1,0)', "Credits sold for cash",
-         FMT_INT, name="ts_transfer", pct=False)
-    line("teon", "Tax equity structure? (1/0)", '=IF(tax_structure="Tax equity partnership flip",1,0)',
-         "See TaxEquity sheet", FMT_INT, name="te_on", pct=False)
+    flag("tstr", "Transfer structure", '=IF(tax_structure="Transfer",1,0)', "Credits sold for cash", "ts_transfer")
+    flag("teon", "Tax equity structure", '=IF(tax_structure="Tax equity partnership flip",1,0)',
+         "See TaxEquity sheet", "te_on")
     line("flip", "Flip year used", '=IF(te_flip_year="",IF(pv_ptc=1,11,6),te_flip_year)',
          "Blank input = 6 (ITC) / 11 (PTC)", FMT_INT, name="te_flip_eff", pct=False)
+    flag("opco", "OpCo senior term debt", '=IF(OR(debt_structure="Project-level term loan",'
+         'debt_structure="Both (OpCo senior + HoldCo back-leverage)"),1,0)', "Debt structure", "opco_on")
+    flag("blon", "HoldCo back-leverage", '=IF(OR(debt_structure="HoldCo back-leverage",'
+         'debt_structure="Both (OpCo senior + HoldCo back-leverage)"),1,0)', "Debt structure", "bl_on")
+    flag("conv", "Construction loan converts to term loan", '=IF(construction_takeout="Term conversion",1,0)',
+         "Term loan capped at construction loan balance", "conv_on")
+    flag("backend", "Equity back-ended (LC-backed)", '=IF(equity_funding="Back-ended (LC-backed)",1,0)',
+         "Loan funds 100% of draws; LC fee on committed equity", "eq_backended")
+    line("tcap", "Tenor cap (life, or PPA term if toggled)",
+         '=IF(AND(tenor_within_ppa,revenue_mode="PPA then merchant"),MIN(project_life_yrs,ppa_term_yrs),project_life_yrs)',
+         "years", FMT_INT, name="tenor_cap", pct=False)
+    line("ten", "OpCo tenor used", "=MIN(debt_tenor_yrs,tenor_cap)", "years", FMT_INT, name="tenor_eff", pct=False)
+    line("blten", "Back-leverage tenor used", "=MIN(bl_tenor_yrs,tenor_cap)", "years", FMT_INT,
+         name="bl_tenor_eff", pct=False)
+    r += 1
+
+    _section(ws, r, "Investment tax credit, bridge and tax basis", 4); r += 1
     line("itcr", "ITC rate", "=itc_pct+0.1*itc_energy_community+0.1*itc_domestic_content",
          "Base + 10 pts per adder", FMT_PCT, name="itc_rate", pct=False)
     line("ptcm", "PTC adder multiplier", "=1+0.1*itc_energy_community+0.1*itc_domestic_content",
@@ -478,15 +562,43 @@ def _capex_sheet(bk: _Book) -> None:
     line("itc", "ITC amount", "=ira_on*itc_rate*itc_basis", name="itc_amount")
     line("itcp", "ITC transfer proceeds at COD", "=ts_transfer*itc_amount*itc_transfer_price",
          "Transfer only; source of funds at COD", name="itc_proceeds")
-    line("depb", "Depreciable basis", "=capex_total-land_purchase+idc+cons_fee-0.5*itc_amount",
-         "Capex ex land + IDC + construction fee - 50% of ITC (no reduction for PTC)", name="dep_basis")
+    line("brg", "ITC bridge facility size", '=IF(AND(itc_bridge,tax_structure<>"Self-use"),itc_amount*itc_transfer_price,0)',
+         "Bridges ITC transfer proceeds / TE funding; repaid at COD", name="bridge_amount")
+    line("depb", "Depreciable basis", "=capex_total-land_purchase+idc+cons_fee+lc_fee-0.5*itc_amount",
+         "Capex ex land + IDC + construction & LC fees - 50% of ITC", name="dep_basis")
+    r += 1
+
+    _section(ws, r, "Financing costs, reserves and project cost", 4); r += 1
+    line("lint", "Construction loan interest", "=cons_interest", "Construction sheet", font=F_LINK)
+    line("bint", "Bridge loan interest", "=bridge_interest", "Construction sheet", font=F_LINK)
+    line("idc", "Interest during construction (IDC)", f"=B{rows['lint']}+B{rows['bint']}", name="idc")
+    line("ecom", "Equity commitment (construction)", "=(1-construction_loan_pct)*capex_total",
+         "Memo", name="equity_commit", pct=False)
+    line("commit", "Construction loan commitment", "=capex_total*IF(eq_backended=1,1,construction_loan_pct)",
+         "Memo; 100% of capex if equity is back-ended", name="cons_commit", pct=False)
+    line("cfee", "Construction loan fee", "=construction_fee_pct*cons_commit", "Fee % x commitment",
+         name="cons_fee")
+    line("lcfee", "Equity LC fee", "=eq_backended*equity_lc_fee_pct*equity_commit*construction_months/12",
+         "Back-ended equity only", name="lc_fee")
+    line("tpc0", "Project cost before debt fees and reserves", "=capex_total+idc+cons_fee+lc_fee", bold=True,
+         name="tpc_pre_fee", note="Basis for max gearing / max back-leverage tests")
+    line("dfee", "OpCo term debt fee / conversion fee", "=IF(conv_on=1,conversion_fee_pct,debt_fee_pct)*term_debt",
+         "Fee % x term debt (Debt sheet)", name="debt_fee")
+    line("dsra", "DSRA funding", "=dsra_amt", "Debt sheet", font=F_LINK)
+    line("omr", "O&M reserve funding", "=om_reserve_amt", "Debt sheet", font=F_LINK)
+    line("u0", "Uses before back-leverage fee", "=tpc_pre_fee+debt_fee+dsra_amt+om_reserve_amt", bold=True,
+         name="uses_pre_bl", note="Basis for TE caps and back-leverage funding need")
+    line("blfee", "Back-leverage fee", "=bl_fee_pct*bl_amount", "Fee % x back-leverage", name="bl_fee_amt")
+    line("tpc", "Total project cost (uses)", "=uses_pre_bl+bl_fee_amt", bold=True, name="total_uses")
     r += 1
 
     _section(ws, r, "Sources & uses at COD", 4); r += 1
     _hdr(ws, r, ["Uses", _unit("$"), "% of total"]); r += 1
     u0 = r
-    for lbl, f in [("Capex", "=capex_total"), ("IDC", "=idc"), ("Construction loan fee", "=cons_fee"),
-                   ("Term debt fee", "=debt_fee")]:
+    for lbl, f in [("Capex", "=capex_total"), ("IDC (incl. bridge interest)", "=idc"),
+                   ("Construction loan fee", "=cons_fee"), ("Equity LC fee", "=lc_fee"),
+                   ("Term debt / conversion fee", "=debt_fee"), ("DSRA funding", "=dsra_amt"),
+                   ("O&M reserve funding", "=om_reserve_amt"), ("Back-leverage fee", "=bl_fee_amt")]:
         ws.cell(row=r, column=1, value=lbl).font = F_CALC
         _put(ws, f"B{r}", f, FMT_USD)
         _put(ws, f"C{r}", f"=IF(total_uses=0,0,B{r}/total_uses)", FMT_PCT)
@@ -498,12 +610,13 @@ def _capex_sheet(bk: _Book) -> None:
     r += 2
     _hdr(ws, r, ["Sources", _unit("$"), "% of total"]); r += 1
     s0 = r
-    ws.cell(row=r, column=4, value="The construction loan (incl. IDC) is repaid at COD from these "
-            "sources").font = F_NOTE
-    for lbl, f, nm in [("Term debt", "=term_debt", None),
+    ws.cell(row=r, column=4, value="The construction loan (incl. IDC) and bridge are repaid at COD "
+            "from these sources").font = F_NOTE
+    for lbl, f, nm in [("OpCo senior term debt", "=term_debt", None),
                        ("ITC transfer proceeds", "=itc_proceeds", None),
                        ("Tax equity investment", "=te_investment", None),
-                       ("Sponsor equity (plug)", "=total_uses-term_debt-itc_proceeds-te_investment",
+                       ("HoldCo back-leverage", "=bl_amount", None),
+                       ("Sponsor equity (plug)", "=total_uses-term_debt-itc_proceeds-te_investment-bl_amount",
                         "sponsor_equity")]:
         ws.cell(row=r, column=1, value=lbl).font = F_CALC
         _put(ws, f"B{r}", f, FMT_USD)
@@ -517,62 +630,83 @@ def _capex_sheet(bk: _Book) -> None:
     r += 1
     ws.cell(row=r, column=1, value="Check: sources - uses (should be 0)").font = F_NOTE
     _put(ws, f"B{r}", f"=B{r - 1}-B{rows['uses_total']}", FMT_USD)
+    r += 2
+    ws.cell(row=r, column=1, value="Memo: sponsor equity without back-leverage").font = F_CALC
+    _put(ws, f"B{r}", "=uses_pre_bl-term_debt-itc_proceeds-te_investment", FMT_USD)
+    bk.name("sponsor_equity_pre_bl", ws, f"B{r}")
+    ws.cell(row=r, column=4, value="Used for the pre-back-leverage sponsor IRR").font = F_NOTE
 
-    for col, w in zip("ABCD", (44, 18, 12, 60)):
+    for col, w in zip("ABCD", (46, 18, 12, 62)):
         ws.column_dimensions[col].width = w
+    bk.rows["Capex"] = rows
 
 
+# --------------------------------------------------------------------------------------
+# Construction
+# --------------------------------------------------------------------------------------
 def _construction_sheet(bk: _Book) -> None:
     ws = bk.sheet("Construction")
-    _title(ws, "Construction draws, construction loan and IDC",
+    _title(ws, "Construction draws, equity funding, construction loan, ITC bridge and IDC",
            "S-curve: cumulative % = (1 - COS(PI() x month / N)) / 2. Interest accrues monthly on "
            "the prior-month balance and is capitalized. Rows beyond the construction period are zero.")
-    ws["A4"] = "Total IDC (capitalized interest)"
-    ws["A4"].font = F_BOLD
-    first, last = 9, 8 + N_MONTHS
-    _put(ws, "C4", f"=SUM(H{first}:H{last})", FMT_USD, F_BOLD_CALC)
-    ws["A5"] = "Construction loan balance at COD (repaid by term debt + ITC + equity)"
-    ws["A5"].font = F_BOLD
-    _put(ws, "C5", f"=I{last}", FMT_USD, F_BOLD_CALC)
-    bk.name("cons_loan_cod", ws, "C5")
-    ws["A6"] = "Check: total draws - capex (should be 0)"
-    ws["A6"].font = F_NOTE
-    _put(ws, "C6", f"=SUM(D{first}:D{last})-capex_total", FMT_USD)
+    first, last = 10, 9 + N_MONTHS
+    for r, (lbl, f, nm) in enumerate([
+        ("Construction loan interest (capitalized)", f"=SUM(J{first}:J{last})", "cons_interest"),
+        ("Bridge loan interest (capitalized)", f"=SUM(L{first}:L{last})", "bridge_interest"),
+        ("Construction loan balance at COD (repaid / converted at COD)", f"=K{last}", "cons_loan_cod"),
+        ("Bridge balance at COD (repaid from ITC proceeds / TE)", f"=M{last}", "bridge_cod"),
+    ], start=3):
+        ws.cell(row=r, column=1, value=lbl).font = F_BOLD
+        _put(ws, f"D{r}", f, FMT_USD, F_BOLD_CALC)
+        bk.name(nm, ws, f"D{r}")
+    ws["A7"] = "Check: total draws - capex (should be 0)"
+    ws["A7"].font = F_NOTE
+    _put(ws, "D7", f"=SUM(D{first}:D{last})-capex_total", FMT_USD)
 
-    _hdr(ws, 7, ["Month", "Active", "Cumulative %", "Capex draw", "Equity draw",
-                 "Loan draw", "Opening loan bal.", "Interest (IDC)", "Closing loan bal."])
-    ws.row_dimensions[7].height = 30
-    # start row (month 0)
-    ws.cell(row=8, column=1, value=0).font = F_CALC
-    _put(ws, "C8", 0, FMT_PCT, F_CALC)
-    _put(ws, "I8", 0, FMT_USD, F_CALC)
-    ws["J8"] = "Start (financial close)"
-    ws["J8"].font = F_NOTE
+    _hdr(ws, 8, ["Month", "Active", "Cumulative %", "Capex draw", "Equity share of draw",
+                 "Bridge draw", "Sponsor equity draw", "Loan draw", "Opening loan bal.",
+                 "Loan interest", "Closing loan bal.", "Bridge interest", "Closing bridge bal."])
+    ws.row_dimensions[8].height = 30
+    ws.cell(row=9, column=1, value=0).font = F_CALC
+    for col in "CKM":
+        _put(ws, f"{col}9", 0, FMT_PCT if col == "C" else FMT_USD, F_CALC)
+    ws["N9"] = "Start (financial close)"
+    ws["N9"].font = F_NOTE
     for r in range(first, last + 1):
         p = r - 1
         _put(ws, f"A{r}", f"=A{p}+1", FMT_INT)
         _put(ws, f"B{r}", f"=IF(A{r}<=construction_months,1,0)", FMT_INT)
         _put(ws, f"C{r}", f"=(1-COS(PI()*MIN(A{r},construction_months)/construction_months))/2", FMT_PCT)
         _put(ws, f"D{r}", f"=capex_total*(C{r}-C{p})", FMT_USD)
-        _put(ws, f"E{r}", f"=D{r}-F{r}", FMT_USD)
-        _put(ws, f"F{r}", f"=D{r}*construction_loan_pct", FMT_USD)
-        _put(ws, f"G{r}", f"=I{p}", FMT_USD)
-        _put(ws, f"H{r}", f"=G{r}*construction_loan_rate_pct/12*B{r}", FMT_USD)
-        _put(ws, f"I{r}", f"=G{r}+F{r}+H{r}", FMT_USD)
+        _put(ws, f"E{r}", f'=IF(equity_funding="Equity first",MIN(D{r},MAX(0,equity_commit-SUM(E$9:E{p}))),'
+                          f'IF(eq_backended=1,0,(1-construction_loan_pct)*D{r}))', FMT_USD)
+        _put(ws, f"F{r}", f"=MIN(E{r},MAX(0,bridge_amount-SUM(F$9:F{p})))", FMT_USD)
+        _put(ws, f"G{r}", f"=E{r}-F{r}", FMT_USD)
+        _put(ws, f"H{r}", f"=D{r}-E{r}", FMT_USD)
+        _put(ws, f"I{r}", f"=K{p}", FMT_USD)
+        _put(ws, f"J{r}", f"=I{r}*construction_loan_rate_pct/12*B{r}", FMT_USD)
+        _put(ws, f"K{r}", f"=I{r}+H{r}+J{r}", FMT_USD)
+        _put(ws, f"L{r}", f"=M{p}*bridge_rate_pct/12*B{r}", FMT_USD)
+        _put(ws, f"M{r}", f"=M{p}+F{r}+L{r}", FMT_USD)
     tr = last + 1
     ws.cell(row=tr, column=1, value="Total").font = F_BOLD
-    for col in "DEFH":
+    for col in "DEFGHJL":
         _put(ws, f"{col}{tr}", f"=SUM({col}{first}:{col}{last})", FMT_USD, F_BOLD_CALC)
         ws[f"{col}{tr}"].border = THIN_TOP
-    ws.freeze_panes = "B8"
+    ws.freeze_panes = "B10"
     ws.column_dimensions["A"].width = 10
-    for col in "BCDEFGHI":
-        ws.column_dimensions[col].width = 17
-    ws.column_dimensions["J"].width = 24
+    for col in "BCDEFGHIJKLM":
+        ws.column_dimensions[col].width = 16
+    ws.column_dimensions["N"].width = 24
+    for c in ("A3", "A4", "A5", "A6"):
+        ws[c].alignment = Alignment(wrap_text=False)
 
 
+# --------------------------------------------------------------------------------------
+# Annual sheets
+# --------------------------------------------------------------------------------------
 def _year_header(ws, start_row: int = 3) -> dict:
-    """Operating-year / calendar-year / flag rows shared by Debt and CashFlow."""
+    """Operating-year / calendar-year / flag rows shared by the annual sheets."""
     R = {"t": start_row, "cal": start_row + 1, "op": start_row + 2}
     labels = [("Operating year", ""), ("Calendar year", ""), ("Operating flag", "1 = within life")]
     for (lbl, unit), r in zip(labels, R.values()):
@@ -594,7 +728,8 @@ class _Grid:
     """Writes label/unit/formula rows across the 50 annual columns.
 
     ``tmpl`` is a format string; ``{c}``/``{p}`` = this/previous column letter and any
-    ``{key}`` is the row number of a previously written row (``rows`` dict).
+    ``{key}`` is the row number of a previously written row on the same sheet.
+    ``[[Sheet.key]]`` tokens are resolved after all sheets exist (cross-sheet refs).
     """
 
     def __init__(self, ws, rows: dict, start: int):
@@ -629,11 +764,11 @@ class _Grid:
         return r
 
 
-def _cashflow_sheet(bk: _Book, fi: dict) -> dict:
+def _cashflow_sheet(bk: _Book, fi: dict) -> None:
     ws = bk.sheet("CashFlow")
     _title(ws, "Annual cash flow (selected production case)",
            "Column C = COD (time 0). Years beyond the project life calculate to zero. "
-           "Nominal $.")
+           "Green rows link to Debt / BackLeverage / TaxEquity.")
     R = _year_header(ws)
     g = _Grid(ws, R, R["op"] + 1)
     g.row("ppa", "PPA flag", "1 = PPA", '=IF(AND(revenue_mode="PPA then merchant",{c}$3<=ppa_term_yrs),1,0)*{c}$5', FMT_INT)
@@ -652,7 +787,7 @@ def _cashflow_sheet(bk: _Book, fi: dict) -> dict:
     g.row("m_ovr", "Merchant curve override (optional input)", "$/MWh",
           lambda t: curve[t - 1] if t - 1 < len(curve) and curve[t - 1] is not None else None,
           FMT_USD2, font=F_IN, fill=FILL_KEY,
-          note="Blue input row: type a $/MWh for any year to override the escalated merchant "
+          note="Blue input row: type a price for any year to override the escalated merchant "
                "price. Leave blank to use merchant price x escalator.")
     g.row("m_px", "Merchant price used", "$/MWh",
           '=IF({c}{m_ovr}="",merchant_price_mwh*(1+merchant_escalator_pct)^({c}$3-1),{c}{m_ovr})', FMT_USD2)
@@ -669,6 +804,9 @@ def _cashflow_sheet(bk: _Book, fi: dict) -> dict:
           "=IF(storage_enabled,1,0)*(1-{c}{toll})*{c}$5*bess_mwh*bess_cycles_per_yr*bess_rte_pct"
           "*bess_merchant_spread_mwh*(1+bess_revenue_escalator_pct)^({c}$3-1)")
     g.row("rev", "Total revenue", "$", "=SUM({c}{pv_rev}:{c}{b_arb})", bold=True, total=True)
+    g.row("m_rev", "of which merchant (PV outside PPA + RECs + BESS arbitrage)", "$",
+          "=(1-{c}{ppa})*({c}{pv_rev}+{c}{rec_rev})+{c}{b_arb}")
+    g.row("m_share", "Merchant share of revenue", "%", "=IF({c}{rev}>0,{c}{m_rev}/{c}{rev},0)", FMT_PCT)
     g.blank()
 
     g.section("Operating expenses")
@@ -682,13 +820,18 @@ def _cashflow_sheet(bk: _Book, fi: dict) -> dict:
     g.row("opex", "Total opex", "$", "=SUM({c}{pv_om}:{c}{ptax})", bold=True, total=True)
     g.blank()
     g.row("ebitda", "EBITDA = CFADS", "$", "={c}{rev}-{c}{opex}", bold=True, total=True)
+    g.row("tv", "Terminal value less decommissioning (final year)", "$",
+          "=IF({c}$3=project_life_yrs,terminal_value_multiple*{c}{ebitda}-decom_cost,0)")
     g.blank()
 
-    g.section("Debt service (from Debt sheet)")
-    g.row("int", "Interest", "$", "=Debt!{c}{{int_row}}", font=F_LINK)
-    g.row("prin", "Principal", "$", "=Debt!{c}{{prin_row}}", font=F_LINK)
-    g.row("ds", "Total debt service", "$", "={c}{int}+{c}{prin}", bold=True, total=True)
-    g.row("dscr", "DSCR (selected case; lender CFADS basis)", "x", "=Debt!{c}{{dscr_row}}", FMT_X, font=F_LINK)
+    g.section("OpCo senior debt and reserves (from Debt sheet)")
+    g.row("int", "Interest", "$", "=Debt!{c}[[Debt.int]]", font=F_LINK)
+    g.row("prin", "Scheduled principal", "$", "=Debt!{c}[[Debt.prin]]", font=F_LINK)
+    g.row("ds", "Total debt service", "$", "={c}{int}+{c}{prin}", bold=True)
+    g.row("sweep", "Cash sweep (prepayment)", "$", "=Debt!{c}[[Debt.sweep]]", font=F_LINK)
+    g.row("dscr", "DSCR (selected case)", "x", "=Debt!{c}[[Debt.dscr]]", FMT_X, font=F_LINK)
+    g.row("res_int", "Interest earned on reserves", "$", "=Debt!{c}[[Debt.res_int]]", font=F_LINK)
+    g.row("res_rel", "Reserve releases", "$", "=Debt!{c}[[Debt.res_rel]]", font=F_LINK)
     g.blank()
 
     g.section("Tax and tax credits (project level)")
@@ -698,246 +841,340 @@ def _cashflow_sheet(bk: _Book, fi: dict) -> dict:
           'IF({c}$3<=MAX(1,depreciation_years),1/MAX(1,depreciation_years),0))*{c}$5', FMT_PCT2,
           note="5-yr MACRS (+bonus in year 1) or straight-line over depreciation_years")
     g.row("dep", "Tax depreciation", "$", "=dep_basis*{c}{macrs}")
-    g.row("ti", "Taxable income (EBITDA - interest - depreciation)", "$", "={c}{ebitda}-{c}{int}-{c}{dep}")
+    g.row("ti", "Taxable income (EBITDA - interest - depreciation + reserve interest)", "$",
+          "={c}{ebitda}-{c}{int}-{c}{dep}+{c}{res_int}")
     g.row("tax_pre", "Tax before credits (negative = benefit)", "$", "=tax_rate_pct*{c}{ti}")
     g.row("itc_face", "ITC generated (face value, year 1)", "$", "=IF({c}$3=1,itc_amount,0)")
     g.row("ptc", "PTC generated (PV energy)", "$",
           "=pv_ptc*{c}{energy}*ptc_rate_mwh*(1+ptc_escalator_pct)^({c}$3-1)*ptc_mult*IF({c}$3<=ptc_term_yrs,1,0)")
     g.row("ptc_proc", "PTC transfer proceeds (Transfer only)", "$", "=ts_transfer*{c}{ptc}*ptc_transfer_price")
     g.row("cred_used", "Credits used against tax (Self-use / Tax equity)", "$", "=(1-ts_transfer)*({c}{itc_face}+{c}{ptc})")
-    g.row("te_tax", "Tax equity share of tax items", "%", "=TaxEquity!{c}{{te_tax_row}}", FMT_PCT, font=F_LINK)
-    g.row("te_cash", "Tax equity share of cash", "%", "=TaxEquity!{c}{{te_cash_row}}", FMT_PCT, font=F_LINK)
-    g.row("tax", "Sponsor net tax paid / (benefit)", "$", "=(1-{c}{te_tax})*({c}{tax_pre}-{c}{cred_used})",
-          bold=True, total=True)
+    g.row("te_tax", "Tax equity share of tax items", "%", "=TaxEquity!{c}[[TaxEquity.a_tax]]", FMT_PCT, font=F_LINK)
+    g.row("tax_prebl", "Sponsor tax before back-leverage interest", "$",
+          "=(1-{c}{te_tax})*({c}{tax_pre}-{c}{cred_used})")
+    g.row("bl_int", "Back-leverage interest (HoldCo)", "$", "=BackLeverage!{c}[[BackLeverage.int]]", font=F_LINK)
+    g.row("bl_shield", "Tax shield on back-leverage interest", "$", "=tax_rate_pct*{c}{bl_int}")
+    g.row("tax", "Sponsor net tax paid / (benefit)", "$", "={c}{tax_prebl}-{c}{bl_shield}", bold=True, total=True)
+    g.blank()
+
+    g.section("Distribution waterfall")
+    g.row("w_cfads", "CFADS", "$", "={c}{ebitda}")
+    g.row("w_ds", "less: OpCo debt service", "$", "=-{c}{ds}")
+    g.row("w_sweep", "less: cash sweep", "$", "=-{c}{sweep}")
+    g.row("w_res", "plus: reserve interest and releases", "$", "={c}{res_int}+{c}{res_rel}")
+    g.row("cad", "Cash available for distribution (OpCo)", "$", "=SUM({c}{w_cfads}:{c}{w_res})", bold=True, total=True)
+    g.row("te_cash", "Tax equity share of cash", "%", "=TaxEquity!{c}[[TaxEquity.a_cash]]", FMT_PCT, font=F_LINK)
+    g.row("te_dist", "less: tax equity cash distributions", "$", "=-{c}{te_cash}*{c}{cad}")
+    g.row("sp_dist", "Sponsor distributions (HoldCo, before back-leverage)", "$", "={c}{cad}+{c}{te_dist}", bold=True)
+    g.row("bl_ds", "less: back-leverage debt service", "$", "=-BackLeverage!{c}[[BackLeverage.dsv]]", font=F_LINK)
+    g.row("sp_cash", "Sponsor cash after back-leverage", "$", "={c}{sp_dist}+{c}{bl_ds}", bold=True, total=True)
     g.blank()
 
     g.section("Sponsor equity cash flow")
-    g.row("te_dist", "Tax equity cash distributions (share of CFADS)", "$", "={c}{te_cash}*{c}{ebitda}")
-    g.row("cads", "Sponsor cash after TE distributions and debt service", "$",
-          "={c}{ebitda}-{c}{te_dist}-{c}{ds}")
-    g.row("eq", "Sponsor equity cash flow (cash + PTC proceeds - tax)", "$",
-          "={c}{cads}+{c}{ptc_proc}-{c}{tax}", y0="=-sponsor_equity", bold=True)
+    g.row("eq", "Sponsor equity cash flow (cash + PTC proceeds - tax + terminal)", "$",
+          "={c}{sp_cash}+{c}{ptc_proc}-{c}{tax}+{c}{tv}", y0="=-sponsor_equity", bold=True)
+    g.row("eq_pre", "Memo: sponsor cash flow without back-leverage", "$",
+          "={c}{sp_dist}+{c}{ptc_proc}-{c}{tax_prebl}+{c}{tv}", y0="=-sponsor_equity_pre_bl")
     g.blank()
 
     g.section("Unlevered cash flow")
-    g.row("ul_pre", "Unlevered pre-tax cash flow (no credits)", "$", "={c}{ebitda}", y0="=-capex_total", bold=True)
+    g.row("ul_pre", "Unlevered pre-tax cash flow (no credits)", "$", "={c}{ebitda}+{c}{tv}", y0="=-capex_total", bold=True)
     g.row("ul_tax", "Unlevered tax on (EBITDA - depreciation)", "$", "=tax_rate_pct*({c}{ebitda}-{c}{dep})")
     g.row("ptc_val", "PTC value (proceeds if transferred, else face)", "$",
           "=IF(ts_transfer=1,{c}{ptc_proc},{c}{ptc})")
     g.row("cred_val", "Credit value (PTC value + ITC face if not transferred)", "$",
           "={c}{ptc_val}+(1-ts_transfer)*{c}{itc_face}")
-    g.row("ul_post", "Unlevered after-tax cash flow", "$", "={c}{ebitda}-{c}{ul_tax}+{c}{cred_val}",
+    g.row("ul_post", "Unlevered after-tax cash flow", "$", "={c}{ebitda}-{c}{ul_tax}+{c}{cred_val}+{c}{tv}",
           y0="=-capex_total+itc_proceeds", bold=True)
     g.blank()
 
-    g.section("Returns")
+    g.section("Contracted vs merchant valuation (unlevered pre-tax CFADS at COD)")
+    g.row("cf_c", "Contracted cash flow = EBITDA x (1 - merchant share)", "$", "={c}{ebitda}*(1-{c}{m_share})")
+    g.row("cf_m", "Merchant cash flow = EBITDA x merchant share + terminal", "$",
+          "={c}{ebitda}*{c}{m_share}+{c}{tv}")
+    g.row("cf_v", "Value-basis cash flow (for the implied blended rate)", "$", "={c}{ul_pre}",
+          y0="=-project_value")
+    g.blank()
+
+    g.section("Returns and valuation")
     rng = lambda key: f"{_col(0)}{R[key]}:{_col(N_YRS)}{R[key]}"  # noqa: E731
     yr = lambda key: YR_RANGE.format(r=R[key])                    # noqa: E731
-    out = {}
-    for key, label, f, fmt, nm in [
-        ("r_eirr", "Sponsor equity IRR (after tax)", f'=IFERROR(IRR({rng("eq")}),"n/a")', FMT_PCT2, "equity_irr"),
-        ("r_enpv", "Sponsor equity NPV @ discount rate", f"={_col(0)}{R['eq']}+NPV(discount_rate_pct,{yr('eq')})", FMT_USD, "equity_npv"),
-        ("r_pirr", "Project IRR (unlevered, pre-tax, no credits)", f'=IFERROR(IRR({rng("ul_pre")}),"n/a")', FMT_PCT2, "project_irr_pre_tax"),
-        ("r_pirr2", "Project IRR (unlevered, after tax, incl. credits)", f'=IFERROR(IRR({rng("ul_post")}),"n/a")', FMT_PCT2, "project_irr_after_tax"),
+    _kv_block(bk, ws, g, [
+        ("r_eirr", "Sponsor equity IRR (after tax, after back-leverage)", f'=IFERROR(IRR({rng("eq")}),"n/a")', FMT_PCT2, "equity_irr", True),
+        ("r_eirr0", "Sponsor equity IRR without back-leverage", f'=IFERROR(IRR({rng("eq_pre")}),"n/a")', FMT_PCT2, "equity_irr_pre_bl", False),
+        ("r_bleff", "Back-leverage IRR effect", '=IF(AND(ISNUMBER(equity_irr),ISNUMBER(equity_irr_pre_bl)),equity_irr-equity_irr_pre_bl,"n/a")', FMT_PCT2, "bl_irr_effect", False),
+        ("r_enpv", "Sponsor equity NPV @ discount rate", f"={_col(0)}{R['eq']}+NPV(discount_rate_pct,{yr('eq')})", FMT_USD, "equity_npv", False),
+        ("r_pirr", "Project IRR (unlevered, pre-tax, no credits)", f'=IFERROR(IRR({rng("ul_pre")}),"n/a")', FMT_PCT2, "project_irr_pre_tax", False),
+        ("r_pirr2", "Project IRR (unlevered, after tax, incl. credits)", f'=IFERROR(IRR({rng("ul_post")}),"n/a")', FMT_PCT2, "project_irr_after_tax", False),
+        ("r_npvc", "NPV of contracted cash flows @ contracted rate", f"=NPV(discount_rate_contracted_pct,{yr('cf_c')})", FMT_USD, "npv_contracted", False),
+        ("r_npvm", "NPV of merchant cash flows @ merchant rate", f"=NPV(discount_rate_merchant_pct,{yr('cf_m')})", FMT_USD, "npv_merchant", False),
+        ("r_val", "Project value (contracted + merchant)", "=npv_contracted+npv_merchant", FMT_USD, "project_value", True),
+        ("r_blend", "Implied blended discount rate", f'=IFERROR(IRR({rng("cf_v")}),"n/a")', FMT_PCT2, "blended_discount_rate", False),
         ("r_lcoe", "LCOE (simple: capex - ITC value + PV opex - PV of PTC value) / PV energy",
          f"=IF(NPV(discount_rate_pct,{yr('energy')})=0,0,(capex_total-IF(ts_transfer=1,itc_proceeds,itc_amount)"
          f"+NPV(discount_rate_pct,{yr('opex')})-NPV(discount_rate_pct,{yr('ptc_val')}))"
-         f"/NPV(discount_rate_pct,{yr('energy')}))", FMT_USD2, "lcoe_mwh"),
-        ("r_ptc", "PTC generated, total nominal", f"=SUM({yr('ptc')})", FMT_USD, "ptc_total"),
-        ("r_y1rev", "Year-1 revenue", f"={_col(1)}{R['rev']}", FMT_USD, "year1_revenue"),
-        ("r_y1ebitda", "Year-1 EBITDA", f"={_col(1)}{R['ebitda']}", FMT_USD, "year1_ebitda"),
-    ]:
-        r = g.r
-        ws.cell(row=r, column=1, value=label).font = F_BOLD
-        _put(ws, f"{_col(0)}{r}", f, fmt, F_BOLD_CALC, FILL_KEY)
-        bk.name(nm, ws, f"{_col(0)}{r}")
-        out[key] = r
-        g.r += 1
-
+         f"/NPV(discount_rate_pct,{yr('energy')}))", FMT_USD2, "lcoe_mwh", False),
+        ("r_ptc", "PTC generated, total nominal", f"=SUM({yr('ptc')})", FMT_USD, "ptc_total", False),
+        ("r_tv", "Terminal value less decommissioning", f"=SUM({yr('tv')})", FMT_USD, "terminal_total", False),
+        ("r_y1rev", "Year-1 revenue", f"={_col(1)}{R['rev']}", FMT_USD, "year1_revenue", False),
+        ("r_y1ebitda", "Year-1 EBITDA", f"={_col(1)}{R['ebitda']}", FMT_USD, "year1_ebitda", False),
+    ])
     ws.freeze_panes = f"{_col(1)}{R['op'] + 1}"
-    ws.column_dimensions["A"].width = 52
-    ws.column_dimensions["B"].width = 9
-    for c in range(Y0_COL, LAST_YR_COL + 1):
-        ws.column_dimensions[get_column_letter(c)].width = 13
-    R.update(out)
-    return R
+    _annual_widths(ws, 60)
+    bk.rows["CashFlow"] = R
 
 
-def _debt_sheet(bk: _Book, cf: dict) -> dict:
+def _debt_sheet(bk: _Book) -> None:
     ws = bk.sheet("Debt")
-    _title(ws, "Term debt: sculpting, sizing and amortization",
-           "Target DS_t = MAX(CFADS_t, 0) / target DSCR during tenor. Debt capacity = NPV(rate, "
-           "target DS). Term debt = MIN of the four limits. Actual DS = binding sculpted "
-           "schedule x (term debt / its capacity). With tax equity, lender CFADS = sponsor's cash share (back-leverage).")
+    _title(ws, "OpCo senior term debt: lender cases, sculpting, sizing, amortization, reserves",
+           "Target DS_t = MAX(lender CFADS,0) x [(1 - merchant share)/DSCR contracted + merchant share/"
+           "DSCR merchant] (P50) and MAX(lender CFADS P99,0)/DSCR P99. Capacity = NPV(rate, target DS). "
+           "Term debt = MIN of the limits. Lender cases apply the merchant revenue haircut.")
     R = _year_header(ws)
     g = _Grid(ws, R, R["op"] + 1)
-    g.row("dflag", "Debt tenor flag", "1 = in tenor", "=IF({c}$3<=MIN(debt_tenor_yrs,project_life_yrs),1,0)*{c}$5", FMT_INT)
+    cf = "CashFlow!{c}[[CashFlow.%s]]"
+    g.row("dflag", "OpCo debt flag (in tenor and structure on)", "1/0",
+          "=IF({c}$3<=tenor_eff,1,0)*{c}$5*opco_on", FMT_INT)
+    g.row("in_ten", "Within OpCo tenor", "1/0", "=IF({c}$3<=tenor_eff,1,0)*{c}$5", FMT_INT)
     g.blank()
-    g.section("CFADS under lender cases (energy varies; prices, BESS revenue, opex as CashFlow)")
-    g.row("deg", "Degradation factor", "x", f"=CashFlow!{{c}}{cf['deg']}", FMT_PCT, font=F_LINK)
+    g.section("Lender cases (energy by case; merchant revenue haircut)")
+    g.row("ppa", "PPA flag", "1 = PPA", "=" + cf % "ppa", FMT_INT, font=F_LINK)
+    g.row("deg", "Degradation factor", "x", "=" + cf % "deg", FMT_PCT, font=F_LINK)
+    g.row("unit", "PV energy + REC price", "$/MWh", f"={cf % 'pv_px'}+{cf % 'rec_px'}", FMT_USD2, font=F_LINK)
+    g.row("toll", "BESS toll revenue", "$", "=" + cf % "b_toll", font=F_LINK)
+    g.row("arb", "BESS arbitrage revenue", "$", "=" + cf % "b_arb", font=F_LINK)
+    g.row("opex", "Opex", "$", "=" + cf % "opex", font=F_LINK)
+    g.row("cfads", "Project CFADS (selected case)", "$", "=" + cf % "ebitda", font=F_LINK)
+    g.row("pvh", "Lender PV price factor (haircut in merchant years)", "x",
+          "=IF({c}{ppa}=1,1,1-merchant_haircut_pct)*{c}$5", FMT_PCT)
     g.row("e50", "P50 energy", "MWh", "=p50_mwh*{c}{deg}", FMT_NUM)
+    g.row("e90", "P90 energy", "MWh", "=p90_mwh*{c}{deg}", FMT_NUM)
     g.row("e99", "P99 (1-yr) energy", "MWh", "=p99_mwh*{c}{deg}", FMT_NUM)
-    g.row("unit", "PV energy + REC price", "$/MWh",
-          f"=CashFlow!{{c}}{cf['pv_px']}+CashFlow!{{c}}{cf['rec_px']}", FMT_USD2, font=F_LINK)
-    g.row("bess", "BESS revenue", "$", f"=CashFlow!{{c}}{cf['b_toll']}+CashFlow!{{c}}{cf['b_arb']}", font=F_LINK)
-    g.row("opex", "Opex", "$", f"=CashFlow!{{c}}{cf['opex']}", font=F_LINK)
-    g.row("c50", "Project CFADS - P50", "$", "={c}{e50}*{c}{unit}+{c}{bess}-{c}{opex}")
-    g.row("c99", "Project CFADS - P99", "$", "={c}{e99}*{c}{unit}+{c}{bess}-{c}{opex}")
-    g.row("share", "Lender CFADS share (1 - tax equity cash share)", "%",
-          "=1-TaxEquity!{c}{{a_cash_row}}", FMT_PCT, font=F_LINK,
-          note="With tax equity, debt is back-leverage behind TE: sized on the sponsor's share "
-               "of CFADS. Without TE this is 100%.")
-    g.row("s50", "Lender CFADS - P50", "$", "={c}{share}*{c}{c50}", bold=True)
-    g.row("s99", "Lender CFADS - P99", "$", "={c}{share}*{c}{c99}", bold=True)
-    g.row("ssel", "Lender CFADS - selected case", "$", f"={{c}}{{share}}*CashFlow!{{c}}{cf['ebitda']}")
+    g.row("lrev50", "Lender revenue - P50", "$", "={c}{e50}*{c}{unit}*{c}{pvh}+{c}{toll}+{c}{arb}*(1-merchant_haircut_pct)")
+    g.row("lmer50", "Lender merchant revenue - P50", "$",
+          "=(1-{c}{ppa})*{c}{e50}*{c}{unit}*(1-merchant_haircut_pct)+{c}{arb}*(1-merchant_haircut_pct)")
+    g.row("lm50", "Lender merchant share - P50", "%", "=IF({c}{lrev50}>0,{c}{lmer50}/{c}{lrev50},0)", FMT_PCT)
+    g.row("lc50", "Lender CFADS - P50", "$", "={c}{lrev50}-{c}{opex}", bold=True)
+    g.row("lrev99", "Lender revenue - P99", "$", "={c}{e99}*{c}{unit}*{c}{pvh}+{c}{toll}+{c}{arb}*(1-merchant_haircut_pct)")
+    g.row("lc99", "Lender CFADS - P99", "$", "={c}{lrev99}-{c}{opex}", bold=True)
+    g.row("c50", "Project CFADS - P50 (no haircut)", "$", "={c}{e50}*{c}{unit}+{c}{toll}+{c}{arb}-{c}{opex}")
+    g.row("c90", "Project CFADS - P90 (no haircut)", "$", "={c}{e90}*{c}{unit}+{c}{toll}+{c}{arb}-{c}{opex}")
+    g.row("c99", "Project CFADS - P99 (no haircut)", "$", "={c}{e99}*{c}{unit}+{c}{toll}+{c}{arb}-{c}{opex}")
     g.blank()
     g.section("Sculpted target debt service")
-    g.row("t50", "Target DS @ P50 DSCR", "$", "={c}{dflag}*MAX({c}{s50},0)/dscr_target_p50")
-    g.row("t99", "Target DS @ P99 DSCR", "$", "={c}{dflag}*MAX({c}{s99},0)/dscr_target_p99")
+    g.row("t50", "Target DS - P50 (contracted / merchant DSCRs)", "$",
+          "={c}{dflag}*MAX({c}{lc50},0)*((1-{c}{lm50})/dscr_target_p50+{c}{lm50}/dscr_merchant)")
+    g.row("t99", "Target DS - P99", "$", "={c}{dflag}*MAX({c}{lc99},0)/dscr_target_p99")
     g.blank()
 
-    # ---- sizing block (values in column C) ----
     g.section("Debt sizing")
     yr = lambda key: YR_RANGE.format(r=R[key])  # noqa: E731
     C = _col(0)
-    sz = {}
-    for key, label, f, nm, note in [
-        ("cap50", "Debt capacity - P50 sculpt (NPV of target DS)", f"=NPV(debt_rate_pct,{yr('t50')})", "debt_p50", ""),
-        ("cap99", "Debt capacity - P99 sculpt (NPV of target DS)", f"=NPV(debt_rate_pct,{yr('t99')})", "debt_p99", ""),
-        ("capg", "Max gearing x project cost before term-debt fee", "=max_gearing_pct*tpc_pre_fee", "gearing_cap", ""),
-        ("capf", "Funding need (project cost before fee - ITC proceeds)", "=tpc_pre_fee-itc_proceeds", "funding_cap",
-         "Keeps sponsor equity >= term-debt fee"),
-        ("td", "TERM DEBT = MAX(0, MIN of the above)", "=MAX(0,MIN({r50},{r99},{rg},{rf}))", "term_debt", ""),
-        ("bind", "Binding constraint", None, "debt_binding", ""),
+    _kv_block(bk, ws, g, [
+        ("cap50", "Debt capacity - P50 sculpt (NPV of target DS)", f"=NPV(debt_rate_pct,{yr('t50')})", FMT_USD, "debt_p50", False),
+        ("cap99", "Debt capacity - P99 sculpt (NPV of target DS)", f"=NPV(debt_rate_pct,{yr('t99')})", FMT_USD, "debt_p99", False),
+        ("capg", "Max gearing x project cost before fees and reserves", "=max_gearing_pct*tpc_pre_fee", FMT_USD, "gearing_cap", False),
+        ("capf", "Funding need (project cost before fees - ITC proceeds)", "=tpc_pre_fee-itc_proceeds", FMT_USD, "funding_cap", False),
+        ("capc", "Construction loan balance (term conversion only)", "=IF(conv_on=1,cons_loan_cod,debt_p50)", FMT_USD, "conv_cap", False),
+    ])
+    _kv_block(bk, ws, g, [
+        ("td", "TERM DEBT = MAX(0, MIN of the above) x OpCo switch",
+         "=opco_on*MAX(0,MIN(debt_p50,debt_p99,gearing_cap,funding_cap,conv_cap))", FMT_USD, "term_debt", True),
+        ("bind", "Binding constraint",
+         '=IF(term_debt<=0,"No debt",IF(term_debt=debt_p50,"P50 DSCR",IF(term_debt=debt_p99,"P99 DSCR",'
+         'IF(term_debt=gearing_cap,"Max gearing",IF(term_debt=funding_cap,"Funding need","Construction loan balance")))))',
+         FMT_GEN, "debt_binding", False),
         ("scale", "Sculpt scaling factor (term debt / binding sculpt capacity)",
-         "=IF(MIN(debt_p50,debt_p99)>0,term_debt/MIN(debt_p50,debt_p99),0)", "ds_scale", ""),
-    ]:
-        r = g.r
-        sz[key] = r
-        ws.cell(row=r, column=1, value=label).font = F_BOLD if key == "td" else F_CALC
-        if f is None:
-            f = (f'=IF(term_debt<=0,"No debt",IF(term_debt={C}{sz["cap50"]},"P50 DSCR",'
-                 f'IF(term_debt={C}{sz["cap99"]},"P99 DSCR",IF(term_debt={C}{sz["capg"]},'
-                 f'"Max gearing","Funding need"))))')
-            fmt = FMT_GEN
-        else:
-            if key == "td":
-                f = f.format(r50=f"{C}{sz['cap50']}", r99=f"{C}{sz['cap99']}",
-                             rg=f"{C}{sz['capg']}", rf=f"{C}{sz['capf']}")
-            fmt = FMT_NUM2 if key == "scale" else FMT_USD
-        _put(ws, f"{C}{r}", f, fmt, F_BOLD_CALC if key == "td" else F_CALC,
-             FILL_KEY if key == "td" else None)
-        if note:
-            ws.cell(row=r, column=4, value=note).font = F_NOTE
-        bk.name(nm, ws, f"{C}{r}")
-        g.r += 1
+         "=IF(MIN(debt_p50,debt_p99)>0,term_debt/MIN(debt_p50,debt_p99),0)", FMT_NUM2, "ds_scale", False),
+    ])
     g.blank()
 
-    g.section("Amortization (sculpted to the binding case)")
-    g.row("sched", "Binding sculpt schedule", "$", "=IF(debt_p50<=debt_p99,{c}{t50},{c}{t99})")
-    g.row("open", "Opening balance", "$", "={p}{{close_row}}", y0=None)
-    g.row("dsv", "Debt service", "$", "={c}{sched}*ds_scale", bold=True)
+    g.section("Scheduled amortization (sculpted to the binding case, before any sweep)")
+    g.row("sds", "Scheduled debt service", "$", "=IF(debt_p50<=debt_p99,{c}{t50},{c}{t99})*ds_scale")
+    g.row("sopen", "Scheduled opening balance", "$", "={p}[[Debt.sclose]]")
+    g.row("sint", "Scheduled interest", "$", "={c}{sopen}*debt_rate_pct")
+    g.row("sprin", "Scheduled principal", "$", "={c}{sds}-{c}{sint}")
+    g.row("sclose", "Scheduled closing balance", "$", "={c}{sopen}-{c}{sprin}", y0="=term_debt")
+    g.blank()
+    g.section("Actual amortization (with merchant-period cash sweep)")
+    g.row("open", "Opening balance", "$", "={p}[[Debt.close]]")
     g.row("int", "Interest", "$", "={c}{open}*debt_rate_pct")
-    g.row("prin", "Principal", "$", "={c}{dsv}-{c}{int}")
-    g.row("close", "Closing balance", "$", "={c}{open}-{c}{prin}", y0="=term_debt", bold=True, total=True)
-    # Fix up the opening-balance references now that the closing row is known
-    for t in range(1, N_YRS + 1):
-        c, p = _col(t), _col(t - 1)
-        ws[f"{c}{R['open']}"].value = f"={p}{R['close']}"
+    g.row("prin", "Principal (scheduled, capped at balance)", "$", "=MIN({c}{sprin},{c}{open})")
+    g.row("dsv", "Debt service", "$", "={c}{int}+{c}{prin}", bold=True)
+    g.row("sweep", "Cash sweep (merchant years)", "$",
+          "=MIN(cash_sweep_pct_merchant*MAX({c}{cfads}-{c}{int}-{c}{prin},0)*(1-{c}{ppa}),{c}{open}-{c}{prin})")
+    g.row("close", "Closing balance", "$", "={c}{open}-{c}{prin}-{c}{sweep}", y0="=term_debt", bold=True, total=True)
     g.blank()
-    g.row("dscr", "DSCR - selected case", "x", '=IF({c}{dsv}>0,{c}{ssel}/{c}{dsv},"")', FMT_X, bold=True)
-    g.row("dscr50", "DSCR - P50", "x", '=IF({c}{dsv}>0,{c}{s50}/{c}{dsv},"")', FMT_X)
-    g.row("dscr99", "DSCR - P99", "x", '=IF({c}{dsv}>0,{c}{s99}/{c}{dsv},"")', FMT_X)
+    g.section("DSCRs (OpCo)")
+    g.row("dscr", "DSCR - selected case", "x", '=IF({c}{dsv}>0,{c}{cfads}/{c}{dsv},"")', FMT_X, bold=True)
+    g.row("dscr50", "DSCR - P50", "x", '=IF({c}{dsv}>0,{c}{c50}/{c}{dsv},"")', FMT_X)
+    g.row("dscr90", "DSCR - P90", "x", '=IF({c}{dsv}>0,{c}{c90}/{c}{dsv},"")', FMT_X)
+    g.row("dscr99", "DSCR - P99", "x", '=IF({c}{dsv}>0,{c}{c99}/{c}{dsv},"")', FMT_X)
+    g.row("cf_ten", "CFADS within OpCo tenor (for LLCR)", "$", "={c}{cfads}*{c}{in_ten}")
     g.blank()
-    for key, label, f, nm, fmt in [
-        ("mind", "Minimum DSCR (selected case)", f'=IF(COUNT({yr("dscr")})=0,"n/a",MIN({yr("dscr")}))', "min_dscr", FMT_X),
-        ("avgd", "Average DSCR (selected case)", f'=IF(COUNT({yr("dscr")})=0,"n/a",AVERAGE({yr("dscr")}))', "avg_dscr", FMT_X),
-        ("chk", "Check: balance at end of tenor (should be 0)", f"=INDEX({yr('close')},MIN(debt_tenor_yrs,project_life_yrs))", None, FMT_USD),
-    ]:
-        r = g.r
-        ws.cell(row=r, column=1, value=label).font = F_BOLD
-        _put(ws, f"{C}{r}", f, fmt, F_BOLD_CALC, FILL_KEY if nm else None)
-        if nm:
-            bk.name(nm, ws, f"{C}{r}")
-        g.r += 1
-
+    g.section("Reserves")
+    _kv_block(bk, ws, g, [
+        ("dsra", "DSRA = months / 12 x year-1 OpCo debt service", f"=dsra_months/12*{_col(1)}{R['dsv']}", FMT_USD, "dsra_amt", False),
+        ("omr", "O&M reserve = months / 12 x year-1 opex", f"=om_reserve_months/12*{_col(1)}{R['opex']}", FMT_USD, "om_reserve_amt", False),
+    ])
+    g.row("res_int", "Interest earned on reserves", "$",
+          "=reserve_interest_pct*(dsra_amt*{c}{in_ten}+om_reserve_amt*{c}$5)")
+    g.row("res_rel", "Reserve releases (DSRA at maturity, O&M at end of life)", "$",
+          "=dsra_amt*IF({c}$3=tenor_eff,1,0)+om_reserve_amt*IF({c}$3=project_life_yrs,1,0)")
+    g.blank()
+    g.section("Debt metrics (OpCo)")
+    cnt = lambda key: f"COUNT({yr(key)})"  # noqa: E731
+    na = lambda key, f: f'=IF({cnt(key)}=0,"n/a",{f})'  # noqa: E731
+    _kv_block(bk, ws, g, [
+        ("mind", "Minimum DSCR (selected case)", na("dscr", f"MIN({yr('dscr')})"), FMT_X, "min_dscr", True),
+        ("avgd", "Average DSCR (selected case)", na("dscr", f"AVERAGE({yr('dscr')})"), FMT_X, "avg_dscr", False),
+        ("min50", "Minimum DSCR - P50", na("dscr50", f"MIN({yr('dscr50')})"), FMT_X, "min_dscr_p50", False),
+        ("avg50", "Average DSCR - P50", na("dscr50", f"AVERAGE({yr('dscr50')})"), FMT_X, "avg_dscr_p50", False),
+        ("min90", "Minimum DSCR - P90", na("dscr90", f"MIN({yr('dscr90')})"), FMT_X, "min_dscr_p90", False),
+        ("min99", "Minimum DSCR - P99", na("dscr99", f"MIN({yr('dscr99')})"), FMT_X, "min_dscr_p99", False),
+        ("avg99", "Average DSCR - P99", na("dscr99", f"AVERAGE({yr('dscr99')})"), FMT_X, "avg_dscr_p99", False),
+        ("llcr", "LLCR = NPV(rate, CFADS over tenor) / term debt",
+         f'=IF(term_debt>0,NPV(debt_rate_pct,{yr("cf_ten")})/term_debt,"n/a")', FMT_X, "llcr", True),
+        ("plcr", "PLCR = NPV(rate, CFADS over life) / term debt",
+         f'=IF(term_debt>0,NPV(debt_rate_pct,{yr("cfads")})/term_debt,"n/a")', FMT_X, "plcr", False),
+        ("lock", "Years below lock-up DSCR (OpCo; HoldCo if no OpCo debt)",
+         f'=IF(term_debt>0,COUNTIF({yr("dscr")},"<"&lockup_dscr),COUNTIF(BackLeverage!{_col(1)}[[BackLeverage.dscr]]:{_col(N_YRS)}[[BackLeverage.dscr]],"<"&lockup_dscr))',
+         FMT_INT, "lockup_years", False),
+        ("swt", "Total cash sweep", f"=SUM({yr('sweep')})", FMT_USD, "sweep_total", False),
+        ("chk", "Check: balance at end of tenor (should be 0)",
+         f"=IF(tenor_eff>0,INDEX({yr('close')},tenor_eff),0)", FMT_USD, None, False),
+    ])
     ws.freeze_panes = f"{_col(1)}{R['op'] + 1}"
-    ws.column_dimensions["A"].width = 56
-    ws.column_dimensions["B"].width = 11
-    ws.column_dimensions[C].width = 16
-    for c in range(FIRST_YR_COL, LAST_YR_COL + 1):
-        ws.column_dimensions[get_column_letter(c)].width = 13
-    return R
+    _annual_widths(ws, 60)
+    bk.rows["Debt"] = R
 
 
-def _tax_equity_sheet(bk: _Book, cf: dict) -> dict:
+def _backleverage_sheet(bk: _Book) -> None:
+    ws = bk.sheet("BackLeverage")
+    _title(ws, "HoldCo back-leverage: sized on sponsor distributions (structurally subordinated)",
+           "Sizing base = (lender CFADS - OpCo debt service) x (1 - tax equity cash share). With tax "
+           "equity, back-leverage relies on a TE forbearance; DSCR is on sponsor cash only.")
+    R = _year_header(ws)
+    g = _Grid(ws, R, R["op"] + 1)
+    g.row("flag", "Back-leverage flag (in tenor and structure on)", "1/0",
+          "=IF({c}$3<=bl_tenor_eff,1,0)*{c}$5*bl_on", FMT_INT)
+    g.row("in_ten", "Within back-leverage tenor", "1/0", "=IF({c}$3<=bl_tenor_eff,1,0)*{c}$5", FMT_INT)
+    g.row("share", "Sponsor cash share (1 - TE cash share)", "%",
+          "=1-TaxEquity!{c}[[TaxEquity.a_cash]]", FMT_PCT, font=F_LINK)
+    g.row("opds", "OpCo debt service", "$", "=Debt!{c}[[Debt.dsv]]", font=F_LINK)
+    g.row("sd50", "Sponsor distributions for sizing - P50", "$",
+          "={c}{share}*(Debt!{c}[[Debt.lc50]]-{c}{opds})")
+    g.row("sd99", "Sponsor distributions for sizing - P99", "$",
+          "={c}{share}*(Debt!{c}[[Debt.lc99]]-{c}{opds})")
+    g.row("t50", "Target DS - P50", "$", "={c}{flag}*MAX({c}{sd50},0)/bl_dscr_target")
+    g.row("t99", "Target DS - P99", "$", "={c}{flag}*MAX({c}{sd99},0)/bl_dscr_p99")
+    g.blank()
+    g.section("Back-leverage sizing")
+    yr = lambda key: YR_RANGE.format(r=R[key])  # noqa: E731
+    _kv_block(bk, ws, g, [
+        ("cap50", "Capacity - P50 sculpt (NPV of target DS)", f"=NPV(bl_rate_pct,{yr('t50')})", FMT_USD, "bl_p50", False),
+        ("cap99", "Capacity - P99 sculpt (NPV of target DS)", f"=NPV(bl_rate_pct,{yr('t99')})", FMT_USD, "bl_p99", False),
+        ("capc", "Max % x project cost before fees and reserves", "=bl_max_pct_of_cost*tpc_pre_fee", FMT_USD, "bl_cap_cost", False),
+        ("capf", "Funding need = (uses before BL fee - debt - ITC - TE) / (1 - BL fee)",
+         "=(uses_pre_bl-term_debt-itc_proceeds-te_investment)/(1-bl_fee_pct)", FMT_USD, "bl_cap_need", False),
+    ])
+    _kv_block(bk, ws, g, [
+        ("amt", "BACK-LEVERAGE = MAX(0, MIN of the above) x HoldCo switch",
+         "=bl_on*MAX(0,MIN(bl_p50,bl_p99,bl_cap_cost,bl_cap_need))", FMT_USD, "bl_amount", True),
+        ("bind", "Binding constraint",
+         '=IF(bl_on=0,"n/a",IF(bl_amount<=0,"None",IF(bl_amount=bl_p50,"P50 DSCR",IF(bl_amount=bl_p99,"P99 DSCR",'
+         'IF(bl_amount=bl_cap_cost,"Max % of project cost","Funding need")))))', FMT_GEN, "bl_binding", False),
+        ("scale", "Sculpt scaling factor", "=IF(MIN(bl_p50,bl_p99)>0,bl_amount/MIN(bl_p50,bl_p99),0)",
+         FMT_NUM2, "bl_scale", False),
+    ])
+    g.blank()
+    g.section("Amortization")
+    g.row("dsv", "Debt service", "$", "=IF(bl_p50<=bl_p99,{c}{t50},{c}{t99})*bl_scale", bold=True)
+    g.row("open", "Opening balance", "$", "={p}[[BackLeverage.close]]")
+    g.row("int", "Interest", "$", "={c}{open}*bl_rate_pct")
+    g.row("prin", "Principal", "$", "={c}{dsv}-{c}{int}")
+    g.row("close", "Closing balance", "$", "={c}{open}-{c}{prin}", y0="=bl_amount", bold=True, total=True)
+    g.blank()
+    g.section("HoldCo coverage (selected case, actual sponsor distributions)")
+    g.row("sd", "Sponsor distributions (before back-leverage)", "$",
+          "=CashFlow!{c}[[CashFlow.sp_dist]]", font=F_LINK)
+    g.row("dscr", "HoldCo DSCR", "x", '=IF({c}{dsv}>0,{c}{sd}/{c}{dsv},"")', FMT_X, bold=True)
+    g.row("sd_ten", "Distributions within tenor (for LLCR)", "$", "={c}{sd}*{c}{in_ten}")
+    g.blank()
+    cnt = f"COUNT({yr('dscr')})"
+    _kv_block(bk, ws, g, [
+        ("mind", "Minimum HoldCo DSCR", f'=IF({cnt}=0,"n/a",MIN({yr("dscr")}))', FMT_X, "bl_min_dscr", True),
+        ("avgd", "Average HoldCo DSCR", f'=IF({cnt}=0,"n/a",AVERAGE({yr("dscr")}))', FMT_X, "bl_avg_dscr", False),
+        ("llcr", "HoldCo LLCR", f'=IF(bl_amount>0,NPV(bl_rate_pct,{yr("sd_ten")})/bl_amount,"n/a")', FMT_X, "bl_llcr", False),
+        ("chk", "Check: balance at end of tenor (should be 0)",
+         f"=IF(bl_tenor_eff>0,INDEX({yr('close')},bl_tenor_eff),0)", FMT_USD, None, False),
+    ])
+    ws.freeze_panes = f"{_col(1)}{R['op'] + 1}"
+    _annual_widths(ws, 60)
+    bk.rows["BackLeverage"] = R
+
+
+def _tax_equity_sheet(bk: _Book) -> None:
     """Partnership-flip tax equity: allocations, benefit stream and NPV sizing."""
     ws = bk.sheet("TaxEquity")
     _title(ws, "Tax equity partnership flip (simplified screening)",
            "Active only when Tax-credit structure = 'Tax equity partnership flip'. TE investment "
-           "= NPV(target IRR, TE benefit stream) so the TE IRR equals the target by construction "
-           "unless capped (no goal seek, no circularity). TE cash is paid before back-leverage debt service.")
+           "= NPV(target IRR, TE benefit stream), capped; TE IRR = target unless a cap binds. "
+           "TE cash share applies to cash available after OpCo senior debt service.")
     R = _year_header(ws)
     g = _Grid(ws, R, R["op"] + 1)
     g.section("Allocations")
     g.row("pre", "Pre-flip flag", "1 = pre-flip", "=IF({c}$3<=te_flip_eff,1,0)*{c}$5", FMT_INT)
     g.row("a_tax", "TE share of taxable income / loss and credits", "%",
           "=te_on*IF({c}{pre}=1,te_pre_flip_alloc_pct,te_post_flip_pct)*{c}$5", FMT_PCT)
-    g.row("a_cash", "TE share of cash after debt service", "%",
+    g.row("a_cash", "TE share of cash available for distribution", "%",
           "=te_on*IF({c}{pre}=1,te_pre_flip_cash_pct,te_post_flip_pct)*{c}$5", FMT_PCT)
     g.blank()
     g.section("Project-level tax items and cash (from CashFlow)")
-    g.row("tax_pre", "Tax before credits (negative = benefit)", "$", f"=CashFlow!{{c}}{cf['tax_pre']}", font=F_LINK)
+    g.row("tax_pre", "Tax before credits (negative = benefit)", "$", "=CashFlow!{c}[[CashFlow.tax_pre]]", font=F_LINK)
     g.row("cred", "Credits generated (ITC year 1 + PTC)", "$",
-          f"=CashFlow!{{c}}{cf['itc_face']}+CashFlow!{{c}}{cf['ptc']}", font=F_LINK)
-    g.row("cfads", "Project CFADS (TE cash is taken before debt service)", "$",
-          f"=CashFlow!{{c}}{cf['ebitda']}", font=F_LINK)
+          "=CashFlow!{c}[[CashFlow.itc_face]]+CashFlow!{c}[[CashFlow.ptc]]", font=F_LINK)
+    g.row("cad", "Cash available for distribution", "$", "=CashFlow!{c}[[CashFlow.cad]]", font=F_LINK)
     g.blank()
     g.section("Tax equity benefit stream")
     g.row("b_tax", "Allocated tax benefit / (cost) = -tax x share", "$", "=-{c}{a_tax}*{c}{tax_pre}")
     g.row("b_cred", "Allocated credits", "$", "={c}{a_tax}*{c}{cred}")
-    g.row("b_cash", "Allocated cash distributions", "$", "={c}{a_cash}*{c}{cfads}")
+    g.row("b_cash", "Allocated cash distributions", "$", "={c}{a_cash}*{c}{cad}")
     g.row("te_cf", "Tax equity cash flow", "$", "=SUM({c}{b_tax}:{c}{b_cash})",
           y0="=-te_investment", bold=True, total=True)
     g.blank()
     g.section("Sizing and returns")
     C = _col(0)
     yr = YR_RANGE.format(r=R["te_cf"])
-    for key, label, f, fmt, nm in [
-        ("npv", "NPV of TE stream at target IRR", f"=NPV(te_target_irr_pct,{yr})", FMT_USD, "te_npv_target"),
-        ("cap_pct", "Cap: max % of total project cost", "=te_max_pct_of_cost*total_uses", FMT_USD, "te_cap_pct"),
-        ("cap_need", "Cap: remaining funding need (uses - debt - ITC proceeds)",
-         "=total_uses-term_debt-itc_proceeds", FMT_USD, "te_cap_need"),
+    _kv_block(bk, ws, g, [
+        ("npv", "NPV of TE stream at target IRR", f"=NPV(te_target_irr_pct,{yr})", FMT_USD, "te_npv_target", False),
+        ("cap_pct", "Cap: max % of project cost (uses before BL fee)", "=te_max_pct_of_cost*uses_pre_bl", FMT_USD, "te_cap_pct", False),
+        ("cap_need", "Cap: remaining funding need (uses before BL fee - debt - ITC proceeds)",
+         "=uses_pre_bl-term_debt-itc_proceeds", FMT_USD, "te_cap_need", False),
         ("inv", "TAX EQUITY INVESTMENT AT COD = MAX(0, MIN of the above)",
-         "=te_on*MAX(0,MIN(te_npv_target,te_cap_pct,te_cap_need))", FMT_USD, "te_investment"),
+         "=te_on*MAX(0,MIN(te_npv_target,te_cap_pct,te_cap_need))", FMT_USD, "te_investment", True),
         ("bind", "Binding constraint", '=IF(te_on=0,"n/a",IF(te_investment<=0,"None",IF(te_investment=te_npv_target,'
          '"Target-IRR NPV",IF(te_investment=te_cap_pct,"Max % of project cost","Remaining funding need"))))',
-         FMT_GEN, "te_binding"),
+         FMT_GEN, "te_binding", False),
         ("irr", "Tax equity IRR (= target unless a cap binds)",
-         f'=IF(te_on=1,IFERROR(IRR({C}{R["te_cf"]}:{_col(N_YRS)}{R["te_cf"]}),"n/a"),"n/a")', FMT_PCT2, "te_irr"),
-        ("flip", "Flip year used", "=te_flip_eff", FMT_INT, None),
-        ("pv_share", "TE investment as % of total uses", "=IF(total_uses=0,0,te_investment/total_uses)", FMT_PCT, None),
-    ]:
-        r = g.r
-        ws.cell(row=r, column=1, value=label).font = F_BOLD
-        _put(ws, f"{C}{r}", f, fmt, F_BOLD_CALC, FILL_KEY if nm else None)
-        if nm:
-            bk.name(nm, ws, f"{C}{r}")
-        R[key] = r
-        g.r += 1
+         f'=IF(te_on=1,IFERROR(IRR({C}{R["te_cf"]}:{_col(N_YRS)}{R["te_cf"]}),"n/a"),"n/a")', FMT_PCT2, "te_irr", True),
+        ("flip", "Flip year used", "=te_flip_eff", FMT_INT, None, False),
+    ])
     ws.freeze_panes = f"{_col(1)}{R['op'] + 1}"
-    ws.column_dimensions["A"].width = 52
-    ws.column_dimensions["B"].width = 11
-    ws.column_dimensions[C].width = 16
-    for c in range(FIRST_YR_COL, LAST_YR_COL + 1):
-        ws.column_dimensions[get_column_letter(c)].width = 13
-    return R
+    _annual_widths(ws, 56)
+    bk.rows["TaxEquity"] = R
 
 
-def _summary_sheet(bk: _Book, case: str) -> None:
+# --------------------------------------------------------------------------------------
+# Summary
+# --------------------------------------------------------------------------------------
+F_STATIC = Font(name=FONT, size=10, italic=True, color="7F7F7F")
+
+
+def _summary_sheet(bk: _Book, case: str, sens: dict | None) -> None:
     ws = bk.wb.create_sheet("Summary", 0)
-    _title(ws, "=project_name", "Solar + storage project finance summary. All outputs are formulas; "
-           "change blue cells here or on Inputs.")
+    _title(ws, "=project_name", "Solar + storage project finance summary. All outputs are formulas "
+           "(except the labelled static sensitivity table); change blue cells here or on Inputs.")
     ws["A1"].font = F_TITLE
     ws["A4"] = "Production case (drives energy everywhere)"
     ws["A4"].font = F_BOLD
@@ -948,15 +1185,20 @@ def _summary_sheet(bk: _Book, case: str) -> None:
     ws["C4"] = "<- select P50 / P75 / P90 / P99. Debt is always sized on P50 and P99."
     ws["C4"].font = F_NOTE
 
-    def block(r0: int, col: int, title: str, items: list) -> int:
-        cl, cv = get_column_letter(col), get_column_letter(col + 1)
-        _section_cols(ws, r0, col, col + 1, title)
+    def block(r0: int, col: int, title, items: list, pct_col: bool = False) -> int:
+        cl, cv, cp = (get_column_letter(col), get_column_letter(col + 1), get_column_letter(col + 2))
+        _section_cols(ws, r0, col, col + (2 if pct_col else 1), title)
+        if pct_col:
+            ws[f"{cp}{r0}"] = "% of total"
+            ws[f"{cp}{r0}"].font = F_SECTION
         r = r0 + 1
         for lbl, f, fmt in items:
             ws[f"{cl}{r}"] = lbl
-            ws[f"{cl}{r}"].font = F_CALC
-            _put(ws, f"{cv}{r}", f, fmt, F_LINK if not f.startswith("=IF") else F_CALC)
+            ws[f"{cl}{r}"].font = F_BOLD if lbl.startswith("Total") else F_CALC
+            _put(ws, f"{cv}{r}", f, fmt, F_CALC if f.startswith("=IF") else F_LINK)
             ws[f"{cv}{r}"].alignment = Alignment(horizontal="right")
+            if pct_col:
+                _put(ws, f"{cp}{r}", f"=IF(total_uses=0,0,{cv}{r}/total_uses)", FMT_PCT)
             r += 1
         return r
 
@@ -980,56 +1222,26 @@ def _summary_sheet(bk: _Book, case: str) -> None:
         ("P99 (1-yr)", "=p99_mwh", FMT_NUM),
         ("Selected case", "=energy_y1_sel", FMT_NUM),
     ])
-    block(26, 1, '="Uses ("&currency&")"', [
-        ("Capex", "=capex_total", FMT_USD),
-        ("Interest during construction", "=idc", FMT_USD),
-        ("Construction loan fee", "=cons_fee", FMT_USD),
-        ("Term debt fee", "=debt_fee", FMT_USD),
-        ("Total uses", "=total_uses", FMT_USD),
-    ])
-    block(32, 1, '="Sources ("&currency&")"', [
-        ("Term debt", "=term_debt", FMT_USD),
-        ("ITC transfer proceeds", "=itc_proceeds", FMT_USD),
-        ("Tax equity investment", "=te_investment", FMT_USD),
+    block(26, 1, '="Capital structure ("&currency&")"', [
+        ("OpCo senior debt", "=term_debt", FMT_USD),
+        ("HoldCo back-leverage", "=bl_amount", FMT_USD),
+        ("Tax equity", "=te_investment", FMT_USD),
+        ("Credit transfer proceeds", "=itc_proceeds", FMT_USD),
         ("Sponsor equity", "=sponsor_equity", FMT_USD),
-        ("Total sources", "=term_debt+itc_proceeds+te_investment+sponsor_equity", FMT_USD),
-        ("Gearing (term debt / total uses)", "=IF(total_uses=0,0,term_debt/total_uses)", FMT_PCT),
-    ])
-
-    block(6, 4, "Returns", [
-        ("Sponsor equity IRR (after tax)", "=equity_irr", FMT_PCT2),
-        ("Sponsor equity NPV @ discount rate", "=equity_npv", FMT_USD),
-        ("Project IRR (pre-tax, unlevered)", "=project_irr_pre_tax", FMT_PCT2),
-        ("Project IRR (after tax, unlevered, incl. credits)", "=project_irr_after_tax", FMT_PCT2),
-        ("Tax equity IRR (= target when active)", "=te_irr", FMT_PCT2),
-        ("LCOE, simple (per MWh)", "=lcoe_mwh", FMT_USD2),
-    ])
-    block(14, 4, "Debt", [
-        ("Debt capacity - P50 sculpt", "=debt_p50", FMT_USD),
-        ("Debt capacity - P99 sculpt", "=debt_p99", FMT_USD),
-        ("Max gearing limit", "=gearing_cap", FMT_USD),
-        ("Funding-need limit", "=funding_cap", FMT_USD),
-        ("Term debt", "=term_debt", FMT_USD),
-        ("Binding constraint", "=debt_binding", FMT_GEN),
-        ("Min DSCR (selected case)", "=min_dscr", FMT_X),
-        ("Avg DSCR (selected case)", "=avg_dscr", FMT_X),
-        ("Construction loan balance at COD", "=cons_loan_cod", FMT_USD),
-    ])
-    block(25, 4, "Year 1, incentives and tax", [
-        ("Year-1 revenue", "=year1_revenue", FMT_USD),
-        ("Year-1 EBITDA", "=year1_ebitda", FMT_USD),
-        ("Capex (per Wdc)", "=IF(mwdc=0,0,capex_total/(mwdc*1000000))", FMT_USD2),
-        ("Incentive regime", "=incentive_regime", FMT_GEN),
-        ("Credit type", "=credit_type", FMT_GEN),
-        ("Tax-credit structure", "=tax_structure", FMT_GEN),
-        ("ITC rate", "=itc_rate", FMT_PCT),
-        ("ITC amount", "=itc_amount", FMT_USD),
-        ("PTC generated, total nominal", "=ptc_total", FMT_USD),
-        ("Tax equity investment", "=te_investment", FMT_USD),
-        ("Tax equity sizing constraint", "=te_binding", FMT_GEN),
-        ("Depreciation method", "=depreciation_method", FMT_GEN),
-    ])
-    block(40, 1, "Checks and warnings", [
+        ("Total sources = total uses", "=total_uses", FMT_USD),
+    ], pct_col=True)
+    block(34, 1, '="Uses ("&currency&")"', [
+        ("Capex", "=capex_total", FMT_USD),
+        ("IDC (incl. bridge interest)", "=idc", FMT_USD),
+        ("Construction loan fee", "=cons_fee", FMT_USD),
+        ("Equity LC fee", "=lc_fee", FMT_USD),
+        ("Term debt / conversion fee", "=debt_fee", FMT_USD),
+        ("DSRA funding", "=dsra_amt", FMT_USD),
+        ("O&M reserve funding", "=om_reserve_amt", FMT_USD),
+        ("Back-leverage fee", "=bl_fee_amt", FMT_USD),
+        ("Total uses", "=total_uses", FMT_USD),
+    ], pct_col=True)
+    block(45, 1, "Checks and warnings", [
         ("Sponsor equity % of total uses", "=IF(total_uses=0,0,sponsor_equity/total_uses)", FMT_PCT),
         ("Thin sponsor equity", '=IF(IF(total_uses=0,0,sponsor_equity/total_uses)<equity_warning_pct,'
          '"WARNING: below threshold - sponsor IRR not meaningful","OK")', FMT_GEN),
@@ -1037,16 +1249,91 @@ def _summary_sheet(bk: _Book, case: str) -> None:
          '"WARNING: check capital structure","OK"),"WARNING: IRR undefined")', FMT_GEN),
         ("Tax equity sizing", '=IF(te_on=1,IF(te_binding="Target-IRR NPV","OK - at target IRR",'
          '"NOTE: limited by "&te_binding&"; TE IRR above target"),"n/a")', FMT_GEN),
-        ("Min DSCR", '=IF(ISNUMBER(min_dscr),IF(min_dscr<1,"WARNING: below 1.00x","OK"),"n/a")', FMT_GEN),
+        ("Min OpCo DSCR", '=IF(ISNUMBER(min_dscr),IF(min_dscr<1,"WARNING: below 1.00x","OK"),"n/a")', FMT_GEN),
+        ("Distribution lock-up", '=IF(lockup_years>0,"NOTE: "&lockup_years&" year(s) below lock-up DSCR","OK")', FMT_GEN),
     ])
-    ws["D38"] = ("Placeholder inputs are flagged in yellow on the Inputs sheet. See Assumptions "
-                 "for data sources and simplifications.")
-    ws["D38"].font = F_NOTE
-    ws.column_dimensions["A"].width = 34
-    ws.column_dimensions["B"].width = 26
-    ws.column_dimensions["C"].width = 4
-    ws.column_dimensions["D"].width = 46
-    ws.column_dimensions["E"].width = 26
+
+    block(6, 5, "Returns", [
+        ("Sponsor equity IRR (after back-leverage)", "=equity_irr", FMT_PCT2),
+        ("Sponsor equity IRR without back-leverage", "=equity_irr_pre_bl", FMT_PCT2),
+        ("Back-leverage IRR effect", "=bl_irr_effect", FMT_PCT2),
+        ("Sponsor equity NPV @ discount rate", "=equity_npv", FMT_USD),
+        ("Project IRR (pre-tax, unlevered)", "=project_irr_pre_tax", FMT_PCT2),
+        ("Project IRR (after tax, unlevered, incl. credits)", "=project_irr_after_tax", FMT_PCT2),
+        ("Tax equity IRR (= target when active)", "=te_irr", FMT_PCT2),
+        ("LCOE, simple (per MWh)", "=lcoe_mwh", FMT_USD2),
+    ])
+    block(16, 5, "Valuation (contracted vs merchant)", [
+        ("NPV contracted CFADS @ contracted rate", "=npv_contracted", FMT_USD),
+        ("NPV merchant CFADS @ merchant rate", "=npv_merchant", FMT_USD),
+        ("Project value (unlevered pre-tax, at COD)", "=project_value", FMT_USD),
+        ("Implied blended discount rate", "=blended_discount_rate", FMT_PCT2),
+        ("Terminal value less decommissioning", "=terminal_total", FMT_USD),
+    ])
+    block(23, 5, "Debt metrics", [
+        ("Debt structure", "=debt_structure", FMT_GEN),
+        ("OpCo senior debt", "=term_debt", FMT_USD),
+        ("OpCo binding constraint", "=debt_binding", FMT_GEN),
+        ("OpCo tenor used (years)", "=IF(opco_on=1,tenor_eff,0)", FMT_INT),
+        ("Min / avg DSCR - selected case", '=IF(ISNUMBER(min_dscr),TEXT(min_dscr,"0.00")&"x / "&TEXT(avg_dscr,"0.00")&"x","n/a")', FMT_GEN),
+        ("Min / avg DSCR - P50", '=IF(ISNUMBER(min_dscr_p50),TEXT(min_dscr_p50,"0.00")&"x / "&TEXT(avg_dscr_p50,"0.00")&"x","n/a")', FMT_GEN),
+        ("Min DSCR - P90", "=min_dscr_p90", FMT_X),
+        ("Min / avg DSCR - P99", '=IF(ISNUMBER(min_dscr_p99),TEXT(min_dscr_p99,"0.00")&"x / "&TEXT(avg_dscr_p99,"0.00")&"x","n/a")', FMT_GEN),
+        ("LLCR (OpCo)", "=llcr", FMT_X),
+        ("PLCR (OpCo)", "=plcr", FMT_X),
+        ("Gearing - OpCo debt / total uses", "=IF(total_uses=0,0,term_debt/total_uses)", FMT_PCT),
+        ("Gearing - all debt / total uses", "=IF(total_uses=0,0,(term_debt+bl_amount)/total_uses)", FMT_PCT),
+        ("HoldCo back-leverage", "=bl_amount", FMT_USD),
+        ("HoldCo binding constraint", "=bl_binding", FMT_GEN),
+        ("Min / avg HoldCo DSCR", '=IF(ISNUMBER(bl_min_dscr),TEXT(bl_min_dscr,"0.00")&"x / "&TEXT(bl_avg_dscr,"0.00")&"x","n/a")', FMT_GEN),
+        ("HoldCo LLCR", "=bl_llcr", FMT_X),
+        ("Lock-up years", "=lockup_years", FMT_INT),
+        ("Cash sweep, total", "=sweep_total", FMT_USD),
+        ("DSRA at COD", "=dsra_amt", FMT_USD),
+        ("Construction loan balance at COD", "=cons_loan_cod", FMT_USD),
+    ])
+    block(45, 5, "Year 1, incentives, tax and construction", [
+        ("Year-1 revenue", "=year1_revenue", FMT_USD),
+        ("Year-1 EBITDA", "=year1_ebitda", FMT_USD),
+        ("Capex (per Wdc)", "=IF(mwdc=0,0,capex_total/(mwdc*1000000))", FMT_USD2),
+        ("Incentive regime / credit type", '=IF(ira_on=1,"US IRA","None")&" / "&credit_type', FMT_GEN),
+        ("Tax-credit structure", "=tax_structure", FMT_GEN),
+        ("ITC amount", "=itc_amount", FMT_USD),
+        ("PTC generated, total nominal", "=ptc_total", FMT_USD),
+        ("Tax equity investment / constraint", '=IF(te_on=1,TEXT(te_investment,"#,##0")&" / "&te_binding,"n/a")', FMT_GEN),
+        ("Depreciation method", "=depreciation_method", FMT_GEN),
+        ("Construction take-out / equity funding", '=construction_takeout&" / "&equity_funding', FMT_GEN),
+        ("Bridge interest (in IDC)", "=bridge_interest", FMT_USD),
+    ])
+
+    r0 = 58
+    _section_cols(ws, r0, 1, 6, "Sponsor equity IRR sensitivity - STATIC values from the Python "
+                  "model at build time (regenerate from the app)")
+    if sens:
+        ws.cell(row=r0 + 1, column=1, value="PPA price change (rows) x capex change (columns)").font = F_NOTE
+        for j, dc in enumerate(sens["capex_steps"]):
+            c = ws.cell(row=r0 + 1, column=2 + j, value=f"Capex {dc:+.0%}")
+            c.font = F_HDR
+            c.fill = FILL_HDR
+            c.alignment = Alignment(horizontal="center")
+        for i, dp in enumerate(sens["ppa_steps"]):
+            rr = r0 + 2 + i
+            ws.cell(row=rr, column=1, value=f"PPA price {dp:+.0%}").font = F_HDR
+            for j, v in enumerate(sens["irr"][i]):
+                c = ws.cell(row=rr, column=2 + j, value=v if v is not None else "n/a")
+                c.font = F_STATIC
+                c.number_format = FMT_PCT2
+                c.alignment = Alignment(horizontal="right")
+        rr = r0 + 2 + len(sens["ppa_steps"])
+        ws.cell(row=rr, column=1, value=f"Static values for the {case} case; the centre cell equals the "
+                "live sponsor IRR only until an input is changed. Live value:").font = F_NOTE
+        _put(ws, f"E{rr}", "=equity_irr", FMT_PCT2, F_LINK)
+    ws.column_dimensions["A"].width = 36
+    ws.column_dimensions["B"].width = 22
+    ws.column_dimensions["C"].width = 11
+    ws.column_dimensions["D"].width = 11
+    ws.column_dimensions["E"].width = 46
+    ws.column_dimensions["F"].width = 30
     ws.freeze_panes = "A5"
 
 
@@ -1086,63 +1373,68 @@ def _assumptions_sheet(bk: _Book, project: dict) -> None:
         r += 1
     r += 1
     _section(ws, r, "Model conventions and simplifications", 2); r += 1
-    for note in [
-        "Annual model; time 0 = COD. Sponsor equity is a single outflow at COD (construction-"
-        "period equity draws are not discounted separately).",
-        "Construction: S-curve draws; construction loan funds a fixed share of each draw pro rata; "
-        "monthly interest on prior-month balance capitalized (IDC). No circular references.",
-        "Construction loan fee is on the commitment (loan share x capex), not on the loan incl. IDC.",
-        "Debt sized on P50 and P99 one-year CFADS with sculpted repayment over the tenor; max "
-        "gearing is tested on project cost before the term-debt fee to avoid circularity; debt "
-        "is also capped at the funding need so equity cannot go negative.",
-        "Debt service is fixed by the sizing cases; the selected case only changes operating "
-        "cash flows, DSCRs, tax and returns.",
-        "PPA is bundled (energy + RECs); REC revenue applies only in merchant years.",
-        "BESS revenue is not degraded (augmentation reserve opex assumed to maintain capacity).",
-        "Debt sizing uses CFADS = EBITDA (times the sponsor's cash share when tax equity is used); "
-        "tax credits and PTC transfer proceeds are not counted as CFADS.",
-        "Taxes: losses usable (negative tax = benefit). Depreciable basis = capex ex land + IDC "
-        "+ construction fee - 50% of the ITC (no basis reduction for the PTC). Term-debt fee not "
-        "amortized for tax. 'None' incentive regime = no ITC/PTC (non-US); depreciation follows "
-        "the selected method (5-yr MACRS with optional bonus, or straight-line).",
-        "ITC = (base + 10 pts per adder) x eligible % x basis. When PV takes the PTC, ITC basis is "
-        "the BESS-allocated capex only (BESS hard cost x (1 + dev% + contingency%)); shared "
-        "interconnection cost stays with PV.",
-        "PTC = PV energy (selected case) x year-1 rate x (1 + PTC escalator)^(t-1) x (1 + 10% per "
-        "adder; additive, per statute) for the PTC term. Not limited by wage/apprenticeship tests.",
-        "Transfer: ITC sold at COD at the ITC transfer price (a source of funds); PTC sold in the "
-        "year generated at the PTC transfer price (cash to sponsor equity). Self-use: ITC (year 1) "
-        "and PTC reduce sponsor tax.",
-        "Tax equity partnership flip (simplified screening): TE receives its share of taxable "
-        "income/loss x tax rate (benefit or cost), its share of credits (ITC in year 1, PTC "
-        "annually) and its share of cash after debt service. Pre-flip = operating years <= flip "
-        "year. TE investment at COD = NPV(target IRR, stream), capped as below. No capital-account / DRO / 704(b) tracking, no yield-based flip test, no "
-        "deficit restoration, no buyout option. TE replaces ITC transfer proceeds as a source.",
-        "With tax equity the term debt is modeled as back-leverage behind TE: TE takes its cash "
-        "share of CFADS first, and debt is sized and serviced on the sponsor's remaining share "
-        "(lender CFADS = (1 - TE cash share) x CFADS; DSCRs are on that basis). TE is not "
-        "subordinated to lenders' remedies (no forbearance / cash-sweep mechanics).",
-        "TE investment = MAX(0, MIN(NPV at target IRR, max % of total project cost, remaining "
-        "funding need)). When a cap binds, TE IRR exceeds the target. Sponsor equity is the plug "
-        "and cannot go negative; Summary flags thin sponsor equity (below the warning threshold), "
-        "IRRs above 30% and DSCRs below 1.00x.",
-        "No DSRA / MRA, no cash sweep, no terminal value, decommissioning, working capital or "
-        "inflation of the REC price.",
-        "Unlevered pre-tax project IRR excludes credits; after-tax project IRR includes the "
-        "credit value (transfer proceeds if transferred, face value otherwise).",
-        "LCOE (simple) = (capex - ITC value + NPV(opex) - NPV(PTC value)) / NPV(energy) at the "
-        "discount rate; nominal, excludes financing and other income tax effects.",
-        "Currency is a label only: money cells carry no currency symbol and no FX conversion is "
-        "applied; dollar-denominated defaults must be replaced for non-US projects.",
-        f"Workbook carries {N_YRS} operating years and {N_MONTHS} construction months.",
-    ]:
+    for lbl, note in MODEL_NOTES:
+        ws.cell(row=r, column=1, value=lbl).font = F_BOLD
         c = ws.cell(row=r, column=2, value=note)
         c.font = F_CALC
         c.alignment = Alignment(wrap_text=True, vertical="top")
-        ws.cell(row=r, column=1, value="-").font = F_CALC
         r += 1
     ws.column_dimensions["A"].width = 30
-    ws.column_dimensions["B"].width = 120
+    ws.column_dimensions["B"].width = 130
+
+
+MODEL_NOTES = [
+    ("Timing", "Annual model; time 0 = COD. Sponsor equity, tax equity, back-leverage and transfer "
+     "proceeds are single amounts at COD; construction-period equity draws are not discounted "
+     "separately (equity timing affects IDC and fees only)."),
+    ("Construction", "S-curve draws. Equity funding: pro-rata, equity first (equity commitment = "
+     "(1 - loan share) x capex drawn first), or back-ended (loan funds 100%, equity at COD, LC fee "
+     "on committed equity over the construction months). Monthly interest on prior-month balances "
+     "is capitalized. No circular references."),
+    ("ITC bridge", "Bridge size = ITC amount x ITC transfer price (Transfer or tax equity; none for "
+     "Self-use). It funds the equity share of draws first; interest is capitalized into IDC and the "
+     "balance is repaid at COD from ITC proceeds / TE funding. Not used with back-ended equity."),
+    ("Take-out", "Refinanced at COD: term debt replaces the construction loan. Term conversion: "
+     "term loan = MIN(sized debt, construction loan balance at COD); the conversion fee replaces "
+     "the term debt fee; any shortfall is funded by ITC proceeds, TE and sponsor equity."),
+    ("OpCo sizing", "Sculpted over the tenor on lender CFADS. P50: DS = CFADS x [(1 - m)/DSCR "
+     "contracted + m/DSCR merchant], m = merchant revenue share (PV energy outside the PPA, RECs and "
+     "BESS arbitrage; opex allocated pro rata to revenue). P99: single DSCR. Lender cases apply the "
+     "merchant revenue haircut. Debt = MIN(P50, P99, max gearing x cost before fees/reserves, "
+     "funding need, construction loan balance if converting)."),
+    ("Debt structure", "Project-level: senior debt at OpCo, ahead of tax equity cash. HoldCo "
+     "back-leverage: sized on sponsor distributions = (lender CFADS - OpCo DS) x (1 - TE cash share); "
+     "structurally subordinated to TE (assumes a TE forbearance), DSCR on sponsor cash only; "
+     "interest is deductible to the sponsor. Back-leverage cap = MIN(P50, P99, max % of cost "
+     "before fees/reserves, funding need net of its own fee) so sponsor equity >= 0."),
+    ("Reserves", "DSRA = months x year-1 OpCo DS (OpCo debt only; no HoldCo DSRA), O&M reserve = "
+     "months x year-1 opex; both funded at COD as uses, earn interest (taxable, into the "
+     "distribution waterfall) and are released at OpCo maturity / end of life. Debt sizing excludes "
+     "reserve flows."),
+    ("Cash sweep / lock-up", "Sweep = % of (CFADS - interest - scheduled principal) in years outside "
+     "the PPA, prepaying OpCo debt (sizing ignores the sweep). Lock-up years are counted against the "
+     "lock-up DSCR; cash is not trapped in v1."),
+    ("Tax equity", "Partnership flip: TE receives its share of taxable income/loss x tax rate, credits "
+     "(ITC year 1, PTC annually) and cash available after OpCo DS. Investment = MAX(0, MIN(NPV at "
+     "target IRR, max % of uses before BL fee, remaining funding need)). No capital accounts / DRO "
+     "/ 704(b), no yield-based flip, no buyout; terminal value goes 100% to the sponsor."),
+    ("Taxes", "Losses usable (negative tax = benefit). Depreciable basis = capex ex land + IDC + "
+     "construction and LC fees - 50% of ITC. Debt fees, reserves and terminal value are not taxed / "
+     "amortized. 'None' regime = no ITC/PTC."),
+    ("Credits", "ITC = (base + 10 pts per adder) x eligible % x basis; with PV PTC only the "
+     "BESS-allocated capex is ITC basis. PTC = PV energy x rate x escalator x (1 + 10% per adder) "
+     "for the PTC term. Transfer: ITC sold at COD, PTC sold annually (cash to sponsor)."),
+    ("Valuation", "Unlevered pre-tax CFADS split into contracted (1 - m) and merchant (m, plus "
+     "terminal value) streams, discounted at their own rates; the implied blended rate is the IRR "
+     "of the total stream against that value."),
+    ("Terminal value", "Multiple x final-year EBITDA less decommissioning net of salvage, in the "
+     "final year; untaxed."),
+    ("Sensitivity", "The Summary sensitivity grid is static (computed by the Python model when the "
+     "workbook was built); every other output is a live formula."),
+    ("Other", "No working capital, no MRA, no REC escalation, no inflation on terminal value. "
+     f"Workbook carries {N_YRS} operating years and {N_MONTHS} construction months. Currency is a "
+     "label only."),
+]
 
 
 # --------------------------------------------------------------------------------------
@@ -1158,37 +1450,32 @@ def build_workbook(project: dict, path: str, case: str = "P50") -> str:
     if case not in CASES:
         raise ValueError(f"case must be one of {CASES}")
     fi = finance_inputs(project)
+    raw = project.get("finance_inputs") or {}
     fi["tax_structure"] = tax_structure(project)   # resolves the legacy itc_monetization key
+    fi["dscr_target_p50"] = raw.get("dscr_contracted", fi["dscr_target_p50"])
     if not 1 <= int(fi["project_life_yrs"]) <= N_YRS:
         raise ValueError(f"project_life_yrs must be 1..{N_YRS} for the workbook")
     if not 1 <= int(fi["construction_months"]) <= N_MONTHS:
         raise ValueError(f"construction_months must be 1..{N_MONTHS} for the workbook")
+    try:
+        sens = sensitivity_table(project, case)
+    except Exception:  # pragma: no cover - never block the export on the static table
+        sens = None
 
     bk = _Book()
     _inputs_sheet(bk, project, fi)
     _capex_sheet(bk)
     _construction_sheet(bk)
-    cf = _cashflow_sheet(bk, fi)
-    debt = _debt_sheet(bk, cf)
-    # resolve CashFlow -> Debt links now that Debt rows are known
-    ws_cf = bk.wb["CashFlow"]
-    for t in range(1, N_YRS + 1):
-        c = _col(t)
-        ws_cf[f"{c}{cf['int']}"].value = f"=Debt!{c}{debt['int']}"
-        ws_cf[f"{c}{cf['prin']}"].value = f"=Debt!{c}{debt['prin']}"
-    te = _tax_equity_sheet(bk, cf)
-    ws_debt = bk.wb["Debt"]
-    for t in range(1, N_YRS + 1):
-        c = _col(t)
-        ws_debt[f"{c}{debt['share']}"].value = f"=1-TaxEquity!{c}{te['a_cash']}"
-        ws_cf[f"{c}{cf['dscr']}"].value = f"=Debt!{c}{debt['dscr']}"
-        ws_cf[f"{c}{cf['te_tax']}"].value = f"=TaxEquity!{c}{te['a_tax']}"
-        ws_cf[f"{c}{cf['te_cash']}"].value = f"=TaxEquity!{c}{te['a_cash']}"
-    _summary_sheet(bk, case)
+    _debt_sheet(bk)
+    _backleverage_sheet(bk)
+    _cashflow_sheet(bk, fi)
+    _tax_equity_sheet(bk)
+    _summary_sheet(bk, case, sens)
     _assumptions_sheet(bk, project)
+    _resolve_tokens(bk)
 
-    order = ["Summary", "Inputs", "Capex", "Construction", "Debt", "CashFlow", "TaxEquity",
-             "Assumptions"]
+    order = ["Summary", "Inputs", "Capex", "Construction", "CashFlow", "Debt", "BackLeverage",
+             "TaxEquity", "Assumptions"]
     bk.wb._sheets = [bk.wb[n] for n in order]
     bk.wb.active = 0
     for ws in bk.wb.worksheets:

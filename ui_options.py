@@ -73,6 +73,31 @@ FIN_GROUPS = {
         ("cod_year", "COD year", 1, "%d", None),
         ("project_life_yrs", "Project life (yrs)", 1, "%d", None),
         ("discount_rate_pct", "Equity discount rate (%)", 0.25, "%.2f", None),
+        ("dscr_merchant", "Target DSCR on merchant CFADS", 0.05, "%.2f",
+         "Debt is sculpted to contracted CFADS / contracted DSCR + merchant CFADS / this."),
+        ("merchant_haircut_pct", "Lender merchant price haircut (%)", 1.0, "%.0f", None),
+        ("conversion_fee_pct", "Term conversion fee (%)", 0.25, "%.2f", None),
+        ("bridge_rate_pct", "ITC bridge loan rate (%)", 0.25, "%.2f", None),
+        ("equity_lc_fee_pct", "Equity LC fee (%/yr, back-ended)", 0.25, "%.2f", None),
+        ("dsra_months", "DSRA (months of debt service)", 1.0, "%.0f", None),
+        ("om_reserve_months", "O&M reserve (months of opex)", 1.0, "%.0f", None),
+        ("reserve_interest_pct", "Reserve interest (%)", 0.25, "%.2f", None),
+        ("cash_sweep_pct_merchant", "Cash sweep in merchant years (%)", 5.0, "%.0f", None),
+        ("lockup_dscr", "Distribution lock-up DSCR", 0.05, "%.2f", None),
+    ],
+    "Back-leverage (HoldCo)": [
+        ("bl_rate_pct", "Back-leverage rate (%)", 0.25, "%.2f", None),
+        ("bl_tenor_yrs", "Back-leverage tenor (yrs)", 1, "%d", None),
+        ("bl_dscr_target", "HoldCo DSCR on P50 distributions", 0.05, "%.2f", None),
+        ("bl_dscr_p99", "HoldCo DSCR on P99 distributions", 0.05, "%.2f", None),
+        ("bl_fee_pct", "Back-leverage fee (%)", 0.25, "%.2f", None),
+        ("bl_max_pct_of_cost", "Back-leverage max (% of project cost)", 1.0, "%.0f", None),
+    ],
+    "Valuation": [
+        ("discount_rate_contracted_pct", "Discount rate, contracted CF (%)", 0.25, "%.2f", None),
+        ("discount_rate_merchant_pct", "Discount rate, merchant CF (%)", 0.25, "%.2f", None),
+        ("terminal_value_multiple", "Terminal value (× final-yr EBITDA)", 0.5, "%.1f", None),
+        ("decom_cost", "Decommissioning, net of salvage ($)", 250_000.0, "%.0f", None),
     ],
 }
 EXTRA_DEFAULTS = {"dc_premium_per_wdc": 0.05}
@@ -137,6 +162,10 @@ def render(context: dict) -> dict:
             fin["itc_domestic_content"] = st.checkbox("Domestic content adder (+10)", False, key="dc",
                                                       help="Adds the domestic content cost premium (Advanced → Capex).",
                                                       disabled=not on)
+            fin["debt_structure"] = st.selectbox(
+                "Debt structure", ["Project-level term loan", "HoldCo back-leverage",
+                                   "Both (OpCo senior + HoldCo back-leverage)"], key="debt_struct",
+                help="OpCo senior debt sized on CFADS, HoldCo back-leverage sized on sponsor distributions, or both.")
 
     with adv:
         a1, a2, a3 = st.columns(3)
@@ -178,7 +207,15 @@ def render(context: dict) -> dict:
                     for k, lbl, step, fmt, h in FIN_GROUPS[g]:
                         fin[k] = _num(k, lbl, step, fmt, h)
         with a3:
-            for g in ("Revenue detail", "Tax & incentives", "Debt & timing"):
+            with st.expander("Construction & debt structure", expanded=True):
+                fin["construction_takeout"] = st.selectbox("Construction loan at COD", ["Refinanced at COD", "Term conversion"],
+                                                           key="takeout", help="Term conversion: construction loan converts "
+                                                           "into the term loan (capped at its balance) with a conversion fee.")
+                fin["equity_funding"] = st.selectbox("Construction equity funding",
+                                                     ["Upfront (pro-rata)", "Equity first", "Back-ended (LC-backed)"], key="eqfund")
+                fin["itc_bridge"] = st.checkbox("ITC bridge loan during construction", False, key="bridge")
+                fin["tenor_within_ppa"] = st.checkbox("Cap debt tenor at PPA term", False, key="tenor_ppa")
+            for g in ("Revenue detail", "Tax & incentives", "Debt & timing", "Back-leverage (HoldCo)", "Valuation"):
                 with st.expander(g, expanded=(g == "Tax & incentives")):
                     if g == "Revenue detail":
                         curve = st.text_input("Merchant curve override ($/MWh by op. year, comma-sep)", key="curve")

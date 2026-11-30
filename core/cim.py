@@ -434,11 +434,12 @@ def _content(project: dict, fin: dict | None) -> dict:
 
     key_fin = [
         ("Total capex", _money(s.get("total_capex"))),
-        ("Term debt", _money(s.get("term_debt"))),
+        ("OpCo term debt", _money(s.get("term_debt"))),
         ("Sponsor equity", _money(s.get("sponsor_equity"))),
         ("Tax credits", (f"PTC {_money(s.get('ptc_total_nominal'))} nominal" if _num(s.get("ptc_total_nominal")) else
                          f"ITC {_money(s.get('itc_amount'))}") + f" · {_g(fi, 'tax_structure', default='Transfer')}"),
         ("Tax equity", _money(s.get("te_investment")) if _num(s.get("te_investment")) else "—"),
+        ("HoldCo back-leverage", _money(s.get("bl_amount")) if _num(s.get("bl_amount")) else "—"),
         ("Sponsor equity IRR (after-tax)", _pct(s.get("equity_irr"))),
         ("Project IRR (after-tax)", _pct(s.get("project_irr_after_tax"))),
         ("Min / avg DSCR", f"{_x(s.get('min_dscr'))} / {_x(s.get('avg_dscr'))}"),

@@ -24,6 +24,15 @@ model, and exports:
 * A ranked interconnection picker with voltage-based gen-tie, POI and upgrade-risk costs.
 * A 3D view.
 * Historical merchant prices that you can turn into a merchant curve.
+
+**v3/v4 adds:**
+* The CIM as a landscape PowerPoint deck.
+* OpCo term loan, HoldCo back-leverage, or both.
+* Construction loan term conversion, an ITC bridge loan and equity funding timing (including LC-backed).
+* Separate contracted and merchant DSCRs and discount rates, plus a lender merchant haircut.
+* DSRA and O&M reserves, a cash sweep and a lock-up test.
+* LLCR, PLCR, P90/P99 DSCRs, terminal value and decommissioning.
+* An IRR sensitivity grid.
 * Worldwide locations: production comes from PVGIS when PVWatts doesn't cover the site.
 
 Example outputs are in `examples/`, for a ~890-acre demo site in Kings County, CA.

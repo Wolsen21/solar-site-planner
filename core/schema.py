@@ -97,8 +97,45 @@ DEFAULT_FINANCE = {
     "debt_fee_pct": 1.5,
     "max_gearing_pct": 75.0,          # cap on debt / total project cost
 
+    # Debt structure (round 3)
+    "debt_structure": "Project-level term loan",
+                                      # "Project-level term loan" | "HoldCo back-leverage"
+                                      # | "Both (OpCo senior + HoldCo back-leverage)"
+    "dscr_merchant": 2.00,            # P50 DSCR applied to the merchant share of CFADS
+                                      # (dscr_target_p50 is the contracted DSCR; alias dscr_contracted)
+    "merchant_haircut_pct": 0.0,      # haircut on merchant revenue in the lender cases only
+    "tenor_within_ppa": False,        # cap senior and back-leverage tenor at the PPA term
+    "bl_rate_pct": 7.25,              # HoldCo back-leverage all-in rate
+    "bl_tenor_yrs": 15,
+    "bl_dscr_target": 1.40,           # on P50 sponsor distributions
+    "bl_dscr_p99": 1.10,              # on P99 sponsor distributions
+    "bl_fee_pct": 2.0,                # upfront fee, % of back-leverage amount
+    "bl_max_pct_of_cost": 35.0,       # cap: back-leverage <= % of project cost before fees/reserves
+
+    # Construction financing (round 3)
+    "construction_takeout": "Refinanced at COD",   # "Refinanced at COD" | "Term conversion"
+    "conversion_fee_pct": 0.5,        # % of converted term loan (replaces debt_fee_pct)
+    "itc_bridge": False,              # bridge loan funds equity draws up to ITC value x transfer price
+    "bridge_rate_pct": 7.0,
+    "equity_funding": "Upfront (pro-rata)",  # "Upfront (pro-rata)" | "Equity first"
+                                             # | "Back-ended (LC-backed)"
+    "equity_lc_fee_pct": 1.5,         # %/yr on committed equity during construction (back-ended)
+
+    # Reserves, sweep, covenants (round 3)
+    "dsra_months": 6.0,               # months of year-1 senior debt service, funded at COD
+    "om_reserve_months": 3.0,         # months of year-1 opex, funded at COD
+    "reserve_interest_pct": 3.0,      # interest earned on reserve balances
+    "cash_sweep_pct_merchant": 0.0,   # % of merchant-period cash after DS that prepays senior debt
+    "lockup_dscr": 1.10,              # distribution lock-up DSCR test (counted, not trapped)
+
+    # Terminal value / end of life (round 3)
+    "terminal_value_multiple": 0.0,   # x final-year EBITDA, received at end of life
+    "decom_cost": 0.0,                # decommissioning cost net of salvage, paid at end of life
+
     # Returns
     "discount_rate_pct": 8.0,
+    "discount_rate_contracted_pct": 7.0,   # valuation of contracted cash flows
+    "discount_rate_merchant_pct": 10.0,    # valuation of merchant cash flows (+ terminal value)
 }
 
 # Technology choices for layout

@@ -591,7 +591,10 @@ with tabs[5]:
                    + (f" · Energy community lookup: **{ec.get('status')}**" if ec else ""))
         k = st.columns(6)
         k[0].metric("Total capex", fmt_m(sm.get("total_capex")))
-        k[1].metric("Term debt", fmt_m(sm.get("term_debt")), f"{sm.get('gearing_pct', 0):.0f}% gearing", delta_color="off")
+        _bl = sm.get("bl_amount") or 0
+        k[1].metric("OpCo debt" + (" + back-lev." if _bl else ""),
+                    fmt_m((sm.get("term_debt") or 0) + _bl),
+                    f"{sm.get('total_debt_gearing_pct', sm.get('gearing_pct', 0)) or 0:.0f}% gearing", delta_color="off")
         te = sm.get("te_investment") or 0
         if te:
             k[2].metric("Tax equity", fmt_m(te), f"TE IRR {fmt_pct(sm.get('te_irr'))}", delta_color="off")
@@ -599,7 +602,13 @@ with tabs[5]:
             k[2].metric("Credit transfer (COD)", fmt_m(sm.get("itc_proceeds")))
         k[3].metric("Sponsor equity", fmt_m(sm.get("sponsor_equity")))
         k[4].metric("Sponsor equity IRR", fmt_pct(sm.get("sponsor_equity_irr", sm.get("equity_irr"))))
-        k[5].metric("Min DSCR", f"{sm.get('min_dscr', float('nan')):.2f}x")
+        _md = sm.get("min_dscr")
+        if isinstance(_md, (int, float)) and _md == _md:
+            k[5].metric("Min DSCR (OpCo)", f"{_md:.2f}x")
+        elif isinstance(sm.get("bl_min_dscr"), (int, float)):
+            k[5].metric("Min DSCR (HoldCo)", f"{sm['bl_min_dscr']:.2f}x")
+        else:
+            k[5].metric("Min DSCR", "—")
         k = st.columns(6)
         k[0].metric("Project IRR (after-tax)", fmt_pct(sm.get("project_irr_after_tax")))
         k[1].metric("Project IRR (pre-tax)", fmt_pct(sm.get("project_irr_pre_tax")))
@@ -609,6 +618,45 @@ with tabs[5]:
         k[5].metric("ITC / PTC (nominal)", fmt_m((sm.get("itc_amount") or 0) + (sm.get("ptc_total_nominal") or 0)))
         for w in sm.get("warnings") or []:
             st.warning("⚠️ " + str(w))
+        cs = sm.get("capital_structure") or {}
+        if cs:
+            st.markdown("#### Capital structure & debt metrics")
+            c1, c2, c3 = st.columns(3)
+            with c1:
+                st.dataframe(pd.DataFrame([{"Source": k, "$M": (v.get("amount") or 0) / 1e6, "%": (v.get("pct") or 0)}
+                                           for k, v in cs.items() if (v.get("amount") or 0)])
+                             .style.format({"$M": "{:,.1f}", "%": "{:.1f}%"}), hide_index=True, width="stretch")
+            with c2:
+                def _x(v):
+                    return f"{v:.2f}x" if isinstance(v, (int, float)) and v == v else "—"
+                st.dataframe(pd.DataFrame({"Metric": ["Min / avg DSCR (P50)", "Min DSCR P90 / P99", "LLCR / PLCR",
+                                                      "HoldCo min DSCR", "Lock-up years", "DSRA / O&M reserve"],
+                                           "Value": [f"{_x(sm.get('min_dscr_p50'))} / {_x(sm.get('avg_dscr_p50'))}",
+                                                     f"{_x(sm.get('min_dscr_p90'))} / {_x(sm.get('min_dscr_p99'))}",
+                                                     f"{_x(sm.get('llcr'))} / {_x(sm.get('plcr'))}",
+                                                     _x(sm.get("bl_min_dscr")) if sm.get("bl_amount") else "—",
+                                                     str(sm.get("lockup_years", 0)),
+                                                     f"{fmt_m(sm.get('dsra_amount'))} / {fmt_m(sm.get('om_reserve_amount'))}"]}),
+                             hide_index=True, width="stretch")
+            with c3:
+                st.dataframe(pd.DataFrame({"Valuation": ["Contracted CF NPV", "Merchant CF NPV", "Project value",
+                                                         "Implied blended rate", "Back-leverage IRR uplift"],
+                                           "Value": [fmt_m(sm.get("npv_contracted")), fmt_m(sm.get("npv_merchant")),
+                                                     fmt_m(sm.get("project_value")), fmt_pct(sm.get("blended_discount_rate")),
+                                                     fmt_pct(sm.get("bl_irr_effect")) if sm.get("bl_amount") else "—"]}),
+                             hide_index=True, width="stretch")
+            with st.expander("Sponsor IRR sensitivity (PPA price × capex)"):
+                try:
+                    from core import finance as _f
+                    stbl = _f.sensitivity_table(project, case)
+                    grid = pd.DataFrame(
+                        [[f"{v * 100:.1f}%" if isinstance(v, (int, float)) and v == v else "n/a" for v in row]
+                         for row in stbl["irr"]],
+                        index=[f"PPA {p:+.0%}" for p in stbl["ppa_steps"]],
+                        columns=[f"Capex {c_:+.0%}" for c_ in stbl["capex_steps"]])
+                    st.dataframe(grid, width="stretch")
+                except Exception as exc:  # noqa: BLE001
+                    st.caption(f"Sensitivity unavailable: {exc}")
         an = fin["annual"]
         c1, c2 = st.columns([2, 1])
         with c1:

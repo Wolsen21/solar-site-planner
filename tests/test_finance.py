@@ -92,6 +92,35 @@ def _te_need_cap():
                  te_target_irr_pct=3.0)
 
 
+BOTH = "Both (OpCo senior + HoldCo back-leverage)"
+
+
+def _bl_te_ptc():
+    return _with(pv_credit_type="PTC", tax_structure=TE, debt_structure="HoldCo back-leverage")
+
+
+def _both():
+    return _with(debt_structure=BOTH)
+
+
+def _conv_bridge():
+    return _with(construction_takeout="Term conversion", itc_bridge=True)
+
+
+def _backended():
+    return _with(equity_funding="Back-ended (LC-backed)")
+
+
+def _merchant_sweep():
+    return _with(revenue_mode="Merchant only", bess_revenue_mode="Merchant arbitrage",
+                 cash_sweep_pct_merchant=50.0, merchant_haircut_pct=10.0)
+
+
+def _tenor_tv():
+    return _with(tenor_within_ppa=True, ppa_term_yrs=15, terminal_value_multiple=5.0,
+                 decom_cost=4_000_000.0)
+
+
 VARIANTS = {
     "sample": _sample,
     "no_storage": _no_storage,
@@ -104,6 +133,12 @@ VARIANTS = {
     "itc_te": _itc_te,
     "ptc_te": _ptc_te,
     "none_sl": _none_sl,
+    "bl_te_ptc": _bl_te_ptc,
+    "both": _both,
+    "conv_bridge": _conv_bridge,
+    "backended": _backended,
+    "merchant_sweep": _merchant_sweep,
+    "tenor_tv": _tenor_tv,
 }
 
 
@@ -261,33 +296,33 @@ def test_ptc_tax_equity():
     _check_invariants(out)
     assert s["te_flip_year"] == 11
     assert df["te_credits"].iloc[1] == pytest.approx(0.99 * df["ptc"].iloc[1])
-    # sample: the 45%-of-cost cap binds, so TE earns more than its target
-    assert s["te_binding_constraint"] == "Max % of project cost"
-    assert s["te_investment"] == pytest.approx(0.45 * s["total_project_cost"])
-    assert s["te_irr"] > 0.07
-    assert any("Tax equity investment limited" in w for w in s["warnings"])
-    # lift the cap -> TE sized at its target IRR
+    # sample: TE sized at its target IRR
+    assert s["te_binding_constraint"] == "Target-IRR NPV"
+    assert s["te_irr"] == pytest.approx(0.07, abs=1e-6)
+    # a tighter cap binds -> TE earns more than its target and a warning is raised
     p = _ptc_te()
-    p["finance_inputs"]["te_max_pct_of_cost"] = 100.0
+    p["finance_inputs"]["te_max_pct_of_cost"] = 30.0
     s2 = run_finance(p)["summary"]
-    assert s2["te_binding_constraint"] == "Target-IRR NPV"
-    assert s2["te_irr"] == pytest.approx(0.07, abs=1e-6)
+    assert s2["te_binding_constraint"] == "Max % of project cost"
+    assert s2["te_investment"] == pytest.approx(0.30 * s2["uses_before_bl_fee"])
+    assert s2["te_irr"] > 0.07
+    assert any("Tax equity investment limited" in w for w in s2["warnings"])
     # explicit flip year overrides the auto default
     p = _ptc_te()
     p["finance_inputs"]["te_flip_year"] = 8
     assert run_finance(p)["summary"]["te_flip_year"] == 8
 
 
-def test_tax_equity_backleverage_and_equity_floor():
+def test_tax_equity_senior_debt_and_equity_floor():
     base = run_finance(sample_project())["summary"]
     out = run_finance(_itc_te())
     s, df = out["summary"], out["annual"]
-    # debt is back-leverage behind TE: sized on (1 - TE cash share) x CFADS
-    assert s["term_debt"] < base["term_debt"]
-    assert df["lender_cfads_share"].iloc[0] == pytest.approx(0.90)
+    # project-level debt is senior to tax equity: same sizing as without TE
+    assert s["term_debt"] == pytest.approx(base["term_debt"])
     assert s["min_dscr"] == pytest.approx(1.30)
-    assert df["dscr"].iloc[0] == pytest.approx(0.9 * df["cfads"].iloc[0] / df["debt_service"].iloc[0])
-    assert df["te_cash"].iloc[0] == pytest.approx(0.10 * df["cfads"].iloc[0])
+    assert df["te_cash"].iloc[0] == pytest.approx(0.10 * df["cad"].iloc[0])
+    assert df["cad"].iloc[0] == pytest.approx(
+        df["cfads"].iloc[0] - df["debt_service"].iloc[0] + df["reserve_interest"].iloc[0])
     # an aggressive TE (low target, high cap) is limited by the funding need: equity floors at 0
     out = run_finance(_te_need_cap())
     s = out["summary"]
@@ -322,6 +357,142 @@ def test_legacy_itc_monetization_self_use():
     assert run_finance(p)["summary"]["tax_structure"] == "Self-use"
 
 
+# --------------------------------------------------------------------------------------
+# Round 3: debt structures, construction financing, reserves, valuation
+# --------------------------------------------------------------------------------------
+def test_holdco_back_leverage_with_te_and_ptc():
+    out = run_finance(_bl_te_ptc())
+    s, df = out["summary"], out["annual"]
+    _check_invariants(out)
+    assert s["term_debt"] == 0 and s["dsra_amount"] == 0
+    assert s["bl_amount"] > 0 and s["te_investment"] > 0
+    assert s["sponsor_equity"] == pytest.approx(
+        s["total_project_cost"] - s["te_investment"] - s["bl_amount"])
+    assert s["bl_fee"] == pytest.approx(0.02 * s["bl_amount"])
+    # sized on sponsor distributions after the TE cash share; actual coverage >= target
+    assert df["bl_cfads_p50"].iloc[0] == pytest.approx(0.90 * df["lender_cfads_p50"].iloc[0])
+    assert s["bl_min_dscr"] >= 1.40 - 1e-9
+    assert abs(df["bl_balance"].iloc[14]) < 1.0           # 15-year tenor
+    assert s["bl_irr_effect"] == pytest.approx(s["equity_irr"] - s["equity_irr_pre_bl"])
+    assert s["equity_irr"] > s["equity_irr_pre_bl"]
+    assert s["capital_structure"]["HoldCo back-leverage"]["amount"] == s["bl_amount"]
+
+
+def test_both_opco_and_holdco():
+    base = run_finance(sample_project())["summary"]
+    out = run_finance(_both())
+    s = out["summary"]
+    _check_invariants(out)
+    assert s["term_debt"] == pytest.approx(base["term_debt"])
+    assert s["bl_amount"] > 0
+    assert sum(v["amount"] for v in s["capital_structure"].values()) == \
+        pytest.approx(s["total_project_cost"])
+    assert sum(v["pct"] for v in s["capital_structure"].values()) == pytest.approx(100.0)
+    with pytest.raises(ValueError):
+        run_finance(_with(debt_structure="Mezzanine"))
+
+
+def test_term_conversion_and_itc_bridge():
+    base = run_finance(sample_project())["summary"]
+    s = run_finance(_conv_bridge())["summary"]
+    assert s["bridge_amount"] == pytest.approx(base["itc_proceeds"])
+    assert s["bridge_interest"] > 0
+    assert s["idc"] == pytest.approx(base["idc"] + s["bridge_interest"])
+    assert s["conversion_fee"] == pytest.approx(0.005 * s["term_debt"])
+    # conversion caps the term loan at the construction loan balance
+    p = _with(construction_takeout="Term conversion", construction_loan_pct=50.0, max_gearing_pct=90.0)
+    s2 = run_finance(p)["summary"]
+    assert s2["debt_binding_constraint"] == "Construction loan balance"
+    assert s2["term_debt"] == pytest.approx(s2["construction_loan_amount"])
+
+
+def test_equity_funding_timing():
+    idc = {m: run_finance(_with(equity_funding=m))["summary"]
+           for m in ("Upfront (pro-rata)", "Equity first", "Back-ended (LC-backed)")}
+    assert idc["Equity first"]["idc"] < idc["Upfront (pro-rata)"]["idc"] < \
+        idc["Back-ended (LC-backed)"]["idc"]
+    assert idc["Upfront (pro-rata)"]["equity_lc_fee"] == 0
+    s = idc["Back-ended (LC-backed)"]
+    assert s["equity_lc_fee"] == pytest.approx(0.015 * 0.20 * s["total_capex"] * 12 / 12)
+    assert s["construction_loan_commitment"] == pytest.approx(s["total_capex"])
+    cons = run_finance(_with(equity_funding="Equity first"))["construction"]
+    assert cons["equity_share"].sum() == pytest.approx(0.20 * s["total_capex"])
+    assert cons["loan_draw"].iloc[0] == 0
+
+
+def test_reserves():
+    out = run_finance(sample_project())
+    s, df = out["summary"], out["annual"]
+    assert s["dsra_amount"] == pytest.approx(0.5 * df["debt_service"].iloc[0])
+    assert s["om_reserve_amount"] == pytest.approx(0.25 * df["opex"].iloc[0])
+    assert df["reserve_release"].iloc[17] == pytest.approx(s["dsra_amount"])   # 18-yr tenor
+    assert df["reserve_release"].iloc[-1] == pytest.approx(s["om_reserve_amount"])
+    assert df["reserve_interest"].iloc[0] == pytest.approx(
+        0.03 * (s["dsra_amount"] + s["om_reserve_amount"]))
+    # no reserves + single DSCR reproduces the round-2 sample results
+    s0 = run_finance(_with(dsra_months=0, om_reserve_months=0, dscr_merchant=1.30))["summary"]
+    assert s0["term_debt"] == pytest.approx(78_481_052.91, rel=1e-8)
+    assert s0["equity_irr"] == pytest.approx(0.1257635, abs=1e-6)
+
+
+def test_merchant_dscr_split_and_haircut():
+    base = run_finance(sample_project())["summary"]
+    flat = run_finance(_with(dscr_merchant=1.30))["summary"]
+    cut = run_finance(_with(merchant_haircut_pct=20.0))["summary"]
+    assert flat["term_debt"] > base["term_debt"] > cut["term_debt"]
+    out = run_finance(_with(revenue_mode="Merchant only"))
+    df = out["annual"]
+    m = df["lender_merchant_share_p50"].iloc[0]
+    assert m == pytest.approx(1 - 3_240_000 / df["total_revenue"].iloc[0])  # toll is contracted
+    assert df["target_ds_p50"].iloc[0] == pytest.approx(
+        df["lender_cfads_p50"].iloc[0] * ((1 - m) / 1.30 + m / 2.00))
+    alias = run_finance(_with(dscr_contracted=1.40))["summary"]
+    assert alias["term_debt"] < base["term_debt"]
+
+
+def test_cash_sweep_and_lockup():
+    out = run_finance(_merchant_sweep())
+    s, df = out["summary"], out["annual"]
+    _check_invariants(out)
+    assert s["cash_sweep_total"] > 0
+    assert (df["debt_balance"] >= -1e-6).all()
+    no_sweep = run_finance(_with(revenue_mode="Merchant only", bess_revenue_mode="Merchant arbitrage",
+                                 merchant_haircut_pct=10.0))["annual"]
+    assert df["interest"].sum() < no_sweep["interest"].sum()
+    s2 = run_finance(_with(dscr_target_p50=1.05, dscr_merchant=1.05), "P90")["summary"]
+    assert s2["lockup_years"] > 0
+    assert any("lock-up" in w for w in s2["warnings"])
+
+
+def test_tenor_within_ppa_and_terminal_value():
+    out = run_finance(_tenor_tv())
+    s, df = out["summary"], out["annual"]
+    _check_invariants(out)
+    assert s["opco_tenor_yrs"] == 15
+    assert (df["debt_service"].iloc[15:] == 0).all()
+    tv = 5.0 * df["ebitda"].iloc[-1] - 4_000_000.0
+    assert s["terminal_value"] == pytest.approx(tv)
+    assert df["unlevered_cf"].iloc[-1] == pytest.approx(df["ebitda"].iloc[-1] + tv)
+
+
+def test_valuation_and_coverage_ratios():
+    s = run_finance(sample_project())["summary"]
+    assert s["project_value"] == pytest.approx(s["npv_contracted"] + s["npv_merchant"])
+    assert 0.07 < s["blended_discount_rate"] < 0.10
+    assert s["llcr"] >= s["min_dscr"] - 1e-9
+    assert s["plcr"] > s["llcr"]
+    assert s["min_dscr_p99"] < s["min_dscr_p90"] < s["min_dscr_p50"]
+
+
+def test_sensitivity_table():
+    from core.finance import sensitivity_table
+    t = sensitivity_table(sample_project())
+    base = run_finance(sample_project())["summary"]["equity_irr"]
+    assert t["irr"][1][1] == pytest.approx(base)
+    assert t["irr"][0][1] < t["irr"][1][1] < t["irr"][2][1]      # higher PPA -> higher IRR
+    assert t["irr"][1][0] > t["irr"][1][1] > t["irr"][1][2]      # higher capex -> lower IRR
+
+
 def test_bad_case():
     with pytest.raises(ValueError):
         run_finance(sample_project(), "P95")
@@ -344,6 +515,18 @@ XL_NAMES = {
     "year1_revenue": "year1_revenue", "year1_ebitda": "year1_ebitda",
     "ptc_total_nominal": "ptc_total", "te_investment": "te_investment", "te_irr": "te_irr",
     "te_binding_constraint": "te_binding", "credit_type": "credit_type",
+    "bridge_interest": "bridge_interest", "equity_lc_fee": "lc_fee", "term_debt_fee": "debt_fee",
+    "dsra_amount": "dsra_amt", "om_reserve_amount": "om_reserve_amt",
+    "total_project_cost": "total_uses", "debt_binding_constraint": "debt_binding",
+    "bl_amount": "bl_amount", "bl_binding_constraint": "bl_binding", "bl_min_dscr": "bl_min_dscr",
+    "bl_avg_dscr": "bl_avg_dscr", "bl_llcr": "bl_llcr", "sponsor_equity_pre_bl": "sponsor_equity_pre_bl",
+    "equity_irr_pre_bl": "equity_irr_pre_bl", "bl_irr_effect": "bl_irr_effect",
+    "min_dscr_p50": "min_dscr_p50", "avg_dscr_p50": "avg_dscr_p50", "min_dscr_p90": "min_dscr_p90",
+    "min_dscr_p99": "min_dscr_p99", "avg_dscr_p99": "avg_dscr_p99", "llcr": "llcr", "plcr": "plcr",
+    "lockup_years": "lockup_years", "cash_sweep_total": "sweep_total",
+    "npv_contracted": "npv_contracted", "npv_merchant": "npv_merchant",
+    "project_value": "project_value", "blended_discount_rate": "blended_discount_rate",
+    "terminal_value": "terminal_total",
 }
 
 
@@ -365,7 +548,8 @@ def _named_value(wb, name):
     ("sample", "P50"), ("sample", "P90"), ("no_storage", "P50"), ("merchant_only", "P50"),
     ("fixed_tilt", "P50"), ("zero_debt", "P50"), ("self_use_curve", "P75"),
     ("ptc_transfer", "P50"), ("itc_te", "P50"), ("ptc_te", "P90"), ("none_sl", "P50"),
-    ("te_need_cap", "P50"),
+    ("te_need_cap", "P50"), ("bl_te_ptc", "P50"), ("conv_bridge", "P50"),
+    ("merchant_sweep", "P50"), ("both", "P90"), ("backended", "P50"), ("tenor_tv", "P50"),
 ])
 def test_excel_matches_python(tmp_path, variant, case):
     from openpyxl import load_workbook
@@ -378,7 +562,7 @@ def test_excel_matches_python(tmp_path, variant, case):
 
     # formulas, not values, in the written file
     wbf = load_workbook(src)
-    assert wbf["Summary"]["E7"].value == "=equity_irr"
+    assert wbf["Summary"]["F7"].value == "=equity_irr"
     n_formulas = sum(1 for ws in wbf.worksheets for row in ws.iter_rows() for c in row
                      if isinstance(c.value, str) and c.value.startswith("="))
     assert n_formulas > 3000
@@ -390,7 +574,7 @@ def test_excel_matches_python(tmp_path, variant, case):
               if isinstance(c.value, str) and c.value.startswith(ERRORS)]
     assert not errors, errors[:20]
     assert set(wb.sheetnames) >= {"Summary", "Inputs", "Capex", "Construction", "Debt",
-                                  "CashFlow", "Assumptions"}
+                                  "BackLeverage", "CashFlow", "TaxEquity", "Assumptions"}
 
     s = run_finance(project, case)["summary"]
     for key, name in XL_NAMES.items():
