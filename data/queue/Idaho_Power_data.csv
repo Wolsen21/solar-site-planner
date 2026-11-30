@@ -1,0 +1,254 @@
+Queue ID,Transition,Transitional_Cluster_Area,Queue Date,Status,GI_Study_Phase,County,State,Interconnection Location,In-Service Date,Known_Deviation_to_InSvc_Date,"Type_of_Service_(NRIS,_ERIS,_PURPA)",Generation Type,Summer_MW,Winter_MW,Capacity (MW),Jurisdiction,"IPC_Project
+(If_Blank_-_NO)","Available_Reports_(FeSR,_SISR,_FSR)",GIA_Signed_Date,Interconnection_Customer_with_GIA,Deviations_from_Study_Timeline,Notes_to_OASIS,ISO/RTO
+500,,,2015-05-05 00:00:00,Withdrawn,FeSR,Baker,OR,UNTY 12.47kV Feeder,,,PURPA,Solar,7.15,7.15,7.15,OPUC,,FeSR,,,,,Idaho_Power
+501,,,2015-07-10 00:00:00,In Service,,Cassia,ID,BKHN 34.5kV Feeder,2018-12-01,,PURPA,Biofuel,5.0,5.0,5.0,IPUC,,"SISR, FSR",2017-02-09,CAFCo Idaho Refuse Management LLC,,,Idaho_Power
+502,,,2015-08-26 00:00:00,In Service,,Twin Falls,ID,Midpoint–Humboldt 345kV Line,2016-12-31,2022-12-01,ERIS,Solar,20.0,20.0,20.0,FERC,,"FeSR, SISR, FSR",2018-06-01,"Jackpot Holdings, LLC",Affected Party Review,,Idaho_Power
+503,,,2015-08-26 00:00:00,In Service,,Twin Falls,ID,Midpoint–Humboldt 345kV Line,2016-12-31,2022-12-01,ERIS,Solar,20.0,20.0,20.0,FERC,,"FeSR, SISR, FSR",2018-06-01,"Jackpot Holdings, LLC",Affected Party Review,,Idaho_Power
+504,,,2015-10-06 00:00:00,Withdrawn,SIS,Baker,OR,12.47kV Feeder,,,PURPA,Solar,10.0,10.0,10.0,OPUC,,FeSR,,,,,Idaho_Power
+505,,,2015-10-06 00:00:00,Withdrawn,SIS,Baker,OR,HGTN 12.47kV Feeder,,,PURPA,Solar,3.0,3.0,3.0,OPUC,,FeSR,,,,,Idaho_Power
+506,,,2015-10-06 00:00:00,Withdrawn,FeSR,Baker,OR,WESR–LIME 69kV Line,,,PURPA,Solar,10.0,10.0,10.0,OPUC,,FeSR,,,,,Idaho_Power
+507,,,2015-10-06 00:00:00,Withdrawn,SIS,Baker,OR,DRKE–QUTZ 69kV Line,,,PURPA,Solar,15.0,15.0,15.0,OPUC,,FeSR,,,,,Idaho_Power
+508,,,2015-10-06 00:00:00,Withdrawn,FeSR,Baker,OR,DRKE–QUTZ 69kV Line,,,PURPA,Solar,12.0,12.0,12.0,OPUC,,FeSR,,,,,Idaho_Power
+509,,,2015-12-24 00:00:00,Withdrawn,GIA,Ada,ID,BOBN 34.5kV Feeder,,,NRIS,Solar,0.5,0.5,0.5,FERC,Yes,"FeSR, SISR, FSR",,,,,Idaho_Power
+510,,,2016-01-22 00:00:00,In Service,,Malheur,OR,CARO 12.47kV Feeder,2016-12-31,,PURPA,Solar,3.0,3.0,3.0,OPUC,,"FeSR, SISR, FSR",2017-07-12,Adapture Renewables,,,Idaho_Power
+511,,,2016-01-29 00:00:00,In Service,,Malheur,OR,JMSN 12.47kV Feeder,2016-12-31,,PURPA,Solar,3.0,3.0,3.0,OPUC,,"FeSR, SISR, FSR",2017-07-12,Adapture Renewables,,,Idaho_Power
+512,,,2016-01-29 00:00:00,In Service,,Baker,OR,UNTY 12.47kV Feeder,2016-12-31,,PURPA,Solar,3.0,3.0,3.0,OPUC,,"FeSR, SISR, FSR",2017-07-12,Adapture Renewables,,,Idaho_Power
+513,,,2016-03-18 00:00:00,In Service,,Twin Falls,ID,Midpoint–Humboldt 345kV Line,2016-12-31,2022-12-01,ERIS,Solar,20.0,20.0,20.0,FERC,,"SISR, FSR",2018-06-01,"Jackpot Holdings, LLC",Affected Party Review,,Idaho_Power
+514,,,2016-03-18 00:00:00,In Service,,Twin Falls,ID,Midpoint–Humboldt 345kV Line,2016-12-31,2022-12-01,ERIS,Solar,20.0,20.0,20.0,FERC,,"SISR, FSR",2018-06-01,"Jackpot Holdings, LLC",Affected Party Review,,Idaho_Power
+515,,,2016-04-07 00:00:00,In Service,,Lincoln,ID,Distribution Feeder,2017-02-15,,PURPA,Hydro,0.45,0.45,0.45,IPUC,,,2016-11-24,"Shorock Hydro, LLC",,Existing Project; GIA Renewal,Idaho_Power
+516,,,2016-03-10 00:00:00,In Service,,Twin Falls,ID,Distribution Feeder,2017-02-15,,PURPA,Hydro,0.45,0.45,0.45,IPUC,,,2016-10-28,HK Hydro,,Existing Project; GIA Renewal,Idaho_Power
+517,,,2016-07-21 00:00:00,In Service,,Twin Falls,ID,Midpoint–Humboldt 345kV Line,2016-12-31,2022-12-01,ERIS,Solar,20.0,20.0,20.0,FERC,,"SISR, FSR",2018-06-01,"Jackpot Holdings, LLC",Affected Party Review,,Idaho_Power
+518,,,2016-08-18 00:00:00,Withdrawn,GIA,Blaine,ID,MOON 042-11,,,ERIS,Solar,0.18,0.18,0.18,FERC,Yes,,,,,,Idaho_Power
+519,,,2016-10-18 00:00:00,In Service,,Baker,OR,DRKE–QUTZ 69kV Line,2017-12-31,,PURPA,Solar,15.0,15.0,15.0,OPUC,,"SISR, FSR",2018-03-28,Adapture Renewables,,,Idaho_Power
+520,,,2017-01-04 00:00:00,Withdrawn,FeSR,Malheur,OR,ONTO 12.47kV Feeder,,,PURPA,Solar,3.0,3.0,3.0,OPUC,,FeSR,,,,,Idaho_Power
+521,,,2017-05-10 00:00:00,In Service,,Idaho,ID,Distribution Feeder,2017-08-01,,PURPA,Hydro,0.2,0.2,0.2,IPUC,,,2017-06-23,"Shingle Creek, LLC",,Existing Project; GIA Renewal,Idaho_Power
+522,,,2017-05-10 00:00:00,In Service,,Twin Falls,ID,Distribution Feeder,2018-01-15,,PURPA,Hydro,2.54,2.54,2.54,IPUC,,,2017-12-14,"Shorock Hydro, LLC",,Existing Project; GIA Renewal,Idaho_Power
+523,,,2017-05-10 00:00:00,In Service,,Twin Falls,ID,Midpoint–Humboldt 345kV Line,2018-12-31,2022-12-01,ERIS,Solar,20.0,20.0,20.0,FERC,,"SISR, FSR",2018-06-01,"Jackpot Holdings, LLC",,,Idaho_Power
+524,,,2017-08-18 00:00:00,Withdrawn,SISR,Elmore,ID,MPSN–HMWY 230kV Line,,,ERIS,Pump Storage/Solar/Wind,750.0,750.0,750.0,FERC,,FeSR,,,,,Idaho_Power
+525,,,2017-08-04 00:00:00,In Service,,Malheur,OR,ONTO 12.47kV Feeder,2019-12-31,,PURPA,Solar,3.0,3.0,3.0,OPUC,,"SISR, FSR",2018-09-17,Adapture Renewables,,,Idaho_Power
+526,,,2017-08-21 00:00:00,Withdrawn,,Ada,ID,KUNA Substation 12.47kV Feeder,,,PURPA,Hydro,2.33,2.33,2.33,IPUC,,FeSR,,,,,Idaho_Power
+527,,,2017-08-23 00:00:00,In Service,,Twin Falls,ID,Distribution Feeder,2018-06-01,,PURPA,Hydro,0.25,0.25,0.25,IPUC,,,2018-05-15,"CALM Enterprises, LLC",,Existing Project; GIA Renewal,Idaho_Power
+528,,,2018-03-27 00:00:00,In Service,,Adams,ID,Distribution Feeder,2018-05-01,,PURPA,Other,6.25,6.25,6.25,IPUC,,,2018-05-22,Evergreen Energy Inc,,Existing Project; GIA Renewal,Idaho_Power
+529,,,2018-04-02 00:00:00,In Service,,Twin Falls,ID,Distribution Feeder,2018-11-01,,PURPA,CHP,0.56,0.56,0.56,IPUC,,,2018-10-29,Riverence Provisions LLC,,Existing Project; GIA Renewal,Idaho_Power
+530,,,2018-04-23 00:00:00,Suspended,,Elmore,ID,RattleCat 230kV Substation,2020-12-12,2026-02-10,NRIS,Pump Storage/Solar/Wind,870.0,870.0,870.0,FERC,,"FeSR, SISR, FSR",2021-10-12,"Cat Creek Energy, LLC",,,Idaho_Power
+531,,,2018-04-23 00:00:00,Withdrawn,FeSR,Minidoka,ID,SUGR 34.5kV Feeder,,,PURPA,CHP,3.0,6.0,6.0,IPUC,,FeSR,,,,,Idaho_Power
+532,,,2018-05-03 00:00:00,In Service,,Malheur,OR,ONTO 12.47kV Feeder,2020-12-31,2023-11-15,ORCSP,Solar,2.95,2.95,2.95,OPUC,,"FeSR, SISR, FSR",2021-07-22,"Verde Light Community Solar, LLC",Oregon Community Solar Program finalized late 2020. GIA issued after rule finalized.,,Idaho_Power
+533,,,2018-05-01 00:00:00,Withdrawn,FeSR,Twin Falls,ID,Kimberly Substation 12.47kV Feeder,,,PURPA,Solar,1.7,1.7,1.7,IPUC,,FeSR,,,,,Idaho_Power
+534,,,2018-05-24 00:00:00,Withdrawn,FSR,Jerome,ID,Midpoint 345kV Substation,,,ERIS/NRIS,Solar,300.0,300.0,300.0,FERC,,"FeSR, SISR",,,,,Idaho_Power
+535,,,2018-06-06 00:00:00,Withdrawn,FSR,Jerome,ID,Midpoint 345kV Substation,,,ERIS/NRIS,Wind,375.0,375.0,375.0,OPUC,,"FeSR, SISR",,,,,Idaho_Power
+536,,,2018-06-25 00:00:00,Withdrawn,FSR,Malheur,OR,Hope Junction - Harper Junction 69kV Line,,,ERIS/NRIS,Solar/Energy Storage,23.0,23.0,23.0,OPUC,,"FeSR, SISR",,,,,Idaho_Power
+537,,,2018-06-25 00:00:00,Withdrawn,FeSA,Harney,OR,138kV Transmission Line,,,ERIS/NRIS,Solar/Energy Storage,80.0,80.0,80.0,OPUC,,,,,,,Idaho_Power
+538,,,2018-07-10 00:00:00,Withdrawn,FeSA,Baker,OR,138kV Transmission Line,,,NRIS,Hydro,2.0,2.0,2.0,OPUC,,,,,,,Idaho_Power
+539,,,2018-09-24 00:00:00,Withdrawn,SISA,Malheur,OR,VALE 12.47kV Feeder,,,NRIS,Solar,10.0,10.0,10.0,OPUC,,FeSR,,,,,Idaho_Power
+540,,,2018-07-19 00:00:00,In Service,,Twin Falls,ID,POLN-011 12.47 kV Feeder,2018-11-05,,PURPA,Hydro,0.15,0.15,0.15,IPUC,,,2018-12-10,"McCollum Enterprises, Ltd.",,Existing Project; GIA Renewal,Idaho_Power
+541,,,2018-10-29 00:00:00,Withdrawn,SISR,Malheur,OR,HOLY 12.47 kV Feeder,,,PURPA,Solar,10.0,10.0,10.0,OPUC,,"FeSR, SISR",,,,,Idaho_Power
+542,,,2018-10-30 00:00:00,In Service,,Twin Falls,ID,Distribution Feeder,2019-04-01,,PURPA,Hydro,1.41,1.41,1.41,IPUC,,,2019-03-19,Koyle Hydro Inc,,Existing Project; GIA Renewal,Idaho_Power
+543,,,2018-07-12 00:00:00,In Service,,Twin Falls,ID,Distribution Feeder,2019-02-02,,PURPA,Hydro,0.29,0.029,0.29,IPUC,,,2019-02-07,Scott Kaster,,Existing Project; GIA Renewal,Idaho_Power
+544,,,2018-11-20 00:00:00,In Service,,Gooding,ID,Distribution Feeder,2019-04-01,,PURPA,Hydro,0.15,0.15,0.15,IPUC,,,2019-04-02,Wood Hydro LLC,,Existing Project; GIA Renewal,Idaho_Power
+545,,,2018-11-23 00:00:00,In Service,,Gooding,ID,Distribution Feeder,2019-04-01,,PURPA,Hydro,0.89,0.89,0.89,IPUC,,,2019-03-25,Carroll Family Enterprises Inc.,,Existing Project; GIA Renewal,Idaho_Power
+546,,,2018-12-18 00:00:00,Construction,,Baker,OR,DRKE 12.47kV Feeder,2019-12-01,2025-01-31,PURPA,Solar,3.0,3.0,3.0,OPUC,,"FeSR, SISR, FSR",2021-08-26,"Durkee Solar, LLC",,,Idaho_Power
+547,,,2019-02-18 00:00:00,Withdrawn,FeSA,Baker,OR,138kV Transmission Line,,,NRIS,Hydro,3.0,3.0,3.0,OPUC,,,,,,,Idaho_Power
+548,,,2019-02-22 00:00:00,In Service,,Lemhi,ID,LMHI 34.5kV Feeder,2021-06-01,2023-10-28,PURPA,Hydro,0.75,0.75,0.75,IPUC,,"FeSR, SISR, FSR",2021-07-21,Coleman Hydro,,,Idaho_Power
+549,,,2019-03-08 00:00:00,In Service,,Twin Falls,ID,Humboldt–MPSN 345kV,2020-02-12,2024-05-31,NRIS,Solar/Energy Storage,100.0,100.0,100.0,FERC,,"SISR, FSR",2022-04-12,Franklin Solar LLC,No FeS required; SIS re-study; Technological Advancement study,,Idaho_Power
+550,,,2019-03-21 00:00:00,In Service,,Twin Falls,ID,Distribution Feeder,2019-05-31,,PURPA,Hydro,1.45,1.45,1.45,IPUC,,,2019-05-24,"Little Mac Power Company, Inc",,Existing Project; GIA Renewal,Idaho_Power
+551,,,2019-04-08 00:00:00,Construction,,Elmore,ID,RTSN 230kV,2022-12-01,2026-02-10,NRIS,Solar/Energy Storage,240.0,240.0,240.0,FERC,,"FeSR, SISR, FSR",2021-11-19,Bennett Solar B LLC,FeS re-study,,Idaho_Power
+552,,,2019-04-08 00:00:00,Withdrawn,SISA,Elmore,ID,MPSN–BOBN #2 230kV,,,NRIS,Solar,240.0,240.0,240.0,FERC,,FeSR,,,,,Idaho_Power
+553,,,2019-04-08 00:00:00,Withdrawn,SISA,Elmore,ID,MPSN–BOBN #3 230kV,,,NRIS,Solar,240.0,240.0,240.0,FERC,,FeSR,,,,,Idaho_Power
+554,,,2019-03-18 00:00:00,Withdrawn,FeSR,Ada,ID,JPLN 34.5kV Feeders,,,PURPA,Biofuel,10.0,10.0,10.0,IPUC,,FeSR,,,,,Idaho_Power
+555,,,2019-04-23 00:00:00,In Service,,Twin Falls,ID,Distribution Feeder,2019-11-01,,PURPA,Hydro,1.75,1.75,1.75,IPUC,,,2019-10-29,Pigeon Cove Power Company,,Existing Project; GIA Renewal,Idaho_Power
+556,,,2019-04-30 00:00:00,Suspended,,Grant,OR,QUTZ–WJDY 138kV Substation,2021-11-30,2024-12-31,PURPA,Solar/Energy Storage,30.0,30.0,30.0,OPUC,,"FeSR, SISR, FSR",2021-08-04,"Prairie City PV1, LLC",,,Idaho_Power
+557,,,2019-04-03 00:00:00,Construction,,Elmore,ID,Black Mesa 138kV Substation,2023-12-01,2023-06-01,NRIS,Solar/Energy Storage,40.0,40.0,40.0,FERC,,"FeSR, SISR, FSR",2021-08-27,"Black Mesa Interconnection, LLC",,,Idaho_Power
+558,,,2019-05-14 00:00:00,Suspended,,Jerome,ID,Hunt–Milner 138kV Line,2020-12-01,2023-10-31,NRIS,Solar,120.0,120.0,120.0,FERC,,"FeSR, SISR, FSR",2021-07-30,"Cat Creek Energy, LLC",,,Idaho_Power
+559,,,2019-06-11 00:00:00,In Service,,Ada,ID,Kuna Substation 12.47kV,2020-05-01,,PURPA,Hydro,2.33,2.33,2.33,IPUC,,"FeSR, SISR",2020-04-17,"MC6 Hydro, LLC",,,Idaho_Power
+560,,,2019-06-27 00:00:00,Withdrawn,SISR,Elmore,ID,500kV Transmission Line,,,NRIS,Solar,500.0,500.0,500.0,FERC,,FeSR,,,,,Idaho_Power
+561,,,2019-07-23 00:00:00,Withdrawn,FSA,Jerome,ID,MPSN 230kV Bus,,,NRIS,Solar/Energy Storage,250.0,250.0,250.0,FERC,,"FeSR, SISR",,,,,Idaho_Power
+562,,,2019-08-05 00:00:00,Suspended,,Malheur,OR,ONTO–WEJN 138kV Line,2022-06-01,2024-12-31,PURPA,Solar/Energy Storage,42.0,42.0,42.0,OPUC,,"FeSR, SISR, FSR",2021-08-31,"Moores Hollow PV1, LLC",FeS restudy,,Idaho_Power
+563,,,2019-08-23 00:00:00,Withdrawn,FeSR,Bonneville,ID,Antelope 230kV Substation,,,NRIS,Wind,950.0,950.0,950.0,FERC,,,,,,,Idaho_Power
+564,,,2019-08-24 00:00:00,In Service,,Twin Falls,ID,Distribution Feeder,2020-02-01,,PURPA,Hydro,0.52,0.52,0.52,IPUC,,,,David Snedigar,,Existing Project; GIA Renewal,Idaho_Power
+565,,,2019-08-25 00:00:00,In Service,,Twin Falls,ID,Distribution Feeder,2020-05-01,,PURPA,Hydro,8.2,8.2,8.2,IPUC,,,2020-05-15,South Forks Joint Venture,,Existing Project; GIA Renewal,Idaho_Power
+566,,,2019-08-30 00:00:00,Withdrawn,FSA,Malheur,OR,ONTO 12.47kV Feeder,,,PURPA,Solar,5.0,5.0,5.0,OPUC,,"FeSR, SISR",,,,,Idaho_Power
+567,,,2019-09-13 00:00:00,Construction,,Ada,ID,Danskin–Hubbard 230kV Line,2023-11-01,2024-12-01,NRIS,Solar,200.0,200.0,200.0,FERC,,"FeSR, SISR, FSR",2022-09-14,"Pleasant Valley Solar, LLC",SIS restudy,,Idaho_Power
+568,,,2019-09-19 00:00:00,Withdrawn,FSA,Elmore,ID,MPSN–BOBN #2 230kV,,,ERIS/NRIS,Solar,250.0,250.0,250.0,FERC,,"FeSR, SISR",,,,,Idaho_Power
+569,,,2019-10-21 00:00:00,In Service,,Gooding,ID,Distribution Feeder,2019-11-01,,PURPA,Hydro,0.07,0.07,0.07,IPUC,,,2019-10-23,Birch Creek Hydro,,Existing Project; GIA Renewal,Idaho_Power
+570,,,2019-10-17 00:00:00,Suspended,,Jerome Lincoln Minidoka,ID,MPSN 500kV,2023-12-01,2025-06-01,ERIS,Wind/Energy Storage,1050.0,1050.0,1050.0,FERC,,"FeSR, SISR, FSR",2022-03-23,"Magic Valley Energy, LLC",SIS restudy,,Idaho_Power
+571,,,2019-10-28 00:00:00,In Service,,Twin Falls,ID,Distribution Feeder,2019-12-01,,PURPA,Hydro,2.85,2.85,2.85,IPUC,,,2020-02-28,Little Wood River Irrigation District,,Existing Project; GIA Renewal,Idaho_Power
+572,,,2019-11-01 00:00:00,Withdrawn,App,Jerome,ID,MPSN 345kV Substation,,,ERIS/NRIS,Solar,300.0,300.0,300.0,FERC,,,,,,,Idaho_Power
+573,,,2019-11-02 00:00:00,Construction,,Power,ID,BORA 345kV Substation,2022-11-30,2027-10-01,NRIS,Solar/Energy Storage,300.0,300.0,300.0,FERC,,"FeSR, SISR, FSR",2021-10-05,"NextEra Energy Resources Interconnection Holdings, LLC",,,Idaho_Power
+574,,,2019-10-26 00:00:00,In Service,,Twin Falls,ID,Distribution Feeder,2019-11-01,,PURPA,Hydro,0.86,0.86,0.86,IPUC,,,2019-11-25,"Snake River Pottery Power Company, Inc",,Existing Project; GIA Renewal,Idaho_Power
+575,,,2019-12-20 00:00:00,Withdrawn,App,Union,OR,QUTZ Substation,,,PURPA,Solar,50.0,50.0,50.0,OPUC,,,,,,,Idaho_Power
+576,,,2020-01-09 00:00:00,Construction,,Gooding,ID,DALE 34.5kV Feeder,2020-07-03,2024-01-19,ERIS,Biofuel,3.2,3.2,3.2,FERC,,"SISR, FSR",2021-05-28,West Point RNG LLC,No FeS required,,Idaho_Power
+577,,,2020-01-22 00:00:00,Withdrawn,FeSR,Ada,ID,GARY 12.47kV Feeder,,,PURPA,Biofuel,6.4,6.4,6.4,IPUC,,,,,,Expansion to existing project,Idaho_Power
+578,,,2020-02-11 00:00:00,Withdrawn,FSA,Elmore,ID,Mtn Home Junction #1 Station 138kV,,,ERIS/NRIS,Solar/Wind/Energy Storage,87.0,87.0,87.0,FERC,,"FeSR, SISR",,,,,Idaho_Power
+579,,,2020-04-23 00:00:00,In Service,,Twin Falls,ID,Distribution Feeder,2020-05-01,,PURPA,Hydro,2.62,2.62,2.62,IPUC,,,2020-04-30,Lateral 10 Venture,,Existing Project; GIA Renewal,Idaho_Power
+580,,,2020-05-18 00:00:00,Withdrawn,,Bingham Bonneville,ID,Goshen to Jefferson 161kV Line,,,NRIS,Solar/Wind/Energy Storage,263.0,263.0,263.0,FERC,,"FeSR, SISR, FSR",2023-07-03,"Arco Wind, LLC",Affected Party Study; Technological Advancement Study,GIA filed unexecuted at FERC,Idaho_Power
+581,,,2020-05-19 00:00:00,In Service,,Twin Falls,ID,Distribution Feeder,2020-06-01,,PURPA,Hydro,0.58,0.58,0.58,IPUC,,,2020-05-29,Sagebrush Hydro,,Existing Project; GIA Renewal,Idaho_Power
+582,,,2020-05-19 00:00:00,In Service,,Twin Falls,ID,Distribution Feeder,2020-06-01,,PURPA,Hydro,0.48,0.48,0.48,IPUC,,,2020-05-29,Jim Knight Hydro,,Existing Project; GIA Renewal,Idaho_Power
+583,,,2020-05-20 00:00:00,In Service,,Blaine,ID,Distribution Feeder,2020-06-22,,PURPA,Hydro,0.37,0.37,0.37,IPUC,,,2020-06-16,"White Water Power Company, Inc",,Existing Project; GIA Renewal,Idaho_Power
+584,,,2020-06-01 00:00:00,In Service,,Twin Falls,ID,Distribution Feeder,2020-06-22,,PURPA,Hydro,0.75,0.75,0.75,IPUC,,,2020-06-19,Russell LeMoyne,,Existing Project; GIA Renewal,Idaho_Power
+585,,,2019-11-19 00:00:00,In Service,,Twin Falls,ID,Distribution Feeder,2020-07-01,,PURPA,Hydro,1.2,1.2,1.2,IPUC,,,2020-06-28,White Marco Power Company,,Existing Project; GIA Renewal,Idaho_Power
+586,,,2020-07-22 00:00:00,In Service,,Twin Falls,ID,Distribution Feeder,2020-07-01,,PURPA,Hydro,0.16,0.16,0.16,IPUC,,,2020-07-31,White Water Power Company,,Existing Project; GIA Renewal,Idaho_Power
+587,,,2020-08-05 00:00:00,Suspended,,Jerome Lincoln Minidoka,ID,MPSN 345kV,2023-12-01,2025-06-01,ERIS,Wind/Energy Storage,1050.0,1050.0,1050.0,FERC,,"SISR, FSR",2022-03-23,"Magic Valley Energy, LLC",No FeS required,,Idaho_Power
+588,,,2020-09-10 00:00:00,Construction,,Ada,ID,Hubbard–Danskin 230kV,2024-10-01,2025-06-01,NRIS,Solar/Energy Storage,125.0,125.0,125.0,FERC,,"FeSR, SISR, FSR",2022-09-14,"PVS 2, LLC",SIS re-study,,Idaho_Power
+589,,,2020-09-17 00:00:00,In Service,,Twin Falls,ID,Distribution Feeder,2020-10-01,,PURPA,Hydro,0.33,0.33,0.33,IPUC,,,2020-09-23,Scott Kaster,,Existing Project; GIA Renewal,Idaho_Power
+590,,,2020-12-15 00:00:00,Suspended,,Elmore,ID,BOBN–MPSN #2 230kV,2023-12-31,2024-06-01,NRIS,Solar/Wind/Energy Storage,330.0,330.0,330.0,FERC,,"FeSR, SISR, FSR",2023-08-01,Appaloosa Wind And Solar LLC,FeS re-study; Technological Advancement study,GIA filed unexecuted at FERC,Idaho_Power
+591,,,2020-12-15 00:00:00,Withdrawn,FeSA,Elmore,ID,BOBN–MPSN #2 230kV,,,ERIS/NRIS,Solar/Wind,400.0,400.0,400.0,FERC,,FeSR,,,,,Idaho_Power
+592,,,2020-12-01 00:00:00,In Service,,Bannock,ID,Distribution Feeder,2020-12-31,,PURPA,Biofuel,0.3,0.3,0.3,IPUC,,,2020-12-18,City of Pocatello,,Existing Project; GIA Renewal,Idaho_Power
+593,,,2020-12-16 00:00:00,In Service,,Twin Falls,ID,Distribution Feeder,2020-12-31,,PURPA,Hydro,0.28,0.28,0.28,IPUC,,,2020-12-17,Shawpatin Ag Cap LLC.,,Existing Project; GIA Renewal,Idaho_Power
+594,,,2020-01-01 00:00:00,In Service,,Twin Falls,ID,Distribution Feeder,2020-01-31,,PURPA,Hydro,0.63,0.63,0.63,IPUC,,,2021-01-25,"J.M. Miller Enterprises, Inc.",,Existing Project; GIA Renewal,Idaho_Power
+595,,,2021-01-26 00:00:00,Withdrawn,App,Union,OR,QUTZ Substation,,,PURPA,Solar,50.0,50.0,50.0,OPUC,,,,,,,Idaho_Power
+596,,,2020-06-30 00:00:00,In Service,,Twin Falls,ID,Distribution Feeder,2021-05-01,,PURPA,Hydro,2.5,2.5,2.5,IPUC,,,2021-04-06,"Crystal Springs Hydroelectric, L.P.",,Existing Project; GIA Renewal,Idaho_Power
+597,,,2021-04-09 00:00:00,In Service,,Adams,ID,Distribution Feeder,2021-05-01,,PURPA,Hydro,2.35,2.35,2.35,IPUC,,,2021-04-21,"Hydroland Omega, LLC",,Existing Project; GIA Renewal,Idaho_Power
+598,,,2021-04-07 00:00:00,In Service,,Canyon,ID,Distribution Feeder,2021-05-01,,PURPA,Hydro,0.3,0.3,0.3,IPUC,,,2021-04-27,Reynolds Irrigation District,,Existing Project; GIA Renewal,Idaho_Power
+599,,,2021-01-18 00:00:00,In Service,,Lincoln,ID,Distribution Feeder,2021-08-01,,PURPA,Hydro,1.01,1.01,1.01,IPUC,,,2021-05-25,Arkoosh Hydro Inc,,Existing project; GIA renewal,Idaho_Power
+600,,,2020-10-31 00:00:00,In Service,,Lemhi,ID,Distribution Feeder,2021-08-01,,PURPA,Hydro,0.45,0.45,0.45,IPUC,,,2021-07-28,Lemhi Hydropower Company,,Existing project; GIA renewal,Idaho_Power
+601,,,2021-05-25 12:00:00,Withdrawn,GIA,Twin Falls,ID,Distribution Feeder,,,PURPA,Hydro,1.5,1.5,1.5,IPUC,,FSR,,,No FeS or SIS required,,Idaho_Power
+602,,,2021-05-27 14:00:00,Withdrawn,APP,Owyhee,ID,Sinker Creek 138kV Substation,,,ERIS/NRIS,Solar,100.0,100.0,100.0,FERC,,,,,,,Idaho_Power
+603,,,2021-05-27 14:00:00,Withdrawn,SISA,Payette,ID,Langley–Lansing–Caldwell 138kV Line,,,ERIS/NRIS,Solar,100.0,100.0,100.0,FERC,,FeSR,,,,,Idaho_Power
+604,,,2021-05-27 14:00:00,Construction,GIA,Elmore,ID,Danskin 230kV Substation,2024-12-01,2026-06-01,NRIS,Solar/Energy Storage,100.0,100.0,100.0,FERC,,"FeSR, SISR, FSR, RSISR, RFSR",2023-01-24,Crimson Orchard Solar LLC,Re-study SIS,,Idaho_Power
+605,,,2021-05-27 14:00:00,Suspended,RFS,Elmore,ID,RTSN 230kV Substation,2024-12-01,2026-12-01,NRIS,Solar/Energy Storage,240.0,240.0,240.0,FERC,,"FeSR, SISR, OISR, FSR, RSISR",2023-04-20,South Bennett Solar LLC,Optional Interconnection Study,,Idaho_Power
+606,,,2021-06-11 10:15:00,In Service,,Lincoln,ID,Distribution Feeder,2021-11-01,,PURPA,Hydro,1.05,1.05,1.05,IPUC,,,2021-07-22,Arkoosh Hydro Inc,,Existing project; GIA renewal,Idaho_Power
+607,,,2021-06-28 00:00:00,Construction,,Sweetwater,WY,JBRG 345kV Substation,2025-06-01,,NRIS,Solar/Wind/Energy Storage,300.0,300.0,300.0,FERC,,"FeSR, SISR, FSR",2023-05-09,"NextEra Energy Resources Interconnection Holdings, LLC",,,Idaho_Power
+608,,,2021-06-28 00:00:00,Construction,,Sweetwater,WY,JBRG 345kV Substation,2025-12-01,2025-06-01,NRIS,Solar/Wind/Energy Storage,300.0,300.0,300.0,FERC,,"FeSR, SISR, FSR",2023-05-09,"NextEra Energy Resources Interconnection Holdings, LLC",,,Idaho_Power
+609,,,2021-06-28 00:00:00,Construction,,Sweetwater,WY,JBRG 345kV Substation,2025-12-01,2025-06-01,NRIS,Solar/Wind/Energy Storage,200.0,200.0,200.0,FERC,,"FeSR, SISR, FSR",2023-05-09,"NextEra Energy Resources Interconnection Holdings, LLC",,,Idaho_Power
+610,,,2021-06-29 00:00:00,In Service,,Payette,ID,Langley Gulch 230kV Switchyard,2022-06-01,2022-11-15,NRIS,CCCT,0.0,20.0,20.0,FERC,Yes,"FeSR, SISR, FSR",2022-09-09,Idaho Power Company—Power Supply,Technological Advancement Study,20 MW Expansion of #239 and #313,Idaho_Power
+611,,,2021-07-26 00:00:00,Withdrawn,SISA,Elmore,ID,Rattlesnake–Mountain Air 230kV Line,,,ERIS/NRIS,Solar/Energy Storage,115.0,115.0,115.0,FERC,,FeSR,,,,,Idaho_Power
+612,,,2021-07-26 00:00:00,Withdrawn,SISA,Elmore,ID,Mountain Home Junction #1–Black Mesa 138kV Line,,,ERIS/NRIS,Solar/Energy Storage,115.0,115.0,115.0,FERC,,FeSR,,,,,Idaho_Power
+613,,,2021-07-26 00:00:00,Withdrawn,FSA,Elmore,ID,Rattlesnake–Mountain Air 230kV Line,,,NRIS,Solar/Energy Storage,85.0,85.0,85.0,FERC,,"FeSR, SISR, FSR, OISR",,,Optional Interconnection Study,,Idaho_Power
+614,,,2021-08-06 00:00:00,Suspended,,Twin Falls,ID,Rogerson 345kV Substation,2025-12-01,2026-12-01,NRIS,Wind/Energy Storage,132.0,132.0,132.0,FERC,,"FeSR, SISR, FSR",2023-09-22,"Magic Valley Energy, LLC",Technological Advancement Study,,Idaho_Power
+615,,,2021-08-26 00:00:00,In Service,,Gooding,ID,Distribution Feeder,2021-12-01,,PURPA,Hydro,0.28,0.28,0.28,IPUC,,,2021-10-12,Von Alan Industries,,Existing project; GIA renewal,Idaho_Power
+616,,,2021-08-30 00:00:00,Suspended,,Twin Falls,ID,Rogerson 345kV Substation,2025-12-01,2026-12-01,ERIS,Wind/Energy Storage,800.0,800.0,800.0,FERC,,"FeSR, SISR, FSR",2023-09-22,"Magic Valley Energy, LLC",Technological Advancement Study,,Idaho_Power
+617,,,2021-09-09 12:00:00,Withdrawn,FeSA,Clark,ID,Antelope 230kV Substation,,,ERIS/NRIS,Solar/Energy Storage,80.0,80.0,80.0,FERC,,,,,,,Idaho_Power
+618,,,2021-10-14 00:00:00,Withdrawn,FSR,Twin Falls,ID,FILR Substation,,,NRIS,Energy Storage,2.0,2.0,2.0,FERC,Yes,SISR,,,No FeS required,,Idaho_Power
+619,,,2021-10-15 00:00:00,In Service,,Owyhee,ID,Hemingway 34.5kV,2023-06-01,2023-07-16,NRIS,Energy Storage,80.0,80.0,80.0,FERC,Yes,"FeSR, SISR, FSR",2022-10-05,Idaho Power Company—Power Supply,,,Idaho_Power
+620,,,2021-10-18 14:45:00,In Service,,Elmore,ID,Bennett Mountain Switchyard 230kV,2022-11-01,2022-11-11,NRIS,CT,2.0,0.0,0.0,FERC,Yes,"FeSR, SISR, FSR",2022-10-17,Idaho Power Company—Power Supply,,2 MW Expansion of GI 97 in summer; 0 MW winter/max increase,Idaho_Power
+621,,,2021-10-18 14:50:00,In Service,,Elmore,ID,Danskin 230kV Switchyard,2023-06-01,2023-11-30,NRIS,CT,11.0,7.0,7.0,FERC,Yes,"FeSR, SISR, FSR",2022-10-17,Idaho Power Company—Power Supply,,11 MW expansion of #88 in summer (no max MW impact); 7 MW expansion in winter (increases max MW),Idaho_Power
+622,,,2021-10-18 15:35:00,Construction,,Malheur,OR,HMWY–SMLK 500kV Line,2028-08-31,2029-12-01,ERIS,Pump Storage,600.0,600.0,600.0,FERC,,"FeSR, SISR, FSR",2023-05-01,"Owyhee Energy Storage, LLC",,,Idaho_Power
+623,,,2021-10-20 15:00:00,Suspended,,Bingham,ID,Brady–Antelope 230kV Line,2025-06-01,2026-02-07,NRIS,Solar,200.0,200.0,200.0,FERC,,"FeSR, SISR, FSR",2022-11-10,"Mosby Butte Solar, LLC",,,Idaho_Power
+624,,,2021-10-26 16:00:00,Suspended,,Jerome,ID,Midpoint 230kV Switchyard,2025-12-01,2027-12-31,NRIS,Solar/Energy Storage,100.0,100.0,100.0,FERC,,"FeSR, SISR, RSISR, FSR",2023-09-18,Invenergy Solar Project Development LLC,"SIS Re-study, FS Re-study",,Idaho_Power
+625,,,2021-10-26 16:00:00,Suspended,,Jerome,ID,Midpoint 230kV Switchyard,2025-12-01,2027-12-31,NRIS,Solar/Energy Storage,200.0,200.0,200.0,FERC,,"FeSR, SISR, RSISR, FSR",2023-09-18,Invenergy Solar Project Development LLC,"SIS Re-study, FS Re-study",,Idaho_Power
+626,,,2021-11-04 00:00:00,Withdrawn,FS,Elmore,ID,ELMR Substation,,,NRIS,Energy Storage,4.0,4.0,4.0,FERC,Yes,SISR,,,No FeS required,,Idaho_Power
+627,,,2021-11-04 00:00:00,Withdrawn,FS,Canyon,ID,MLBA Substation,,,NRIS,Energy Storage,2.0,2.0,2.0,FERC,Yes,SISR,,,No FeS required,,Idaho_Power
+628,,,2021-11-10 00:00:00,Withdrawn,FS,Washington,ID,WESR Substation,,,NRIS,Energy Storage,4.0,4.0,4.0,FERC,Yes,SISR,,,No FeS required,,Idaho_Power
+629,,,2021-12-30 15:00:00,Construction,,Owyhee,ID,Hemingway 34.5kV,2024-06-01,,NRIS,Energy Storage,85.0,85.0,85.0,FERC,Yes,"FeSR, SISR, FSR",2023-01-12,Idaho Power Company—Power Supply,,,Idaho_Power
+630,,,2022-01-10 00:00:00,Suspended,,Elko,NV,Upper Salmon–Wells 138kV Line,2025-01-01,,NRIS,Solar,53.0,53.0,53.0,FERC,,"FeSR, SISR, FSR, MMA",2023-04-24,"Elko County Solar 1, LLC",,,Idaho_Power
+631,,,2022-01-19 15:00:00,Withdrawn,SISA,Butte,ID,Antelope 230kV Substation,,,ERIS/NRIS,Solar/Energy Storage,200.0,200.0,200.0,FERC,,FeSR,,,,,Idaho_Power
+632,,,2022-01-14 00:00:00,Construction,,Owyhee,ID,Hemingway 230kV Substation,2025-12-31,,NRIS,Solar/Energy Storage,300.0,300.0,300.0,FERC,,"FeSR, SISR, RSISR, FSR",2023-10-18,"NextEra Energy Resources Interconnection Holdings, LLC",Technological Advancement Study; SIS Re-study,,Idaho_Power
+633,,,2022-01-14 00:00:00,Construction,,Jerome,ID,Hunt 230kV Substation,2025-12-31,,NRIS,Energy Storage,200.0,200.0,200.0,FERC,,"FeSR, SISR, FSR, OISR",2023-02-06,"NextEra Energy Resources Interconnection Holdings, LLC",,,Idaho_Power
+634,,,2022-01-25 00:00:00,Construction,,Owyhee,ID,Hemingway 34.5kV ,2024-06-01,,NRIS,Energy Storage,13.0,13.0,13.0,FERC,Yes,"FeSR, SISR, FSR",2023-01-20,Idaho Power Company—Power Supply,,,Idaho_Power
+635,,,2022-02-07 12:00:00,Construction,,Gooding Jerome Lincoln,ID,Midpoint 500kV Substation,2026-12-01,2027-01-01,NRIS,Wind/Energy Storage,1000.0,1000.0,1000.0,FERC,,"FeSR, SISR, FSR, MMA",2023-06-13,Taurus Wind LLC,,,Idaho_Power
+636,,,2022-02-16 00:00:00,Construction,RFSR,Elmore,ID,Danskin–Hubbard 230kV Line,2025-12-31,2027-11-03,NRIS,Solar,149.0,141.0,149.0,FERC,,"FeSR, SISR, FSR, RSISR",2024-03-13,Soles Rest Solar LLC,Optional Interconnection Study,,Idaho_Power
+637,,,2022-02-18 14:15:00,In Service,,Gooding,ID,Distribution Feeder,2022-08-01,,PURPA,Hydro,0.87,0.87,0.87,IPUC,,,2022-04-25,Faulkner Brothers Hydro,,Existing project; GIA renewal,Idaho_Power
+638,,,2022-02-07 00:00:00,Construction,,Canyon,ID,Happy Valley Substation 138kV,2025-06-01,,NRIS,Energy Storage,80.0,80.0,80.0,FERC,Yes,"FeSR, SISR, FSR",2023-05-12,Idaho Power Company—Power Supply,,,Idaho_Power
+639,,,2022-02-07 00:00:00,Construction,,Ada,ID,Boise Bench Substation 138kV,2025-06-01,,NRIS,Energy Storage,150.0,150.0,150.0,FERC,Yes,"FeSR, SISR, FSR",2023-05-12,Idaho Power Company—Power Supply,,,Idaho_Power
+640,,,2022-02-07 00:00:00,Suspended,,Ada,ID,Boise Bench Substation 138kV,2026-06-01,,NRIS,Energy Storage,150.0,150.0,150.0,FERC,Yes,"FeSR, SISR, FSR",2023-05-12,Idaho Power Company—Power Supply,,,Idaho_Power
+641,,,2022-02-25 00:00:00,Suspended,,Power,ID,BRDY 230kV Substation,2024-12-31,2026-06-30,NRIS,Energy Storage,200.0,200.0,200.0,FERC,,"FeSR, SISR, FSR",2023-04-27,"Fresh Air Energy II, LLC",,,Idaho_Power
+642,,,2022-03-01 00:00:00,Withdrawn,SISA,Minidoka,ID,Adelaide 345kV Substation,,,ERIS/NRIS,Solar/Energy Storage,250.0,250.0,250.0,FERC,,FeSR,,,,,Idaho_Power
+643,,,2022-03-01 00:00:00,Withdrawn,FSR,Canyon,ID,Bowmont 230kV Substation,,,NRIS,Solar/Energy Storage,250.0,250.0,250.0,FERC,,"FeSR, SISR, FSR",,,,,Idaho_Power
+644,,,2022-03-01 00:00:00,Withdrawn,SISA,Owyhee,ID,Hunt 230kV Substation,,,ERIS/NRIS,Solar/Energy Storage,250.0,250.0,250.0,FERC,,FeSR,,,,,Idaho_Power
+645,,,2022-03-01 00:00:00,Withdrawn,SISA,Canyon,ID,Caldwell–Langley 230kV Line Tap,,,ERIS/NRIS,Solar/Energy Storage,250.0,250.0,250.0,FERC,,FeSR,,,,,Idaho_Power
+646,,,2022-03-01 00:00:00,Withdrawn,,Ada,ID,Hubbard–Danskin 230kV Line,,,NRIS,Solar/Energy Storage,250.0,250.0,250.0,FERC,,"FeSR, SISR, FSR",2023-11-02,"DESRI Tidewater Development, L.L.C.",,,Idaho_Power
+647,,,2022-03-01 00:00:00,Withdrawn,GIA,Power,ID,Borah 345kV Substation,,,NRIS,Solar/Energy Storage,250.0,250.0,250.0,FERC,,"FeSR, SISR, FSR",,,,,Idaho_Power
+648,,,2022-03-09 00:00:00,Withdrawn,RFS,Power,ID,Borah 345kV Substation,,,NRIS,Solar/Energy Storage,300.0,300.0,300.0,FERC,,"FeSR, SISR, FSR, RSISR",2023-05-15,"NextEra Energy Resources Interconnection Holdings, LLC",SIS Restudy,,Idaho_Power
+649,,,2022-03-23 00:00:00,Withdrawn,GIA,Ada,ID,Bowmont–Mora 138kV Line,,,NRIS,Solar/Energy Storage,200.0,200.0,200.0,FERC,,"FeSR, SISR, FSR",,,,,Idaho_Power
+650,,,2022-03-23 00:00:00,Withdrawn,GIA,Canyon,ID,Garnet 230kV Substation,,,NRIS,Energy Storage,200.0,200.0,200.0,FERC,,"FeSR, SISR, FSR",,,,,Idaho_Power
+651,,,2022-04-05 00:00:00,In Service,,Ada,ID,EKRT-041 Distribution Feeder,2022-05-01,2022-07-01,ERIS,Hydro,1.5,1.5,1.5,FERC,,FeSR,2022-06-22,Arrowrock Hydroelectric Project,No SIS or FS required,1.5 MW expansion of #256,Idaho_Power
+652,,,2022-04-26 00:00:00,Withdrawn,FSA,Minidoka,ID,Adelaide 138kV Substation,,,ERIS/NRIS,Energy Storage,180.0,180.0,180.0,FERC,,"FeSR, SISR",,,,,Idaho_Power
+653,,,2022-04-27 15:30:00,Withdrawn,FeSA,Bingham,ID,Haven 138kV Substation,,,ERIS/NRIS,Solar/Energy Storage,150.0,150.0,150.0,FERC,,,,,,,Idaho_Power
+654,,,2022-05-03 08:00:00,Construction,GIA,Bingham,ID,Pingree 138kV Substation,2025-12-31,2027-12-15,NRIS,Solar/Energy Storage,130.0,130.0,130.0,FERC,,"FeSR, SISR, FSR, RSISR, RFSR",2023-11-02,Pingree Solar LLC,,,Idaho_Power
+655,,,2022-05-10 15:30:00,Construction,,Bear Lake,ID,Bridger–Populus 345kV Line,2025-12-31,2026-09-01,ERIS,Solar/Energy Storage,325.0,325.0,325.0,FERC,,"FeSR, SISR, FSR",2023-12-14,Aurora Solar LLC,,,Idaho_Power
+656,,,2022-05-13 10:00:00,Suspended,,Jerome,ID,Midpoint 345kV Substation,2025-11-30,2027-09-01,NRIS,Solar/Energy Storage,300.0,300.0,300.0,FERC,,"FeSR, SISR, FSR, RFSR",2023-11-02,"Red Bridge Energy, LLC",,,Idaho_Power
+657,,,2022-05-16 10:00:00,Construction,,Ada,ID,Kuna 138kV Substation,2024-03-01,2025-06-01,NRIS,Energy Storage,150.0,150.0,150.0,FERC,,"FeSR, SISR, RFSR, MMA",2024-01-04,Kuna BESS LLC,,,Idaho_Power
+658,,,2022-06-08 10:00:00,Withdrawn,TFSA,Power,ID,Borah 345kV Substation,,,NRIS,Solar/Energy Storage,300.0,300.0,300.0,FERC,,"FeSR, SISR, RSISR, FSR",,,SIS Restudy; 2nd SIS Restudy,,Idaho_Power
+659,,,2022-06-16 08:00:00,Suspended,,Jerome,ID,Midpoint 500kV Substation,2025-12-31,2027-12-01,ERIS,CT/Solar/Energy Storage,1650.0,1650.0,1650.0,FERC,,"FeSR, SISR, FSR",2023-09-12,"Sawtooth DevCo, LLC",,,Idaho_Power
+660,,,2022-06-16 08:00:00,Suspended,,Owyhee,ID,Hemingway 500kV Substation,2025-12-31,2027-12-01,ERIS,CT/Solar/Energy Storage,1650.0,1650.0,1650.0,FERC,,"FeSR, SISR, FSR",2023-09-12,"Sawtooth DevCo, LLC",,,Idaho_Power
+661,,,2022-06-16 00:00:00,Suspended,,Sweetwater,WY,JBRG 345kV Substation,2025-12-31,2027-12-01,ERIS,Solar/Energy Storage,1000.0,1000.0,1000.0,FERC,,"FeSR, SISR, FSR",2023-09-12,"Sawtooth DevCo, LLC",,,Idaho_Power
+662,,,2022-06-16 00:00:00,Suspended,,Power,ID,Borah 345kV Substation,2025-12-31,2027-12-01,ERIS,Solar/Energy Storage,1000.0,1000.0,1000.0,FERC,,"FeSR, SISR, FSR, RFSR",2024-02-01,"Sawtooth DevCo, LLC",Facilities Restudy,,Idaho_Power
+663,,,2022-07-01 12:00:00,Withdrawn,FSR,Ada,ID,Hubbard–Danskin 230kV Line,,,NRIS,Solar/Energy Storage,400.0,400.0,400.0,FERC,,"FeSR, SISR",,,,,Idaho_Power
+664,,,2022-06-29 00:00:00,Withdrawn,,Malheur,OR,Distribution Feeder,,,PURPA,Solar/Energy Storage,2.0,2.0,2.0,OPUC,,FeSR,,,,,Idaho_Power
+665,,,2022-08-16 00:00:00,Construction,GIA,Ada,ID,BOBN–Hubbard 230kV Line,2026-12-31,,NRIS,Solar/Energy Storage,400.0,400.0,400.0,FERC,,"FeSR, SISR, RSISR, RFSR",2024-04-04,"Blacks Creek Energy Center, LLC",,,Idaho_Power
+666,,,2022-08-16 00:00:00,Construction,,Canyon,ID,Bowmont 138kV Substation,2026-12-31,2026-06-01,NRIS,Solar/Energy Storage,200.0,200.0,200.0,FERC,,"FeSR, SISR, FSR, MMA",2023-11-02,"Powers Butte Energy Center, LLC",,,Idaho_Power
+667,,,2022-08-17 00:00:00,Suspended,,Elmore,ID,BOBN–MPSN #2 230kV Line,2026-12-31,2028-12-31,NRIS,Solar/Energy Storage,400.0,400.0,400.0,FERC,,"FeSR, SISR, OISR, FSR",2024-03-07,"Martha Fields Energy Center, LLC",Optional Interconnection Study,,Idaho_Power
+668,,,2022-08-17 00:00:00,Withdrawn,OISR,Elmore,ID,BOBN–MPSN #2 230kV Line,,,ERIS/NRIS,Energy Storage,120.0,120.0,120.0,FERC,,"FeSR, SISR, OISR",,,Optional Interconnection Study,,Idaho_Power
+669,,,2022-08-29 13:30:00,Construction,,Ada,ID,BOBN–Hubbard 230kV Line,2025-12-31,2028-03-01,NRIS,Solar/Energy Storage,200.0,200.0,200.0,FERC,,"FeSR, SISR, FSR",2023-11-09,"Bluebird Solar Project, LLC",,,Idaho_Power
+670,,,2022-10-03 00:00:00,Withdrawn,GIA,Power,ID,Kinport 230kV Substation,,,ERIS/NRIS,Wind,300.0,300.0,300.0,FERC,,"FeSR, SISR, FSR",,,,,Idaho_Power
+671,,,2022-10-03 00:00:00,Withdrawn,FSA,Lincoln Minidoka,ID,Adelaide 345kV Substation,,,ERIS/NRIS,Solar/Energy Storage,500.0,500.0,500.0,FERC,,"FeSR, SISR",,,,,Idaho_Power
+672,,,2022-10-03 00:00:00,Withdrawn,FSA,Jerome,ID,Hunt 230kV Substation,,,ERIS/NRIS,Solar/Energy Storage,200.0,200.0,200.0,FERC,,"FeSR, SISR",,,,,Idaho_Power
+673,,,2022-10-03 00:00:00,Withdrawn,FeSA,Jerome,ID,Hunt 230kV Substation,,,ERIS/NRIS,Solar/Energy Storage,400.0,400.0,400.0,FERC,,,,,,,Idaho_Power
+674,,,2022-10-03 00:00:00,Withdrawn,SISR,Ada,ID,Hubbard 230kV Substation,,,ERIS/NRIS,Solar/Energy Storage,500.0,500.0,500.0,FERC,,"FeSR, SISR",,,,,Idaho_Power
+675,,,2022-10-03 00:00:00,Withdrawn,FeSA,Bingham,ID,Blackfoot 161kV Station,,,ERIS/NRIS,Wind,150.0,150.0,150.0,FERC,,,,,,,Idaho_Power
+676,,,2022-10-03 00:00:00,Withdrawn,FeSA,Bingham,ID,Blackfoot 161kV Station,,,ERIS/NRIS,Wind,150.0,150.0,150.0,FERC,,,,,,,Idaho_Power
+677,,,2022-10-13 10:00:00,Withdrawn,SISA,Minidoka,ID,Midpoint–Kinport 345kV Line,,,ERIS/NRIS,Solar/Energy Storage,200.0,200.0,200.0,FERC,,FeSR,,,,,Idaho_Power
+678,,,2022-10-13 10:05:00,Withdrawn,SISA,Power,ID,Borah 230kV,,,ERIS/NRIS,Solar/Energy Storage,140.0,140.0,140.0,FERC,,FeSR,,,,,Idaho_Power
+679,,,2022-10-13 14:00:00,In Service,,Twin Falls,ID,Distribution Feeder,2023-05-01,,PURPA,Hydro,2.79,2.79,2.79,IPUC,,,2022-11-14,Lower Lowline LLC,,Existing project; GIA renewal,Idaho_Power
+680,,,2022-10-21 15:00:00,Withdrawn,FSA,Twin Falls,ID,Midpoint–Rogerson 345kV Line,,,ERIS/NRIS,Solar,140.0,140.0,140.0,FERC,,"FeSR, SISR",,,,,Idaho_Power
+681,,,2022-10-25 14:00:00,In Service,,Jerome,ID,Distribution Feeder,2023-06-01,,PURPA,Hydro,9.96,9.96,9.96,IPUC,,,2022-12-23,"Northside Energy Company, Inc.",,Existing project; GIA renewal,Idaho_Power
+682,,,2022-10-17 00:00:00,Withdrawn,SISA,Minidoka,ID,Midpoint–Kinport 345kV Line,,,ERIS/NRIS,Solar/Energy Storage,100.0,100.0,100.0,FERC,,FeSR,,,,,Idaho_Power
+683,,,2022-10-27 00:00:00,Withdrawn,FeSA,Ada,ID,BOBN–MPSN #3 230kV Line,,,ERIS/NRIS,Solar/Energy Storage,200.0,200.0,200.0,FERC,,,,,,,Idaho_Power
+684,,,2022-11-14 00:00:00,Withdrawn,TFSA,Minidoka,ID,Julion Clawson 138kV,,,ERIS,Solar,145.0,145.0,145.0,FERC,,"FeSR, SISR",,,,,Idaho_Power
+685,,,2022-11-14 00:00:00,Withdrawn,SISA,Minidoka,ID,Adelaide 345kV,,,ERIS/NRIS,Solar/Energy Storage,300.0,300.0,300.0,FERC,,FeSR,,,,,Idaho_Power
+686,,,2022-11-16 00:00:00,Withdrawn,SISA,Blaine,ID,Hailey to Silver 138kV Line,,,ERIS/NRIS,Solar,140.0,140.0,140.0,FERC,,FeSR,,,,,Idaho_Power
+687,,,2022-11-18 00:00:00,In Service,,Lincoln,ID,Distribution Feeder,2023-09-01,,PURPA,Hydro,4.77,4.77,4.77,IPUC,,,2023-05-08,American Falls Reservoir District No. 2,,Existing project; GIA renewal,Idaho_Power
+688,,,2022-11-29 00:00:00,Withdrawn,SISA,Ada,ID,BOBN 230kV Substation,,,ERIS/NRIS,Energy Storage,150.0,150.0,150.0,FERC,,FeSR,,,,,Idaho_Power
+689,,,2022-12-09 00:00:00,Withdrawn,SISA,Gooding,ID,US12-BCWF-STWP 138kV Line,,,ERIS/NRIS,Solar,75.0,75.0,75.0,FERC,,FeSR,,,,,Idaho_Power
+690,,,2022-12-14 17:00:00,Withdrawn,TFSA,Morrow Umatilla,OR,Boardman–Hemingway 500kV Line,,,ERIS,Solar/Energy Storage,329.0,329.0,329.0,FERC,,"FeSR, SISR",,,,,Idaho_Power
+691,,,2022-12-14 17:00:00,Withdrawn,TFSA,Morrow Umatilla,OR,Boardman–Hemingway 500kV Line,,,ERIS,Wind/Energy Storage,329.0,329.0,329.0,FERC,,"FeSR, SISR",,,,,Idaho_Power
+692,,,2022-12-15 16:15:00,Withdrawn,SISA,Canyon,ID,Hemingway 230kV Substation,,,ERIS/NRIS,Solar/Energy Storage,300.0,300.0,300.0,FERC,,FeSR,,,,,Idaho_Power
+693,,,2022-12-15 16:15:00,Withdrawn,SIS,Ada,ID,Bowmont–Hubbard 230kV Line,,,ERIS/NRIS,Solar/Energy Storage,250.0,250.0,250.0,FERC,,FeSR,,,,,Idaho_Power
+694,,,2022-12-15 16:15:00,Withdrawn,SISA,Canyon,ID,Hemingway 500kV Substation,,,ERIS/NRIS,Solar/Energy Storage,500.0,500.0,500.0,FERC,,FeSR,,,,,Idaho_Power
+695,,,2022-12-15 16:20:00,In Service,,Payette,ID,Langley Gulch 230kV Switchyard,2023-06-01,2023-10-24,ERIS,CCCT,40.0,0.0,0.0,FERC,Yes,"SISR, FSR",2023-10-24,Idaho Power Company - Upgrades,No FeS required,40 MW Summer increase of #610,Idaho_Power
+696,,,2022-12-28 00:00:00,Construction,,Owyhee,ID,Hemingway 230kV Substation,2026-06-01,,NRIS,Energy Storage,330.0,330.0,330.0,FERC,,"FeSR, SISR, FSR",2024-01-29,"KCE ID 1, LLC",,,Idaho_Power
+697,,,2022-12-28 00:00:00,Withdrawn,TFSA,Power,ID,Kinport 138kV Substation,,,ERIS/NRIS,Energy Storage,180.0,180.0,180.0,FERC,,"FeSR, SISR, RSISR",,,,,Idaho_Power
+698,,,2022-12-28 00:00:00,Withdrawn,SISA,Canyon,ID,Happy Valley 138kV Substation,,,ERIS/NRIS,Energy Storage,180.0,180.0,180.0,FERC,,FeSR,,,,,Idaho_Power
+699,,,2023-01-09 00:00:00,Withdrawn,SISA,Ada,ID,BOBN–Hubbard 230kV Line,,,ERIS/NRIS,Solar/Energy Storage,200.0,200.0,200.0,FERC,,FeSR,,,,,Idaho_Power
+700,,,2023-01-09 00:00:00,Withdrawn,SISA,Ada,ID,MORA–BOBN 138kV Line,,,ERIS/NRIS,Solar/Energy Storage,200.0,200.0,200.0,FERC,,FeSR,,,,,Idaho_Power
+701,,,2023-02-03 00:00:00,Withdrawn,SISA,Malheur,OR,Ontario 230kV Substation,,,ERIS/NRIS,Energy Storage,300.0,300.0,300.0,FERC,,FeSR,,,,,Idaho_Power
+702,,,2023-02-10 00:00:00,In Service,,Canyon,ID,Distribution Feeder,2023-09-01,2023-06-14,DER,CT,4.8,4.8,4.8,IPUC,,,2023-05-25,City of Nampa—Wastewater Division,No SIS required,,Idaho_Power
+703,,,2023-02-15 00:00:00,Withdrawn,FeSA,Ada,ID,Danskin–Hubbard 230kV Line,,,ERIS/NRIS,Solar/Energy Storage,250.0,250.0,250.0,FERC,,,,,,,Idaho_Power
+704,Cluster,CA4,2023-02-17 00:00:00,Active,TCSR,Twin Falls,ID,Midpoint–Hemingway 500kV Line,2025-12-31,2027-06-01,NRIS,Solar,330.0,330.0,330.0,FERC,,"FeSR, SISR, iTCSR",,,,,Idaho_Power
+705,,,2023-02-22 00:00:00,Withdrawn,TFSA,Power,ID,Brady 230kV Station,,,ERIS/NRIS,Energy Storage,130.0,130.0,130.0,FERC,,"FeSR, SISR, RSISR",,,,,Idaho_Power
+706,,,2023-03-08 00:00:00,Withdrawn,TCSA,Elmore,ID,US12-BCWF-STWP 138kV Line,,,NRIS,Wind/Energy Storage,100.0,100.0,100.0,FERC,,FeSR,,,,,Idaho_Power
+707,,,2023-03-08 00:00:00,Withdrawn,SIS,Elmore,ID,BOBN–MPSN #3 230kV Line,,,NRIS,Solar/Wind/Energy Storage,500.0,500.0,500.0,FERC,,FeSR,,,,,Idaho_Power
+708,Cluster,CA4,2023-03-27 00:00:00,Active,TCSR,Ada,ID,Hubbard-Danskin 230kV Line,2028-12-31,,NRIS,Solar/Energy Storage,150.0,150.0,150.0,FERC,,"FeSR, iTCSR",,,,,Idaho_Power
+709,,,2023-04-05 00:00:00,Withdrawn,TCSA,Owyhee,ID,Hemingway 34.5kV ,,,ERIS/NRIS,Energy Storage,100.0,100.0,100.0,FERC,Yes,FeSR,,,,,Idaho_Power
+710,Cluster,CA4,2023-03-24 00:00:00,Active,TCSR,Ada,ID,DRAM–RTSN 230kV Line,2026-06-30,,NRIS,Solar/Energy Storage,200.0,200.0,200.0,FERC,,"FeSR, iTCSR",,,,,Idaho_Power
+711,,,2023-04-17 00:00:00,Withdrawn,TCSA,Power,ID,Borah 345kV Substation,,,ERIS/NRIS,Solar/Energy Storage,300.0,300.0,300.0,FERC,,FeSR,,,,,Idaho_Power
+712,,,2023-05-01 00:00:00,In Service,,Ada,ID,Distribution Feeder,2024-04-01,,PURPA,Hydro,3.7,3.7,3.7,IPUC,,,2023-12-14,"Barber Pool  Hydro, LLC",,Existing project; GIA renewal,Idaho_Power
+713,,,2023-05-05 00:00:00,Withdrawn,TCSA,Twin Falls,ID,Upper Salmon Falls–Cliff 138kV Line,,,ERIS/NRIS,Solar,150.0,150.0,150.0,FERC,,FeSR,,,,,Idaho_Power
+714,,,2023-05-10 00:00:00,Withdrawn,SISA,Owyhee,ID,HMWY 230kV Substation,,,ERIS/NRIS,Wind/Energy Storage,330.0,330.0,330.0,FERC,,FeSR,,,,,Idaho_Power
+715,,,2023-05-15 00:00:00,Withdrawn,TCSA,Bingham,ID,Goshen-Blackfoot 161kV Line,,,ERIS/NRIS,Solar,100.0,100.0,100.0,FERC,,FeSR,,,,,Idaho_Power
+716,Cluster,CA4,2023-05-25 00:00:00,Active,TCSR,Ada,ID,Cole 230kV Substation,2028-12-31,,NRIS,Solar/Energy Storage,150.0,150.0,150.0,FERC,,"FeSR, iTCSR",,,,,Idaho_Power
+717,,,2023-05-26 00:00:00,Withdrawn,SIS,Owyhee,ID,Hemingway 34.5kV,,,ERIS,Energy Storage,24.0,24.0,24.0,FERC,Yes,FeSR,,,,,Idaho_Power
+718,Cluster,CA3,2023-06-01 13:25:00,Active,TCSR,Blaine,ID,Moonstone Substation 138kV,2026-06-01,,NRIS,Solar/Energy Storage,100.0,100.0,100.0,FERC,,"FeSR, iTCSR",,,,,Idaho_Power
+719,Cluster,CA3,2023-06-01 13:25:00,Active,TCSR,Blaine,ID,Moonstone Substation 138kV,2028-06-01,,NRIS,Solar/Energy Storage,100.0,100.0,100.0,FERC,,"FeSR, iTCSR",,,,,Idaho_Power
+720,,,2023-06-09 12:00:00,Withdrawn,TCSA,Canyon,ID,Bowmont 230kV Substation ,,,ERIS/NRIS,Solar/Energy Storage,250.0,250.0,250.0,FERC,,FeSR,,,,,Idaho_Power
+721,,,2023-06-09 12:05:00,Withdrawn,TCSA,Canyon,ID,Bowmont 138kV Substation,,,ERIS/NRIS,Energy Storage,100.0,100.0,100.0,FERC,,FeSR,,,,,Idaho_Power
+722,,,2023-06-09 12:10:00,Withdrawn,TCSA,Canyon,ID,Bowmont 138kV Substation ,,,ERIS/NRIS,Energy Storage,100.0,100.0,100.0,FERC,,FeSR,,,,,Idaho_Power
+723,Cluster,CA4,2023-06-09 12:15:00,Active,TCSR,Canyon,ID,Bowmont 230kV Substation ,2027-12-31,,NRIS,Energy Storage,100.0,100.0,100.0,FERC,,"FeSR, iTCSR",,,,,Idaho_Power
+724,Cluster,CA4,2023-06-09 12:20:00,Active,TCSR,Canyon,ID,Bowmont 230kV Substation ,2027-12-31,,NRIS,Energy Storage,100.0,100.0,100.0,FERC,,"FeSR, iTCSR",,,,,Idaho_Power
+725,Cluster,CA1,2023-06-12 00:00:00,Active,TCSR,Bingham,ID,Brady-Antelope 230kV Line,2027-06-01,,NRIS,Solar/Energy Storage,175.0,175.0,175.0,FERC,,"FeSR, iTCSR",,,,,Idaho_Power
+726,,,2023-06-21 00:00:00,Withdrawn,TCSA,Owyhee,ID,Hemingway Substation 500kV,,,ERIS,Wind/Energy Storage,529.2,529.2,529.2,FERC,,FeSR,,,,,Idaho_Power
+727,,,2023-06-26 00:00:00,Withdrawn,FeSA,Baker,OR,Quartz 138kV Substation,,,ERIS/NRIS,Energy Storage,200.0,200.0,200.0,FERC,,,,,,,Idaho_Power
+728,,,2023-07-06 00:00:00,Withdrawn,SISA,Jerome,ID,MPSN–HUNT 230kV Line,,,ERIS/NRIS,Solar/Energy Storage,225.0,225.0,225.0,FERC,,FeSR,,,,,Idaho_Power
+729,,,2023-07-06 00:00:00,Withdrawn,SISA,Elmore,ID,Mountain Home - Bennett Creek Wind Farm 138kV Line,,,ERIS/NRIS,Solar,70.0,70.0,70.0,FERC,,FeSR,,,,,Idaho_Power
+730,Cluster,CA6,2023-07-28 00:00:00,Active,TCSR,Morrow,OR,Boardman - Hemingway 500kV,2027-06-01,,ERIS,Solar/Energy Storage,450.0,450.0,450.0,FERC,,"FeSR, iTCSR",,,,,Idaho_Power
+731,Cluster,CA4,2023-07-28 00:00:00,Active,TCSR,Ada,ID,Kuna 138kV Substation via #657 Tie Line,2026-06-01,,NRIS,Energy Storage,150.0,150.0,150.0,FERC,,"FeSR, iTCSR",,,,,Idaho_Power
+732,Cluster,CA5,2023-08-31 13:20:00,Active,TCSR,Baker,OR,Quartz-North Powder-Brownlee 230kV,2027-12-15,,NRIS,Solar/Energy Storage,100.0,100.0,100.0,FERC,,iTCSR,,,,,Idaho_Power
+733,,,2023-08-31 13:25:00,Withdrawn,TCSA,Malheur,OR,WEJN-HGWP 138kV,,,ERIS/NRIS,Solar,40.0,40.0,40.0,FERC,,,,,,,Idaho_Power
+734,Cluster,CA5,2023-09-07 00:00:00,Active,TCSR,Baker,OR,North Powder 230kV Substation,2027-12-15,,NRIS,Solar/Wind/Energy Storage,240.0,240.0,240.0,FERC,,iTCSR,,,,,Idaho_Power
+735,,,2023-09-20 00:10:00,Withdrawn,TCSA,Baker,OR,Quartz-North Powder-Brownlee 230kV,,,ERIS/NRIS,Solar/Energy Storage,225.0,225.0,225.0,FERC,,,,,,,Idaho_Power
+736,,,2023-09-20 00:15:00,Withdrawn,TCSA,Malheur,OR,Ontario 230kV Substation,,,ERIS/NRIS,Energy Storage,100.0,100.0,100.0,FERC,,,,,,,Idaho_Power
+737,Cluster,CA1,2023-09-22 00:00:00,Active,TCSR,Bingham,ID,BRDY-ANTS 230kV,2027-12-31,,NRIS,Solar,280.0,280.0,280.0,FERC,,iTCSR,,,,,Idaho_Power
+738,,,2023-10-09 00:00:00,Withdrawn,SISA,Baker,OR,BLPR-QUJN 230kV Line,,,PURPA,Solar,80.0,80.0,80.0,OPUC,,FeSR,,,,,Idaho_Power
+739,,,2023-10-13 00:00:00,In Service,,Shoshone,ID, King–Wood River 138kV Line,2024-06-01,,PURPA,Hydro,9.07,9.07,9.07,IPUC,,,2023-12-14,Big Wood Canal Company ,,Existing project; GIA renewal,Idaho_Power
+740,,,2023-10-13 00:05:00,In Service,,Twin Falls,ID,Distribution Feeder,2024-04-01,,PURPA,Hydro,1.9,1.9,1.9,IPUC,,,2024-03-29,Rock Creek Hydro LLC,,Existing project; GIA renewal,Idaho_Power
+741,,,2023-10-30 00:00:00,Withdrawn,TCSA,Washington,ID,Brownlee-Ontario 230kV,,,ERIS/NRIS,Solar,120.0,120.0,120.0,FERC,,,,,,,Idaho_Power
+742,,,2023-10-31 00:00:00,Withdrawn,TCSA,Jerome,ID,138kV Milner Substation,,,ERIS/NRIS,Solar,150.0,150.0,150.0,FERC,,,,,,,Idaho_Power
+743,,,2023-10-31 00:05:00,Withdrawn,TCSA,Bingham,ID,138kV Haven Substation,,,ERIS/NRIS,Solar,150.0,150.0,150.0,FERC,,,,,,,Idaho_Power
+744,,,2023-10-25 00:00:00,Withdrawn,TCSA,Jerome,ID,Hunt-Borah 230kV,,,ERIS/NRIS,Solar/Energy Storage,150.0,150.0,150.0,FERC,,,,,,,Idaho_Power
+745,,,2023-10-25 00:05:00,Withdrawn,TCSA,Ada,ID,Boise Bench 230kV Substation,,,ERIS/NRIS,Energy Storage,100.0,100.0,100.0,FERC,,,,,,,Idaho_Power
+746,,,2024-02-01 00:00:00,Active,FSR,Gem,ID,3-Phase Distribution Service,2025-03-21,,ERIS,Hydro,0.142,0.0,0.142,FERC,,,,,,,Idaho_Power
+747,,,2024-05-23 00:00:00,Active,FeS,Twin Falls,ID,Distribution Feeder,2025-03-05,,ERIS,Hydro,0.5,0.5,1.5,FERC,,,,,,,Idaho_Power
+748,,,2024-06-07 17:50:00,Active,FeS,Jerome,ID,Hunt Tertiary 13.8kV,2026-06-01,,ERIS,Energy Storage,20.0,20.0,20.0,FERC,Yes,,,,,,Idaho_Power
+749,,,2024-06-07 00:00:00,Active,FeS,Jerome,ID,Hunt Tertiary 13.8kV,2026-06-01,,ERIS,Energy Storage,20.0,20.0,20.0,FERC,Yes,,,,,,Idaho_Power
+750,,,2024-06-07 18:00:00,Active,FeS,Jerome,ID,Hunt Tertiary 34.5kV,2026-06-01,,ERIS,Energy Storage,20.0,20.0,20.0,FERC,Yes,,,,,,Idaho_Power
+751,,,2024-06-07 18:10:00,Active,FeS,Ada,ID,Canyon Creek 34.5kV Bus,2026-06-01,,ERIS,Energy Storage,20.0,20.0,20.0,FERC,Yes,,,,,,Idaho_Power

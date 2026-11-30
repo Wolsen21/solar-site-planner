@@ -1,0 +1,105 @@
+# Solar + Storage Site Planner (v1 draft)
+
+Draw a site on a satellite map, and the app screens it (acreage, slope, setbacks), lays out
+fixed-tilt or single-axis-tracker PV rows plus a BESS/substation pad, estimates production
+with P50/P75/P90/P99, finds the nearest substation / transmission line, runs a project-finance
+model, and exports:
+
+* **Excel finance model** with live formulas (blue = inputs). Covers capex, construction loan
+  with IDC, term debt sculpted to DSCR on P50 and P99, PPA vs merchant (with an editable
+  merchant price curve row), BESS tolling or arbitrage revenue, ITC (transfer or self-use) and
+  MACRS, annual cash flows, project and equity IRR. The P-case dropdown is on `Summary!B4`.
+* **CIM**: a one-page investment teaser plus a project overview, as a PDF and an editable Word file.
+* **Layout GeoJSON** (opens in Google Earth Pro / QGIS) and a project JSON.
+
+Example outputs are in `examples/`, for a ~890-acre demo site in Kings County, CA.
+
+## Run it
+
+You need Python 3.10+ (3.11–3.13 tested).
+
+```bash
+cd solar-site-planner
+python3 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+streamlit run app.py               # opens http://localhost:8501
+```
+
+Or double-click `run.command` (macOS) or `run.bat` (Windows). The first run sets up the venv.
+
+Optional: get a free NREL API key at <https://developer.nrel.gov/signup/>, then either
+`export NREL_API_KEY=...` before launching or paste it in the sidebar. Without a key, the app
+uses NREL's `DEMO_KEY`, which is rate limited to a few calls per hour. After that it falls back
+to an offline estimate.
+
+## Workflow
+
+1. Search an address or `lat, lon` in the sidebar, or use the 🔍 on the map. You can also
+   click **Load demo site**.
+2. Draw a polygon or rectangle with the map's draw tools, any shape. Drop a 📍 marker if you
+   want to pin the BESS/substation pad location.
+3. Set the layout, storage, production and interconnection inputs in the sidebar, then click
+   **Run analysis**.
+4. Review the Layout, Production, Interconnection and Finance tabs. Finance inputs update
+   live; re-run the analysis after changing layout or site inputs.
+5. On the **Exports** tab, build and download the Excel model, CIM PDF and CIM Word file.
+
+## Data sources
+
+| What | Source | Key? |
+|---|---|---|
+| Satellite / terrain basemaps | Esri World Imagery, Esri Hillshade, OpenTopoMap, OSM | no |
+| Geocoding | OSM Nominatim (and the map's built-in geocoder) | no |
+| Elevation / slope | AWS Terrain Tiles (Terrarium; USGS 3DEP/NED in the US) | no |
+| Solar production | NREL PVWatts v8 (NSRDB TMY), bifacial, backtracking for trackers | free key recommended |
+| Production fallback | Built-in table of ~75 US GHI reference points (approximate) | no |
+| Substations / lines | OSM via the Overpass API, then HIFLD transmission lines as a fallback | no |
+| Queue context | ISO/utility queue snapshots from `Wolsen21/QueueDashboard` (`data/queue/`) | no |
+
+## Key assumptions (also printed in the app, the Excel model and the CIM)
+
+* **P-values.** P-values are normal one-year values: Pxx = P50 × (1 − z·σ). Total σ is
+  √(IAV² + model²). The defaults are IAV 5% and model 3%, so σ ≈ 5.8%. The z-scores are
+  P75 0.674, P90 1.282 and P99 2.326. 10-year P90/P99 values are also shown.
+* **Layout.** Trackers run north-south in 1-in-portrait; fixed tilt runs east-west in
+  2-in-portrait. Pitch = collector width / GCR. A packing factor (default 88%) allows for roads
+  and pads. There is a 30 m perimeter setback. Slopes above the limit are excluded, and for
+  fixed tilt so are north-facing slopes above a lower limit. Trees are assumed cleared.
+  Wetlands, floodplain and parcel lines are **not** screened.
+* **BESS + substation pad.** The pad is ~0.012 ac/MWh plus 1.5 ac. It goes next to the POI,
+  or wherever you drop a marker.
+* **Interconnection.** The POI is the nearest mapped substation ≥ the minimum kV, or a line tap
+  if a line is less than half the distance. Distance is straight-line. Hosting capacity and
+  upgrade costs are not studied; the upgrade cost is a placeholder input.
+* **Finance.** All $ inputs are placeholder late-2026 market estimates, highlighted yellow
+  in Excel. Debt is the lesser of the P50 and P99 DSCR-sculpted amounts and the gearing cap.
+  The ITC is sold at the transfer price at COD, the depreciable basis is reduced by 50% of the
+  ITC, and depreciation is 5-yr MACRS. No DSRA, cash sweep, tax equity partnership flip or
+  terminal value yet.
+
+## Project layout
+
+```
+app.py                 Streamlit UI
+core/schema.py         shared project dict + default finance inputs + assumption notes
+core/terrain.py        terrain tiles -> DEM -> slope/aspect
+core/site.py           projection, buildable area, row layout, BESS pad
+core/resource.py       PVWatts + fallback + P-values
+core/interconnect.py   geocoding, Overpass/HIFLD grid search, queue context
+core/finance.py        Python finance model (mirrors the Excel model)
+core/excel_model.py    live-formula Excel workbook builder
+core/cim.py            CIM PDF / Word + site plan image
+tests/                 pytest suite (python -m pytest -q)
+data/queue/            interconnection queue snapshots
+examples/              sample Excel / CIM outputs
+```
+
+## Known limitations / next steps
+
+* No 3D rendering yet. The layout is drawn as 2D rows on the map.
+* Row layout is a scan-line fill with no road network, inverter blocks or string sizing.
+* Slope screening is 10–20 m DEM based. Get a survey before design.
+* Merchant prices are an input curve, not pulled from a market feed. A gridstatus / ISO LMP
+  hookup would be a natural next step.
+* Tax equity (partnership flip) is not modelled. Only transferability or self-use of the ITC.

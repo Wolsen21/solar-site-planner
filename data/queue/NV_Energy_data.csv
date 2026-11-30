@@ -1,0 +1,73 @@
+Queue ID,Queue Date,Capacity (MW),Interconnection Location,In-Service Date,Interconnection Service Requested ER or NR,Availability of any studies related to request,Generation Type,Status,County,State,ISO/RTO
+Company 227,2022-09-28,344.0,Bighorn 230 kV,2024-01-12,NR,Yes,BESS,In Study,Clark,NV,NV_Energy
+Company 229,2022-09-28,250.0,Equestrian 230 kV,2026-04-01,ER/NR,Yes,PV/BESS,In Study,Clark,NV,NV_Energy
+Company 236,2023-01-09,600.0,Sagebrush/Amargosa 230 kV,2026-12-01,ER/NR,No,PV/BESS,In Study,Nye,NV,NV_Energy
+Company 237,2023-01-09,250.0,Harry Allen 230 kV,2026-09-01,ER/NR,No,BESS,In Study,Clark,NV,NV_Energy
+Company 238,2023-01-19,1000.0,Sagebrush/Amargosa 525 kV,2028-09-01,ER/NR,No,PV/BESS,In Study,Nye,NV,NV_Energy
+Company 239,2023-01-26,500.0,Sagebrush/Amargosa 230 kV,2026-09-01,ER/NR,No,PV/BESS,In Study,Nye,NV,NV_Energy
+Company 241,2023-02-15,40.0,Highland 138 kV,2025-03-01,ER/NR,No,BESS,In Study,Clark,NV,NV_Energy
+Company 242,2023-03-13,350.0,Nevada Solar One 230 kV,2026-09-01,ER/NR,Yes,BESS,In Study,Clark,NV,NV_Energy
+Company 244,2023-03-16,308.0,Sagebrush/Amargosa 230 kV,2027-11-01,ER/NR,No,Wind,In Study,Nye,NV,NV_Energy
+Company 246,2023-03-22,400.0,Sagebrush/Amargosa 525 kV,2030-11-30,ER/NR,No,PV/BESS,In Study,Nye,NV,NV_Energy
+Company 247,2023-03-22,500.0,Sagebrush/Amargosa 525 kV,2027-03-01,ER/NR,No,PV/BESS,In Study,Nye,NV,NV_Energy
+Company 249,2023-03-28,250.0,Reid Gardner 230 kV,2026-06-01,ER/NR,Yes,PV/BESS,In Study,Clark,NV,NV_Energy
+Company 250,2023-03-28,500.0,Equestrian - Mead #2 230 kV,2028-10-30,NR,Yes,A-CAES,In Study,Clark,NV,NV_Energy
+Company 253,2023-06-01,169.0,Reid Gardner 230 kV,2029-05-01,ER/NR,Yes,PV/BESS,In Study,Clark,NV,NV_Energy
+Company 254,2023-09-25,600.0,Sagebrush/Amargosa 525 kV,2026-08-30,NR,No,PV/BESS,In Study,Nye,NV,NV_Energy
+Company 255,2023-09-25,600.0,Sagebrush/Amargosa 525 kV,2027-09-01,NR,No,PV/BESS,In Study,Nye,NV,NV_Energy
+Company 256,2023-09-25,500.0,Sagebrush/Amargosa 525 kV,2029-08-31,ER/NR,No,PV/BESS,In Study,Nye,NV,NV_Energy
+Company 257,2023-09-26,800.0,Crystal 500 kV,2026-01-01,ER/NR,Yes,BESS,In Study,Clark,NV,NV_Energy
+Company 258,2023-09-28,118.0,Saguaro 138 kV,2025-04-30,ER/NR,No,Gas/BESS,In Study,Clark,NV,NV_Energy
+Company 259,2023-09-29,500.0,Sagebrush/Amargosa 525 kV,2027-08-01,ER/NR,No,PV/BESS,In Study,Nye,NV,NV_Energy
+Company OE,2022-11-03,100.0,Izzenhood 120 kV,2026-03-31,ER/NR,Yes,PV/BESS,In Study,Humboldt,NV,NV_Energy
+Company OI,2023-01-09,380.0,Esmeralda 230 kV,2026-12-01,ER/NR,No,PV/BESS,In Study,Esmeralda,NV,NV_Energy
+Company OJ,2023-01-09,200.0,Esmeralda 230 kV,2026-12-01,ER/NR,No,PV/BESS,In Study,Esmeralda,NV,NV_Energy
+Company OK,2023-01-09,420.0,Esmeralda 230 kV,2026-12-01,ER/NR,No,PV/BESS,In Study,Esmeralda,NV,NV_Energy
+Company OL,2023-01-10,500.0,Esmeralda 230 kV,2028-10-15,ER/NR,No,PV/BESS,In Study,Esmeralda,NV,NV_Energy
+Company OM,2023-01-10,500.0,Esmeralda 230 kV,2028-10-15,ER/NR,No,PV/BESS,In Study,Esmeralda,NV,NV_Energy
+Company ON,2023-01-10,500.0,Esmeralda 230 kV,2028-10-15,ER/NR,No,PV/BESS,In Study,Esmeralda,NV,NV_Energy
+Company OO,2023-01-10,500.0,Esmeralda 230 kV,2028-10-15,ER/NR,No,BESS,In Study,Esmeralda,NV,NV_Energy
+Company OZ,2023-01-19,1000.0,Esmeralda 525 kV,2028-09-01,ER/NR,No,PV/BESS,In Study,Esmeralda,NV,NV_Energy
+Company PA,2023-01-26,500.0,Esmeralda 230 kV,2026-09-01,ER/NR,No,PV/BESS,In Study,Esmeralda,NV,NV_Energy
+Company PB,2023-01-26,1000.0,Esmeralda 525 kV,2026-09-01,ER/NR,No,PV/BESS,In Study,Esmeralda,NV,NV_Energy
+Company PC,2023-01-26,500.0,Lander 230 kV,2028-09-01,ER/NR,No,PV/BESS,In Study,Lander,NV,NV_Energy
+Company PI,2022-03-16,500.0,Valmy 345 kV,2029-01-01,ER/NR,Yes,PV/BESS,In Study,Humboldt,NV,NV_Energy
+Company PJ,2022-03-16,500.0,Valmy 345 kV,2029-01-01,ER/NR,Yes,BESS,In Study,Humboldt,NV,NV_Energy
+Company PK,2022-03-22,500.0,Esmeralda 525 kV,2027-03-01,ER/NR,No,PV/BESS,In Study,Esmeralda,NV,NV_Energy
+Company PL,2023-03-22,200.0,Eagke 120 kV,2025-11-01,ER/NR,Yes,Wind,In Study,Pershing,NV,NV_Energy
+Company PM,2023-03-23,1500.0,Esmeralda 525 kV,2027-10-29,ER/NR,No,PV/BESS,In Study,Esmeralda,NV,NV_Energy
+Company PN,2023-03-23,450.0,Valmy-Falcon 345 kV,2026-05-31,ER/NR,Yes,PV/BESS,In Study,Lander,NV,NV_Energy
+Company PO,2023-03-24,140.0,Machacek 230 kV,2025-09-15,NR,Yes,PV/BESS,In Study,Eureka,NV,NV_Energy
+Company PP,2023-03-27,350.0,Robinson Summit 500 kV,2025-09-15,NR,Yes,PV/BESS,In Study,Eureka,NV,NV_Energy
+Company PQ,2023-03-28,200.0,Esmeralda 230 kV,2026-12-31,ER/NR,No,PV/BESS,In Study,Esmeralda,NV,NV_Energy
+Company PR,2023-03-28,300.0,Esmeralda 230 kV,2026-12-31,ER/NR,No,PV/BESS,In Study,Esmeralda,NV,NV_Energy
+Company PS,2023-03-28,500.0,Esmeralda 230 kV,2027-04-30,ER/NR,No,PV/BESS,In Study,Esmeralda,NV,NV_Energy
+Company PT,2023-03-28,500.0,Esmeralda 230 kV,2028-10-31,ER/NR,No,PV/BESS,In Study,Esmeralda,NV,NV_Energy
+Company PU,2023-03-28,400.0,North Valmy 345 kV,2027-06-01,ER/NR,Yes,PV/BESS,In Study,Humboldt,NV,NV_Energy
+Company PV,2023-03-28,500.0,Falcon 345 kV,2028-12-30,NR,Yes,A-CAES,In Study,Eureka and Elko,NV,NV_Energy
+Company PW,2023-03-29,400.0,Esmeralda 525 kV,2028-06-01,ER/NR,No,PV/BESS,In Study,Esmeralda,NV,NV_Energy
+Company PX,2023-03-29,500.0,Esmeralda 230 kV,2028-03-01,ER/NR,No,PV/BESS,In Study,Esmeralda,NV,NV_Energy
+Company PY,2023-03-29,200.0,Gonder 230 kV,2027-06-15,ER/NR,Yes,PV/BESS,In Study,White Pine,NV,NV_Energy
+Company QA,2023-03-30,200.0,Lander 230 kV,2026-09-30,NR,No,PV/BESS,In Study,Lander,NV,NV_Energy
+Company QC,2023-03-23,200.0,Valmy-Tracy 345 kV,2026-01-15,ER/NR,Yes,PV/BESS,In Study,Pershing,NV,NV_Energy
+Company QD,2023-04-27,200.0,Robinson Summit 500 kV,,NR,Yes,PV/BESS,In Study,White Pine,NV,NV_Energy
+Company QE,2023-05-02,200.0,Fort Churchill 230 kV,,NR,Yes,PV/BESS,In Study,Lyon,NV,NV_Energy
+Company QF,2023-09-20,218.3,Valmy 345 kV,2026-11-18,ER/NR,No,Natural Gas,In Study,Humboldt,NV,NV_Energy
+Company QG,2023-09-20,218.3,Valmy 345 kV,2026-11-18,ER/NR,No,Natural Gas,In Study,Humboldt,NV,NV_Energy
+Company QH,2023-09-25,199.9,Gonder 345 kV,2026-01-01,ER/NR,No,BESS,In Study,White Pine,NV,NV_Energy
+Company QI,2023-09-25,959.5,Esmeralda 525 kV,2027-12-01,ER/NR,No,Wind/BESS,In Study,Esmeralda,NV,NV_Energy
+Company QJ,2023-09-27,35.0,#118 Eagle-Oreana 120 kV,2027-06-01,ER/NR,No,Geothermal,In Study,Churchill,NV,NV_Energy
+Company QK,2023-09-28,38.5,Wassuk 120 kV,2030-05-30,ER/NR,No,Geothermal,In Study,Lyon,NV,NV_Energy
+Company QL,2023-09-28,38.5,Buffalo Mountain 120 kV,2030-05-30,ER/NR,No,Geothermal,In Study,Pershing,NV,NV_Energy
+Company QM,2023-09-28,38.5,Bannock 120 kV,2028-05-30,ER/NR,No,Geothermal,In Study,Churchill,NV,NV_Energy
+Company QN,2023-09-28,38.5,Oreana 120 kV,2028-05-30,ER/NR,No,Geothermal,In Study,Pershing,NV,NV_Energy
+Company QP,2024-02-20,14.4,Silver Peak-Millers 55 kV,2028-03-01,ER,No,Geothermal,In Study,Esmeralda,NV,NV_Energy
+Company QQ,2024-03-21,500.0,Olinghouse 345 kV,2028-09-01,ER/NR,Yes,BESS,In Study,Washoe,NV,NV_Energy
+Company QS,2024-03-26,1500.0,Esmeralda 500 kV,2028-09-01,ER/NR,No,PV/BESS,In Study,Mineral,NV,NV_Energy
+Company QT,2024-03-26,150.0,Bordertown Substation 120 kV,2027-09-01,ER/NR,No,PV/BESS,In Study,"Washoe, NV; Sierra, CA",,NV_Energy
+Company QU,2024-03-26,150.0,Bordertown Substation 120 kV,2027-09-01,ER/NR,No,PV/BESS,In Study,"Washoe, NV; Sierra, CA",,NV_Energy
+Company QV,2024-03-28,1000.0,Granite 500 kV,2029-11-01,ER/NR,No,PV/BESS,In Study,Washoe,NV,NV_Energy
+Company QW,2024-03-28,100.0,Olinghouse 345 kV,2026-02-01,ER/NR,Yes,BESS,In Study,Washoe,NV,NV_Energy
+Company QX,2024-03-28,240.0,Lantern 345 kV,2028-11-15,ER/NR,Yes,PV/BESS,In Study,Churchill,NV,NV_Energy
+Company QY,2024-03-28,500.0,Veterans 500 kV,2028-11-15,ER/NR,No,PV/BESS,In Study,Churchill,NV,NV_Energy
+Company QZ,2024-05-17,10.0,#2220 Round Mountain 25kV,2028-03-01,ER,No,Geothermal,In Study,Nye,NV,NV_Energy

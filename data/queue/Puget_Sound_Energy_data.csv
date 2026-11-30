@@ -1,0 +1,157 @@
+Queue ID,Queue Date,Status,Service Type,Capacity (MW),Summer Capacity (MW),Winter Capacity (MW),Interconnection Location,In-Service Date,Generation Type,ISO/RTO,County,State
+138,2023-05-19,Feasibility Study,ERIS/NRIS,175.0,175.0,175.0,Black Diamond 115kV Substation,6/1/2025,BESS,Puget_Sound_Energy,King,WA
+137,2022-11-10,System Impact Study,ERIS/NRIS,150.0,150.0,150.0,Primary: Dodge Junction 230 kV Substation Alternate Phalen Gulch 230 kV Substation,4/28/2025,Solar,Puget_Sound_Energy,Columbia,WA
+136,2022-10-24,Withdrawn,ERIS/NRIS,150.0,150.0,150.0,"Lat = 47.321872
+            Long = -122.0073",12/31/2025,BESS,Puget_Sound_Energy,King,WA
+135,2022-10-14,System Impact Study,ERIS/NRIS,800.0,800.0,800.0,Colstrip 500 kV Substation,12/1/2025,Solar & BESS,Puget_Sound_Energy,Colstrip and Rosebud Counties,MT
+134,2022-08-31,Withdrawn,ERIS/NRIS,100.0,100.0,100.0,"47° 1'29.35""N, 122°57'18.26""W",12/31/2025,BESS,Puget_Sound_Energy,Thurston,WA
+133,2022-05-19,Facilities Study,NRIS,300.0,300.0,300.0,Dodge Junction 230 kV Substation,12/15/2025,Solar,Puget_Sound_Energy,Garfield,WA
+132,2022-05-19,Facilities Study,NRIS,127.0,127.0,127.0,Proposed new 115 kV substation  on either Tono – Blumaer or Tono – Prine lines,6/15/2025,BESS,Puget_Sound_Energy,Thurston,WA
+131,2022-02-23,Withdrawn,ERIS/NRIS,197.7755,197.7755,197.7755,Dodge Junction 230 kV Substation,10/31/2024,Wind,Puget_Sound_Energy,Garfield,WA
+130,2022-02-03,Withdrawn,ERIS/NRIS,140.0,140.0,140.0,Dodge Junction 230 kV Substation,9/30/2025,Wind,Puget_Sound_Energy,Garfield,WA
+129,2021-12-23,Facilities Study,NRIS,200.0,200.0,200.0,Foss Corner 115 kV,12/15/2023,BESS,Puget_Sound_Energy,Kitsap,WA
+128,2021-11-19,Facilities Study,ERIS,750.0,750.0,750.0,Proposed New 500kV Switchyard between Broadview and Townsemd,10/31/2026,Wind,Puget_Sound_Energy,Wheatland and Meagher,MT
+127,2021-11-04,Facilities Study,NRIS,100.0,100.0,100.0,Fredonia 115 kV Substation,12/1/2025,BESS,Puget_Sound_Energy,Skagit,WA
+126,2021-09-10,Withdrawn,ERIS/NRIS,140.0,140.0,140.0,"Dodge Junction
+            230 kV Substation",5/12/2025,Wind,Puget_Sound_Energy,Garfield,WA
+125,2021-08-31,Facilities Study,NRIS,170.0,170.0,170.0,"Tono 115 kV
+            Substation",4/1/2026,BESS,Puget_Sound_Energy,Lewis,WA
+124,2021-08-27,Draft LGIA,NRIS,85.0,85.0,85.0,"Frederickson 115 kV
+            Substation",9/25/2025,BESS,Puget_Sound_Energy,Pierce,WA
+123,2021-08-27,Draft LGIA,NRIS,150.0,150.0,150.0,"Phalen Gulch 230
+            kV Substation",12/31/2024,Solar + Storage,Puget_Sound_Energy,Garfield,WA
+122,2021-08-25,Withdrawn,NRIS,125.0,125.0,125.0,South Bremerton 115kV Substation,7/1/2024,BESS,Puget_Sound_Energy,Kitsap,WA
+121,2021-08-25,Draft LGIA,NRIS,125.0,125.0,125.0,Starwood 115 kV,7/1/2024,BESS,Puget_Sound_Energy,King,WA
+120,2021-08-25,Withdrawn,ERIS/NRIS,15.0,15.0,15.0,Blaine 115 kV Substation,7/1/2024,BESS,Puget_Sound_Energy,Whatcom,WA
+119,2021-08-25,Facilities Study,NRIS,150.0,150.0,150.0,Dodge Junction 230 kV Substation,3/31/2024,solar,Puget_Sound_Energy,Columbia,WA
+118,2021-08-25,Withdrawn,NRIS,100.0,100.0,100.0,Rochester 115 kV,9/1/2024,BESS,Puget_Sound_Energy,Thurston,WA
+117,2021-08-25,Withdrawn,ERIS/NRIS,150.0,150.0,150.0,Proposed new substation on Cascade-Rocky Reach 230 kV Line,9/20/2025,Solar & Storage,Puget_Sound_Energy,Kittitas,WA
+116,2021-08-25,Withdrawn,ERIS/NRIS,300.0,300.0,300.0,Proposed new substation on Cascade-Rocky Reach 230 kV Line,9/20/2025,Solar & Storage,Puget_Sound_Energy,Kittitas,WA
+115,2021-08-19,Draft LGIA,NRIS,140.0,140.0,140.0,"Dodge Junction
+            230 kV Substation",12/1/2025,BESS,Puget_Sound_Energy,Columbia,WA
+114,2021-07-27,Draft LGIA,NRIS,218.76,218.76,218.76,Alternate: Proposed new 115 kV substation along - South Bremerton – Bremerton 115 kV,12/1/2024,Simple-cycle,Puget_Sound_Energy,Kitsap,WA
+113,,Draft LGIA,ERIS,218.78,218.78,218.78,"Primary: Proposed new 115 kV substation between Tono, Blumaer, and Rochester substations",10/15/2025,Simple-cycle,Puget_Sound_Energy,Lewis,WA
+112,2021-06-23,Draft LGIA,NRIS,127.0,127.0,127.0,"Proposed new 115 kV substation between Tono, Blumaer, and Rochester substations",6/15/2025,BESS,Puget_Sound_Energy,Thurston,WA
+111,2021-06-23,Withdrawn,ERIS/NRIS,20.0,20.0,20.0,Foss Corner 115 kV,12/15/2023,BESS,Puget_Sound_Energy,Kitsap,WA
+110,2021-06-18,Draft LGIA,NRIS,150.0,150.0,150.0,Phalen Gulch 230 kV Substation,12/31/2024,Solar & Storage,Puget_Sound_Energy,Garfield,WA
+109,2021-05-27,Draft LGIA,NRIS,200.0,200.0,200.0,South Bremerton 115kV Substation,12/15/2023,BESS,Puget_Sound_Energy,Kitsap,WA
+108,2021-04-20,Withdrawn,ERIS/NRIS,200.0,200.0,200.0,Fredonia 115-kV Substation,6/1/2023,BESS,Puget_Sound_Energy,Skagit,WA
+107,2021-04-20,Withdrawn,ERIS/NRIS,200.0,200.0,200.0,White River 115-kV Substation,6/1/2023,BESS,Puget_Sound_Energy,Pierce,WA
+106,2021-04-20,Withdrawn,ERIS/NRIS,200.0,200.0,200.0,Tono 115-kV Substation,6/1/2023,BESS,Puget_Sound_Energy,Lewis,WA
+105,2021-04-20,Draft LGIA,ERIS,200.0,200.0,200.0,Sedro Wooley 230-kV Substation,6/1/2023,BESS,Puget_Sound_Energy,Skagit,WA
+104,2021-04-16,Withdrawn,ERIS/NRIS,200.0,200.0,200.0,Portal Way 115-kV Substation,6/1/2023,BESS,Puget_Sound_Energy,Whatcom,WA
+103,2021-04-15,Draft LGIA,NRIS,200.0,200.0,200.0,Sedro Wooley 230 kV Substation,1/6/2024,BESS,Puget_Sound_Energy,King,WA
+102,2021-04-15,Draft LGIA,NRIS,150.0,150.0,150.0,"St. Clair 230 kV Substation
+            Tono 115 kV",1/6/2024,BESS,Puget_Sound_Energy,Skagit,WA
+101,2021-04-15,Draft LGIA,NRIS,200.0,200.0,200.0,Berydale 230 kV Substation,1/6/2024,BESS,Puget_Sound_Energy,King,WA
+100,2021-04-15,Draft LGIA,NRIS,200.0,200.0,200.0,White River 115 kV Substation,1/6/2024,BESS,Puget_Sound_Energy,Pierce,WA
+99,2021-04-15,Draft LGIA,NRIS,250.0,250.0,250.0,Talbot Hill 230 kV Substation,6/1/2025,BESS,Puget_Sound_Energy,King,WA
+98,2021-03-19,Draft LGIA,NRIS,200.0,200.0,200.0,White River 230kV,12/15/2023,Battery/Inverter,Puget_Sound_Energy,Pierce,WA
+97,2021-01-20,LGIA,ERIS,300.0,300.0,300.0,Colstrip Substation 500kV,12/31/2024,Wind,Puget_Sound_Energy,Rosebud & Treasure Counties,MT
+96,2021-01-20,LGIA,ERIS,300.0,300.0,300.0,Colstrip Substation 500kV,12/31/2024,Wind,Puget_Sound_Energy,Rosebud,MT
+95,2021-01-20,LGIA,ERIS,300.0,300.0,300.0,Colstrip Substation 500kV,12/31/2024,Solar,Puget_Sound_Energy,Rosebud,MT
+94,2021-01-22,Facilities Study,ERIS,326.25,326.25,326.25,Proposed New 500kV Subsation between Broadview and Townsend,12/31/2024,Wind,Puget_Sound_Energy,Meagher,MT
+"93
+            (Merchant)",2020-12-22,Withdrawn,ERIS,63.0,63.0,63.0,Shannon Substation,7/1/2022,Hydro,Puget_Sound_Energy,Skagit,WA
+92,2020-12-17,In-Service/SGIA,,6.5,6.5,6.5,Snoqualmie Switching Station,,Hydro,Puget_Sound_Energy,King,WA
+91,2020-12-17,In-Service/SGIA,,6.5,6.5,6.5,Snoqualmie Switching Station,,Hydro,Puget_Sound_Energy,King,WA
+90,,Withdrawn During Application Phase,,,,,,,,Puget_Sound_Energy,,
+89,2020-08-19,Withdrawn,ERIS,100.0,100.0,100.0,Airport 115-kV Substation,12/31/2023,Storage,Puget_Sound_Energy,Thurston,WA
+88,2020-07-31,LGIA,ERIS,750.0,750.0,750.0,Proposed New Substation,10/31/2026,Wind,Puget_Sound_Energy,Wheatland & Meagher Counties,MT
+87,2020-07-24,Draft LGIA,NRIS,100.0,100.0,100.0,Fredonia 115-kV Substation,11/30/2023,Storage,Puget_Sound_Energy,Skagit,WA
+86,2020-07-24,Draft LGIA,NRIS,100.0,100.0,100.0,Portal Way 115-kV Substation,11/30/2023,Storage,Puget_Sound_Energy,Whatcom,WA
+85,,Withdrawn During Application Phase,,,,,,,,Puget_Sound_Energy,,
+84,,Withdrawn During Application Phase,,,,,,,,Puget_Sound_Energy,,
+83,2020-07-17,LGIA,NRIS/ERIS,500.0,500.0,500.0,Broadview Subsation,12/31/2023,"Storage, Wind, and Solar",Puget_Sound_Energy,Yellowstone,MT
+82,2020-05-19,Withdrawn,ERIS/NRIS,100.0,100.0,100.0,Yelm Substation,12/31/2022,Storage,Puget_Sound_Energy,Thurston,WA
+81,2020-04-27,Draft LGIA,ERIS,100.0,100.0,100.0,Fredrickson Plant 115kV Substation,4/1/2023,Storage,Puget_Sound_Energy,Pierce,WA
+80,,Withdrawn during application phase,,,,,,,,Puget_Sound_Energy,,
+79,2019-10-22,Active. See NorthWestern Energy's Queue,ERIS/NRIS,,,,Colstrip 500 kV Substation,9/1/2024,Wind & Storage,Puget_Sound_Energy,Rosebud,MT
+78,,Withdrawn during application phase,,,,,,,,Puget_Sound_Energy,,
+77,,Withdrawn During Application Phase,,,,,,,,Puget_Sound_Energy,,
+76,2019-09-09,LGIA,ERIS,100.0,100.0,100.0,Christopher 115 kV Substation,8/13/2025,Storage,Puget_Sound_Energy,King,WA
+75,2019-09-09,LGIA,Withdrawn,250.0,250.0,250.0,Proposed New Substation,10/31/2022,Solar,Puget_Sound_Energy,Douglas,WA
+"74
+            Affiliate: sPower",2019-07-18,Withdrawn,ERIS,160.0,160.0,160.0,White River-Rocky Reach 230 kV Line,9/1/2023,Solar & Storage,Puget_Sound_Energy,Douglas,WA
+73,2019-06-19,LGIA,ERIS,400.0,400.0,400.0,Colstrip 500 kV Substation,12/1/2022,Wind,Puget_Sound_Energy,Rosebud & Carter,MT
+72,2019-06-17,LGIA,ERIS,600.0,600.0,600.0,Colstrip 500 kV Substation,12/1/2022,Wind,Puget_Sound_Energy,Rosebud & Carter,MT
+71,2019-03-28,LGIA,ERIS,300.15,300.15,300.15,Colstrip 500 kV Line,11/1/2027,Wind,Puget_Sound_Energy,Meagher & Wheatland Counties,MT
+70,2019-02-14,LGIA,ERIS/NRIS,634.8,634.8,634.8,Proposed new 500kV substation between Broadview and Townsend,9/1/2027,Wind,Puget_Sound_Energy,Wheatland,MT
+69,2018-09-20,Withdrawn,ERIS/NRIS,46.68,46.68,46.68,Texaco West Substation,5/24/2019,CT,Puget_Sound_Energy,Skagit,WA
+68,2018-09-20,Withdrawn,ERIS/NRIS,46.68,46.68,46.68,Texaco West Substation,7/26/2019,CT,Puget_Sound_Energy,Skagit,WA
+67,2018-09-14,Withdrawn,ERIS/NRIS,80.0,80.0,80.0,Cascade - Rocky Reach 230kV Line,12/31/2020,Solar,Puget_Sound_Energy,Kittitas,WA
+66,2018-08-27,LGIA,ERIS,750.0,750.0,750.0,Colstrip Substation 500 kV,9/1/2021,Wind,Puget_Sound_Energy,Rosebud,MT
+65,2018-08-27,LGIA,ERIS,750.0,750.0,750.0,Colstrip Substation 500 kV,9/1/2021,Wind,Puget_Sound_Energy,Rosebud,MT
+64,2018-08-22,Withdrawn,NRIS/ERIS,46.68,46.68,46.68,Texaco West Substation,10/1/2018,CT,Puget_Sound_Energy,Skagit,WA
+63,2018-08-16,Withdrawn,NRIS/ERIS,105.4,105.4,105.4,Longmire/Yelm/    Blumaer Substation,10/31/2022,Solar,Puget_Sound_Energy,Thurston,WA
+62,2018-08-16,Withdrawn,NRIS/ERIS,40.0,40.0,40.0,Yelm Substation,12/31/2020,Storage,Puget_Sound_Energy,Thurston,WA
+61,2018-08-15,Withdrawn,NRIS/ERIS,200.0,200.0,200.0,South Bremerton 115kV Substation,9/30/2022,Storage,Puget_Sound_Energy,Kitsap,WA
+60,2018-08-15,LGIA,ERIS,200.0,200.0,200.0,Fredrickson Plant 115kV Substation,12/31/2025,Storage,Puget_Sound_Energy,Pierce,WA
+59,2018-08-02,Withdrawn,NRIS/ERIS,150.0,150.0,150.0,Alderton 230kV Substation,9/1/2022,Storage,Puget_Sound_Energy,Pierce,WA
+58,2018-01-22,Withdrawan,NRIS/ERIS,176.0,176.0,176.0,Cascade - Rocky Reach 230kV Line,12/31/2020,Solar,Puget_Sound_Energy,Douglas,WA
+57,2018-01-09,Withdrawn,NRIS,35.0,35.0,35.0,Cascade - Rocky Reach 230kV Line,4/9/2020,Solar,Puget_Sound_Energy,Kittitas,WA
+56,2018-01-08,LGIA,ERIS,100.6,100.6,100.6,Cascade - Rocky Reach 230kV Line,12/31/2023,Solar,Puget_Sound_Energy,Douglas,Douglas County
+55,2018-01-08,LGIA,ERIS,100.6,100.6,100.6,Cascade - Rocky Reach 230kV Line,12/31/2023,Solar,Puget_Sound_Energy,Douglas,Douglas County
+54,2017-12-27,LGIA,NRIS,198.8,198.8,198.8,Olympia Substation,6/1/2026,Gas Turbine/Combined Cycle,Puget_Sound_Energy,Grays Harbor,WA
+53,2017-10-17,Withdrawn,ERIS/NRIS,180.0,180.0,180.0,Tono-Olympia 115kV Line,10/31/2019,Solar,Puget_Sound_Energy,Thurston county,WA
+52,2017-10-16,Draft LGIA,ERIS,20.0,20.0,20.0,Cascade-Rocky Reach 230 kV Line,12/31/2025,Wind,Puget_Sound_Energy,Kittitas,WA
+51,2017-09-13,LGIA,ERIS,79.2,79.2,79.2,Cascade-Rocky Reach 230 kV Line,12/31/2024,Solar,Puget_Sound_Energy,Kittitas,WA
+50,2017-06-26,Withdrawn,ERIS/NRIS,17.25,17.25,17.25,Tono Substation,12/31/2018,Wind,Puget_Sound_Energy,Lewis and Thurston Counties,WA
+49,2017-04-25,Draft LGIA,ERIS,100.0,100.0,100.0,Wind Ridge 230kV Substation,12/31/2023,Solar,Puget_Sound_Energy,Kittitas,WA
+48,2017-01-26,LGIA,NR/ER (ERIS only for PSEI),300.0,300.0,300.0,Broadview Subsation,12/31/2021,Solar,Puget_Sound_Energy,Yellowstone,MT
+47,2016-11-30,LGIA,ER,450.0,450.0,450.0,Colstrip Transmission System - 3 mi. west of Martinsdale,2/1/2023,Hydro Pumped Storage,Puget_Sound_Energy,Meagher,MT
+46,2016-01-19,LGIA,NRIS,136.8,136.8,136.8,Tono Substation,"Initial: 12/31/2017
+            Revised: 12/27/2019",Wind,Puget_Sound_Energy,Lewis & Thurston Counties,WA
+45,2015-10-29,Draft LGIA,ERIS,80.0,80.0,80.0,Cascade - Rocky Reach 230 kV Line,12/31/2025,Wind,Puget_Sound_Energy,Kittitas,WA
+44,2015-12-29,LGIA/In-Service,ERIS,750.0,750.0,750.0,Colstrip 500kV Substation,10/1/2021,Wind,Puget_Sound_Energy,Rosebud,MT**
+"43
+            (PSE Merchant)",2015-06-09,Withdrawn,,,,,Glacier 12,12/1/2015,Battery/Inverter,Puget_Sound_Energy,Whatcom,WA
+42,2015-05-14,Withdrawn,Both,150.0,150.0,150.0,Tono Substation,12/31/2017,Wind,Puget_Sound_Energy,Lewis,WA
+"41
+            (PSE Merchant)",2015-01-12,Withdrawn,,2.0,2.0,2.0,Glacier 12,12/1/2015,Battery/Inverter,Puget_Sound_Energy,Whatcom,WA
+40,2014-12-29,Withdrawn,ER,600.0,600.0,600.0,Colstrip Transmission System,6/1/2019,Pumped Storage,Puget_Sound_Energy,Meagher,MT
+39,2014-07-22,SGIA /Terminated,,,,,Murden Cove 16,8/1/2015,Battery/Inverter,Puget_Sound_Energy,Kitsap,WA
+38,2013-07-23,Withdrawn,Both,300.9,300.9,300.9,Colstrip Substation,12/1/2016,Wind,Puget_Sound_Energy,Rosebud and Custer,MT**
+37,2012-08-28,LGIA / In Service Accepted,NR,40.0,40.0,20.0,Terrell Substation,11/1/2012,CT,Puget_Sound_Energy,Skagit,WA
+36,2011-11-08,Feasibility Study/Withdrawn,Both,323.0,323.0,323.0,Sedro-Bothell-Horse Ranch or Sedro-Horse Ranch 230 kV Line,12/1/2015,CT,Puget_Sound_Energy,Snohomish,WA
+"35
+            (PSE Merchant)",2011-09-06,LGIA / In Service Accepted,NR,30.4,30.4,30.4,Baker River Switching Station,4/1/2013,Hydro,Puget_Sound_Energy,Skagit,WA
+34,2011-07-01,SGIA /In Service Accepted,ERIS,6.0,6.0,6.0,Snoqualmie Switching Station,11/1/2016,Hydro,Puget_Sound_Energy,King,WA
+33,2011-07-01,SGIA /In Service Accepted,ERIS,6.0,6.0,6.0,Snoqualmie Switching Station,11/1/2016,Hydro,Puget_Sound_Energy,King,WA
+32,2011-04-20,Withdrawn,Both,176.4,176.4,176.4,Cascade-Rocky Reach 230 kV Line,9/1/2014,Wind,Puget_Sound_Energy,Kiittitas,WA
+"31
+            (PSE Merchant)",2011-02-14,LGIA / In Service Accepted,NR,8.3,8.3,8.3,Snoqualmie Switching Station,3/5/2013 - Plant 1   12/11/2102 - Plant 2,Hydro,Puget_Sound_Energy,King,WA
+"30
+            (PSE Merchant)",2011-02-01,Withdrawn,NR,205.0,205.0,232.0,Fredonia Substation,12/1/2014,Gas Turbine,Puget_Sound_Energy,Skagit,WA
+29,,Withdrawn,NR,,,,Baker River Switching Station,1/1/2013,Hydro,Puget_Sound_Energy,Skagit,WA
+28,2010-11-10,Withdrawn,NR,225.0,225.0,206.0,Fredonia Substation,12/1/2014,Gas Turbine,Puget_Sound_Energy,Skagit,WA
+27,2010-08-19,Withdrawn,,10.0,10.0,10.0,Snoqualmie Switch,3/1/2013,Hydro,Puget_Sound_Energy,King,WA
+26,2010-06-04,Withdrawn,,5.0,5.0,5.0,Snoqualmie Sub,2016,Hydro,Puget_Sound_Energy,King,WA
+25,2010-06-04,Withdrawn,,5.0,5.0,5.0,Snoqualmie Sub,2016,Hydro,Puget_Sound_Energy,King,WA
+24,2010-05-14,Withdrawn,Both,25.0,25.0,25.0,Port Townsend #1 115kV Line,7/15/2012,Biomass,Puget_Sound_Energy,Jefferson,WA
+23,2010-04-13,Withdrawn,NR,346.0,346.0,367.0,Fredonia Substation,12/1/2013 and 12/1/2017,Gas turbine/combined cycle,Puget_Sound_Energy,Skagit,WA
+22,2010-03-16,Withdrawn,Both,252.0,252.0,302.0,Beverly Park Substation,11/1/2012,Gas turbine,Puget_Sound_Energy,Snohomish,WA
+21,2010-02-02,Withdrawn,NR,200.0,200.0,200.0,Fredonia Substation,6/1/2013,Gas turbine,Puget_Sound_Energy,Skagit,WA
+20,2010-01-06,Withdrawn,Both,340.0,340.0,340.0,Frederickson Substation,6/1/2014,Combined Cycle,Puget_Sound_Energy,Pierce,WA
+19,2008-09-16,Facilities Study/Issuance of LGIA,ER,200.0,200.0,200.0,"Broadview-Townsend 500 kV line near Ringling, MT",12/31/2013,Wind,Puget_Sound_Energy,Wheatland,MT
+18,2008-08-12,In Sevice Accepted,,,,,Lynden distribution feeder (LYN-23),2009,Biomass,Puget_Sound_Energy,Whatcom,WA
+17,2008-06-26,In Service Accepted,NR,12.0,12.0,12.0,Wind Ridge 230kV Substation,late 2009,Wind,Puget_Sound_Energy,Kittitas,WA
+16,2008-06-06,Withdrawn,,9.0,9.0,9.0,Wild Horse-Wind Ridge 230kV Line/Wind Ridge,11/22/2009,Wind,Puget_Sound_Energy,Kittitas,WA
+15,2008-03-24,Accepted,,,,,Peths Corner distribution feeder (PET-16),10/1/2008,Biomass,Puget_Sound_Energy,Skagit,WA
+14,2008-03-10,Withdrawn,ER,190.0,190.0,190.0,Cascade-Rocky Reach 230 kV Line,12/1/2009,Wind,Puget_Sound_Energy,Kittitas,WA
+13,2007-09-26,LGIA,Both,103.5,103.5,103.5,Wild Horse-Wind Ridge 230kV Line/Wind Ridge,11/30/2008,Wind,Puget_Sound_Energy,Kittitas,WA
+12,2007-06-25,Withdrawn,Both,150.0,150.0,150.0,Wild Horse-Wind Ridge 230kV Line/Wind Ridge,9/30/2008,Wind,Puget_Sound_Energy,Kittitas,WA
+11,2007-06-15,Withdrawn,Both,108.0,108.0,108.0,Cascade-Rocky Reach 230 kV Line,12/1/2008,Wind,Puget_Sound_Energy,Kittitas,WA
+10,2007-06-08,In Service Accepted,NR,85.0,85.0,85.0,Baker River Switching Station,2007,Hydro,Puget_Sound_Energy,Skagit,WA
+9,2006-04-01,Customer withdrew,NR,610.0,610.0,610.0,Near PSE Arco Substation,4/1/2008,Combustion Turbine,Puget_Sound_Energy,Whatcom,WA
+8,2006-01-13,Customer withdrew,Both,287.0,287.0,309.0,Frederickson Substation,8/1/2009,Combustion Turbine,Puget_Sound_Energy,Pierce,WA
+7,2005-12-21,Customer withdrew,NR,102.0,102.0,102.0,Deringer Substation,7/30/2007,Combustion Turbine,Puget_Sound_Energy,Pierce,WA
+6,2005-11-16,Customer Withdrew,Both,100.0,100.0,100.0,IP Line,12/31/2007,Wind,Puget_Sound_Energy,Kittitas,WA
+5,2005-10-17,In Service Accepted,Both,65.0,65.0,65.0,IP Line,10/15/2007,Wind,Puget_Sound_Energy,Kittitas,WA
+4,2006-07-19,In Service Accepted,NR,31.0,31.0,31.0,Near PSE Fredonia Substation,12/31/2006,Biomass,Puget_Sound_Energy,Skagit,WA
+3,2005-05-23,Customer withdrew,ER,27.0,27.0,27.0,Under Review,10/1/2007,LF Gas,Puget_Sound_Energy,King,WA
+2,2005-01-15,In Service Accepted,ER,40.0,40.0,40.0,IP Line,10/1/2005,Wind,Puget_Sound_Energy,Kittitas,WA
+1,2004-08-24,Customer Withdrew,,5.5,5.5,5.5,Sumas-Bellingham 115 kV,6/1/2006,Heat Recovery,Puget_Sound_Energy,Whatcom,WA
+2 Pre Jan 2004,2003-02-05,Withdrawn,,182.0,182.0,182.0,Cascade-Rocky Reach 230 kV Line,11/14/2004,Wind,Puget_Sound_Energy,Kittitas,Kittitas County
+1 Pre Jan 2004,2003-02-05,Accepted,,200.0,200.0,200.0,IP Line,11/14/2004,Wind,Puget_Sound_Energy,Kittitas,Kittitas County
+3 Pre Jan 2004,2003-08-19,Withdrawn,,180.0,180.0,180.0,Cascade-Rocky Reach 230 kV Line,11/15/2004,Wind,Puget_Sound_Energy,Kittitas,Kittitas County

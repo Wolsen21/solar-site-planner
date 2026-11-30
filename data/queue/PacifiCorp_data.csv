@@ -1,0 +1,683 @@
+Queue ID,Cluster,Cluster Area,Queue Date,Status,Interconnecting Entity,Service Type,Application Rules,Summer Capacity (MW),Capacity (MW),Winter Capacity (MW),County,State,Region,Interconnection Location,Queue Date 2,Commercial Operation Date,Generation Type,Facilities Study,Schedule Deviation,ISO/RTO
+TCS-01,Transition  Cluster,CA4,2016-12-08,Withdrawn,,NR,LGI,525.0,525.0,525.0,Utah,UT,PACE,Clover-Oquirrh  transmission line,12/1/2018,,Solar &  Battery Storage,,,PacifiCorp
+TCS-02,Transition  Cluster,CA4,2017-04-12,Withdrawn,,NR,LGI,77.5,77.5,77.5,Iron,UT,PACE,Three Peaks  substation,12/1/2023,,Solar &  Battery Storage,,,PacifiCorp
+TCS-03,Transition  Cluster,CA4,2017-04-12,Withdrawn,,NR,LGI,77.5,77.5,77.5,Iron,UT,PACE,West Cedar  substation,12/1/2023,,Solar &  Battery Storage,,,PacifiCorp
+TCS-04,Transition  Cluster,,2017-05-22,Withdrawn,,NR,SGI,15.32,15.32,15.32,Carbon,WY,PACE,Freezeout  substation,11/1/2020,,Wind,,,PacifiCorp
+TCS-05,Transition  Cluster,CA4,2017-06-23,Withdrawn,,ER,LGI,201.6,201.6,201.6,Juab,UT,PACE,Clover substation,12/31/2023,,Solar &  Battery Storage,,,PacifiCorp
+TCS-06,Transition  Cluster,CA1,2017-09-20,Withdrawn,"Fresh Air Energy  II, LLC",NR,LGI,80.0,80.0,80.0,Fremont,WY,PACE,Mustang - Spence  transmission line,12/1/2019,5/3/2027,Solar &  Battery Storage,Available,,PacifiCorp
+TCS-07,Transition  Cluster,CA4,2017-10-20,Withdrawn,,NR,UGI,20.0,20.0,20.0,Juab,UT,PACE,Nebo-Vickers-Scipio  line,10/1/2022,,Solar,,,PacifiCorp
+TCS-08,Transition  Cluster,CA4,2017-11-16,Withdrawn,,ER,LGI,100.8,100.8,100.8,Juab,UT,PACE,Clover substation,12/31/2023,,Solar,,,PacifiCorp
+TCS-09,Transition  Cluster,CA4,2017-11-30,In Progress,"Longroad  Development Company, LLC",ER,LGI,300.0,300.0,300.0,Utah,UT,PACE,Camp  Williams-Mona #1 line,11/30/2023,12/12/2025,Solar &  Battery Storage,Available,,PacifiCorp
+TCS-10,Transition  Cluster,CA2,2018-03-16,Withdrawn,,NR,LGI,32.75,32.75,32.75,Box Elder,UT,PACE,Promontory  Substation,11/1/2023,,Solar,,,PacifiCorp
+TCS-11,Transition  Cluster,CA5,2018-09-13,Withdrawn,,NR,LGI,462.0,462.0,462.0,Butte,ID,PACE,Antelope  substation,9/1/2029,,Nuclear,Available,,PacifiCorp
+TCS-12,Transition  Cluster,CA6,2018-09-17,Withdrawn,"Galehead Resource  Development, LLC",ER,WGI,3.0,3.0,3.0,Yakima,WA,PACW,Circuit 5Y690 out  of White Swan substation,12/30/2021,,Solar,Available,,PacifiCorp
+TCS-13,Transition  Cluster,CA6,2018-09-17,Withdrawn,"Galehead Resource  Development, LLC",NR,SGI,5.0,5.0,5.0,Yakima,WA,PACW,Circuit 5Y690 out  of White Swan substation,12/30/2021,,Solar,Available,,PacifiCorp
+TCS-14,Transition  Cluster,CA6,2018-10-05,In Progress,"OneEnergy  Development, LLC",NR,SGI,2.99,2.99,2.99,Yakima,WA,PACW,Circuit 5Y312  out of Sunnyside substation,12/31/2020,12/31/2025,Solar,Available,,PacifiCorp
+TCS-15,Transition  Cluster,CA6,2018-10-05,In Progress,"OneEnergy  Development, LLC",NR,SGI,2.0,2.0,2.0,Yakima,WA,PACW,Circuit 5Y312  out of Sunnyside substation,12/31/2020,1/26/2024,Solar,Available,,PacifiCorp
+TCS-16,Transition  Cluster,CA2,2018-10-23,Withdrawn,,NR,LGI,80.0,80.0,80.0,Lincoln,WY,PACE,Naughton –  Treasureton transmission line,12/31/2023,,Solar,,,PacifiCorp
+TCS-17,Transition  Cluster,CA2,2018-11-05,Withdrawn,,NR,LGI,80.0,80.0,80.0,Rich,UT,PACE,Birch  Creek-Railroad transmission,12/31/2023,,Solar &  Battery Storage,,,PacifiCorp
+TCS-18,Transition  Cluster,,2018-11-05,Withdrawn,,NR,SGI,2.99,2.99,2.99,Yakima,WA,PACW,Circuit 5Y441 out  of Hopland substation,12/31/2020,,Solar,,,PacifiCorp
+TCS-19,Transition  Cluster,CA2,2018-11-13,Withdrawn,,NR,LGI,80.0,80.0,80.0,Sublette,WY,PACE,Chimney Butte  substation,10/1/2023,,Solar,,,PacifiCorp
+TCS-20,Transition  Cluster,CA9B,2018-11-26,Withdrawn,,NR/ER,LGI,50.0,50.0,50.0,Lake,OR,PACW,Bullard  substation,12/20/2023,,Solar &  Battery Storage,,,PacifiCorp
+TCS-21,Transition  Cluster,CA4,2018-12-06,Withdrawn,,NR,LGI,200.0,200.0,200.0,Millard,UT,PACE,Pavant substation,12/31/2023,,Solar &  Battery Storage,,,PacifiCorp
+TCS-22,Transition  Cluster,CA2,2018-12-13,Withdrawn,,NR,LGI,80.0,80.0,80.0,Rich,UT,PACE,Birch  Creek-Railroad transmission line,12/31/2022,,Solar &  Battery Storage,,,PacifiCorp
+TCS-23,Transition  Cluster,CA2,2018-12-13,Withdrawn,,NR,LGI,50.0,50.0,50.0,Sweetwater,WY,PACE,Raven substation,12/31/2022,,Solar &  Battery Storage,,,PacifiCorp
+TCS-24,Transition  Cluster,,2018-12-28,Withdrawn,,NR,SGI,3.9,3.9,3.9,Box Elder,UT,PACE,Cutler-El Monte  Vulcraft Tap transmission line,2/1/2019,,Solar,,,PacifiCorp
+TCS-25,Transition  Cluster,CA4,2019-01-16,Withdrawn,,NR/ER,LGI,30.0,30.0,30.0,Iron,UT,PACE,West Cedar-Red  Butte transmission line,12/31/2022,TBD,Solar,,,PacifiCorp
+TCS-26,Transition  Cluster,CA2,2019-02-25,Withdrawn,,NR,LGI,50.0,50.0,50.0,Uinta,WY,PACE,Croydon –  Railroad transmission line,12/31/2022,,Solar &  Battery Storage,,,PacifiCorp
+TCS-27,Transition  Cluster,CA3,2019-02-26,Withdrawn,"Inland Port  Renewable Energy, LLC",NR,LGI,60.0,60.0,60.0,Salt Lake,UT,PACE,Terminal-Prison  transmission line,12/31/2021,4/16/2025,Solar &  Battery Storage,Available,,PacifiCorp
+TCS-28,Transition  Cluster,CA9A,2019-03-11,In Progress,"Trailblazer  Solar, LLC",NR,OGI,2.99,2.99,2.99,Jackson,OR,PACW,Circuit 5R110  out of the Vilas Road substation,7/15/2021,6/4/2025,Solar,Available,,PacifiCorp
+TCS-29,Transition  Cluster,,2019-03-29,Withdrawn,,NR,UGI,3.0,3.0,3.0,Box Elder,UT,PACE,Circuit SNO12 out  of Snowville substation,12/31/2021,,Solar,,,PacifiCorp
+TCS-30,Transition  Cluster,CA9B,2019-04-08,Withdrawn,"OM Power 1, LLC",NR,OGI,10.0,10.0,10.0,Klamath,OR,PACW,Klamath  Falls-Fishhole transmission line,6/1/2021,12/1/2025,Geothermal,Available,,PacifiCorp
+TCS-31,Transition  Cluster,CA2,2019-04-08,Withdrawn,,NR,LGI,30.0,30.0,30.0,Uinta,WY,PACE,Croydon –  Railroad transmission line,12/31/2022,,Solar &  Battery Storage,,,PacifiCorp
+TCS-32,Transition  Cluster,,2019-04-30,Withdrawn,,NR,UGI,3.0,3.0,3.0,Box Elder,UT,PACE,Circuit BSH11 out  of Bush substation,12/31/2021,,Solar,,,PacifiCorp
+TCS-33,Transition  Cluster,CA5,2019-06-14,Withdrawn,,NR,LGI,45.0,45.0,45.0,Bonneville,ID,PACE,Sand Creek  substation,10/21/2021,,Solar,,,PacifiCorp
+TCS-34,Transition  Cluster,,2019-06-14,Withdrawn,,NR,LGI,50.4,50.4,50.4,Bonneville,ID,PACE,Sand Creek  substation,10/1/2020,,Wind,,,PacifiCorp
+TCS-35,Transition  Cluster,,2019-06-15,Withdrawn,,NR,UGI,1.0,1.0,1.0,Box Elder,UT,PACE,Circuit BLU11 out  of the Blue Creek substation,12/31/2021,,Solar,,,PacifiCorp
+TCS-36,Transition  Cluster,,2019-06-15,Withdrawn,,NR,UGI,2.999,2.999,2.999,Box Elder,UT,PACE,Circuit RSH13 out  of the Gold Rush substation,12/31/2021,,Solar,,,PacifiCorp
+TCS-37,Transition  Cluster,CA9A,2019-06-25,Withdrawn,,NR,OGI,2.99,2.99,2.99,Jackson,OR,PACW,Circuit 5R55 out  of Oak Knoll substation,12/31/2020,,Solar,,,PacifiCorp
+TCS-38,Transition  Cluster,CA10,2019-07-11,In Progress,Oregon State  University,NR,OGI,0.3,0.3,0.3,Benton,OR,PACW,Circuit 4M182  out of Hillview substation,9/1/2021,6/14/2024,Solar,Available,,PacifiCorp
+TCS-39,Transition  Cluster,CA10,2019-07-11,In Progress,Oregon State  University,NR,OGI,0.15,0.15,0.15,Benton,OR,PACW,Circuit 4M182  out of Hillview substation,9/1/2021,6/14/2024,Solar,Available,,PacifiCorp
+TCS-40,Transition  Cluster,CA10,2019-07-11,In Progress,Oregon State  University,NR,OGI,0.8,0.8,0.8,Benton,OR,PACW,Circuit 4M182  out of Hillview substation,9/1/2021,6/14/2024,Solar,Available,,PacifiCorp
+TCS-41,Transition  Cluster,CA4,2019-09-09,In Progress,"Intermountain  Renewable Power, LLC",NR/ER,LGI,31.1,31.1,31.1,Beaver,UT,PACE,South Milford  substation,12/31/2021,5/15/2026,Geothermal,Available,,PacifiCorp
+TCS-42,Transition  Cluster,CA9B,2019-09-17,Withdrawn,,NR,LGI,60.0,60.0,60.0,Modoc,CA,PACW,Clear Lake  substation,12/31/2023,,Solar &  Battery Storage,,,PacifiCorp
+TCS-43,Transition  Cluster,CA8,2019-09-19,In Progress,Three Springs  Interconnection A LLC,NR,OLGI,40.0,40.0,40.0,Crook,OR,PACW,Stearns Butte  substation,12/30/2022,6/30/2027,Solar &  Battery Storage,Available,,PacifiCorp
+TCS-44,Transition  Cluster,CA8,2019-09-19,In Progress,Three Springs  Interconnection B LLC,NR,OLGI,80.0,80.0,80.0,Crook,OR,PACW,Ponderosa  substation,12/30/2022,12/31/2027,Solar &  Battery Storage,Available,,PacifiCorp
+TCS-45,Transition  Cluster,CA8,2019-09-19,In Progress,Three Springs  Interconnection C LLC,NR,OLGI,40.0,40.0,40.0,Crook,OR,PACW,Baldwin  Road-Ponderosa transmission line,5/30/2023,6/30/2028,Solar &  Battery Storage,Available,,PacifiCorp
+TCS-46,Transition  Cluster,CA8,2019-09-19,Withdrawn,,NR,OLGI,80.0,80.0,80.0,Crook,OR,PACW,Baldwin  Road-Ponderosa transmission line,5/30/2024,,Solar &  Battery Storage,,,PacifiCorp
+TCS-47,Transition  Cluster,CA5,2019-10-10,Withdrawn,,NR,LGI,450.0,450.0,450.0,Bingham,ID,PACE,Goshen-Bonneville  transmission line,9/30/2023,,Wind,,,PacifiCorp
+TCS-48,Transition  Cluster,CA3,2019-10-11,In Progress,"Dominguez Grid,  LLC",NR,LGI,200.0,200.0,200.0,Salt Lake,UT,PACE,Terminal  substation,12/31/2023,5/1/2025,Battery,Available,,PacifiCorp
+TCS-49,Transition  Cluster,,2019-10-11,Withdrawn,,NR,SGI,1.84,1.84,1.84,Fremont,ID,PACE,Circuit STA13 out  of St Anthony substation,TBD,,Hydro,,,PacifiCorp
+TCS-50,Transition  Cluster,CA5,2019-11-19,Withdrawn,,NR,LGI,200.0,200.0,200.0,Clark,ID,PACE,Amps substation,8/1/2022,,Solar &  Battery Storage,,,PacifiCorp
+TCS-51,Transition  Cluster,CA8,2020-04-06,Withdrawn,,NR,SGI,9.0,9.0,9.0,Crook,OR,PACW,Circuit 5D126 out  of Prineville substation,5/1/2023,,Solar,,,PacifiCorp
+TCS-52,Transition  Cluster,CA8,2020-04-06,In Progress,Get Along Solar  II LLC,NR,OGI,20.0,20.0,20.0,Crook,OR,PACW,Baldwin  Road-Ponderosa transmission line,5/1/2023,11/1/2026,Solar,Available,,PacifiCorp
+TCS-53,Transition  Cluster,CA8,2020-04-06,In Progress,Get Along Solar  XI LLC,NR,OGI,20.0,20.0,20.0,Crook,OR,PACW,Ponderosa  substation,5/1/2023,12/1/2026,Solar,Available,,PacifiCorp
+TCS-54,Transition  Cluster,CA8,2020-04-13,In Progress,SSEV C LLC,NR,OLGI,40.0,40.0,40.0,Crook,OR,PACW,Ponderosa  substation,5/30/2024,10/1/2026,Solar &  Battery Storage,Available,,PacifiCorp
+TCS-55,Transition  Cluster,CA7,2020-04-20,Withdrawn,,NR,SGI,20.0,20.0,20.0,Gilliam,OR,PACW,Circuit 4K16 out  of Dalreed substation,6/1/2023,,Solar,,,PacifiCorp
+TCS-56,Transition  Cluster,,2019-09-20,Withdrawn,,ER,SGI,5.0,5.0,5.0,Yakima,WA,PACW,Circuit 5Y312 out  of Sunnyside substation,11/30/2021,,Battery,,,PacifiCorp
+,,,,,,,,,,,,,,,,,,,,PacifiCorp
+C1-01,Cluster 1,CA08,2020-11-06,Withdrawn,,NR,SGI,20.0,20.0,20.0,Morrow,OR,PACW,Circuit 4K16 out  of Dalreed substation,12/31/2023,,Solar,,,PacifiCorp
+C1-02,Cluster 1,CA01,2021-04-01,Withdrawn,,NR,SGI,20.0,20.0,20.0,Park,WY,PACE,Circuit 9H182  out of Frannie substation,12/31/2025,,Solar,,,PacifiCorp
+C1-03,Cluster 1,CA01,2021-04-01,Withdrawn,,NR,SGI,9.0,9.0,9.0,Park,WY,PACE,Circuit 9H184  out of Frannie substation,12/31/2025,,Solar,,,PacifiCorp
+C1-04,Cluster 1,CA04A,2021-04-01,In Progress,,ER,UGI,6.0,6.0,6.0,Salt Lake,UT,PACE,Circuit RKW17  out of Porter Rockwell substation,1/31/2023,TBD,Wind &  Battery Storage,Available,,PacifiCorp
+C1-05,Cluster 1,,2021-04-06,Withdrawn,,NR,LGI,115.0,115.0,115.0,Millard,UT,PACE,Blackrock  substation,12/31/2026,,Geothermal,,,PacifiCorp
+C1-06,Cluster 1,CA06,2021-04-15,Withdrawn,,NR/ER,LGI,199.9,199.9,199.9,San Juan,UT,PACE,Pinto substation,5/1/2024,,Solar &  Battery Storage,,,PacifiCorp
+C1-07,Cluster 1,CA06,2021-04-15,Withdrawn,,NR/ER,LGI,199.9,199.9,199.9,San Juan,UT,PACE,Pinto substation,5/1/2024,,Solar &  Battery Storage,,,PacifiCorp
+C1-08,Cluster 1,CA05,2021-04-15,Withdrawn,,NR/ER,LGI,199.9,199.9,199.9,Juab,UT,PACE,Clover  substation,5/1/2024,,Solar &  Battery Storage,,,PacifiCorp
+C1-09,Cluster 1,CA05,2021-04-15,Withdrawn,,NR/ER,LGI,199.9,199.9,199.9,Juab,UT,PACE,Clover  substation,5/1/2024,,Solar &  Battery Storage,,,PacifiCorp
+C1-10,Cluster 1,CA06,2021-04-21,In Progress,,ER,LGI,45.0,45.0,45.0,Emery,UT,PACE,Moore  substation,11/30/2024,TBD,Solar &  Battery Storage,Available,,PacifiCorp
+C1-11,Cluster 1,CA06,2021-04-21,In Progress,,ER,LGI,450.0,450.0,450.0,Emery,UT,PACE,Huntington-Spanish  Fork transmission line,11/30/2024,TBD,Solar &  Battery Storage,Available,,PacifiCorp
+C1-12,Cluster 1,CA06,2021-04-21,Withdrawn,,NR,LGI,25.0,25.0,25.0,Carbon,UT,PACE,Helper-National  SW Rack transmission line,11/30/2024,,Solar &  Battery Storage,Available,,PacifiCorp
+C1-13,Cluster 1,CA06,2021-04-21,Withdrawn,,NR,LGI,35.0,35.0,35.0,Carbon,UT,PACE,Columbia  Junction substation,11/30/2024,,Solar &  Battery Storage,Available,,PacifiCorp
+C1-14,Cluster 1,CA06,2021-04-21,In Progress,,ER,LGI,120.0,120.0,120.0,Emery,UT,PACE,Emery-Sigurd #2  transmission line,11/30/2024,TBD,Solar &  Battery Storage,Available,,PacifiCorp
+C1-15,Cluster 1,CA13,2021-05-05,In Progress,PacifiCorp,ER,OGI,2.3,2.3,2.3,Klamath,OR,PACW,Circuit 5L49  out of Lakeport substation,2/1/2023,7/26/2024,Battery Storage,Available,,PacifiCorp
+C1-16,Cluster 1,CA05,2021-05-07,In Progress,Neptune Solar  Energy Park LLC,NR,LGI,199.0,199.0,199.0,Millard,UT,PACE,Blackrock  substation,12/31/2025,12/31/2027,Solar &  Battery Storage,Available,,PacifiCorp
+C1-17,Cluster 1,CA02,2021-05-07,Withdrawn,,NR,LGI,199.0,199.0,199.0,Box Elder,UT,PACE,Bridgerland  substation,12/31/2025,,Solar &  Battery Storage,,,PacifiCorp
+C1-18,Cluster 1,CA08,2021-05-07,Withdrawn,,NR/ER,LGI,160.0,160.0,160.0,Tooele,UT,PACE,Craner Flat  substation,12/31/2025,,Solar &  Battery Storage,,,PacifiCorp
+C1-19,Cluster 1,CA11,2021-05-07,Withdrawn,,NR,LGI,199.0,199.0,199.0,Marion,OR,PACW,Parrish Gap  substation,12/31/2025,,Solar &  Battery Storage,,,PacifiCorp
+C1-20,Cluster 1,CA11,2021-05-07,Suspended,Muddy Creek  Energy Park LLC,NR,LGI,199.0,199.0,199.0,Linn,OR,PACW,Diamond Hill  substation,12/31/2025,12/31/2025,Solar &  Battery Storage,Available,,PacifiCorp
+C1-21,Cluster 1,CA03,2021-05-07,Withdrawn,,NR,LGI,199.0,199.0,199.0,Caribou,ID,PACE,Threemile Knoll  substation,12/31/2025,,Solar &  Battery Storage,,,PacifiCorp
+C1-22,Cluster 1,CA07,2021-05-07,Withdrawn,,NR/ER,LGI,400.0,400.0,400.0,Iron,UT,PACE,Sigurd-Three  Peaks transmission line,12/1/2025,,Solar &  Battery Storage,,,PacifiCorp
+C1-23,Cluster 1,CA12,2021-05-07,In Progress,Sugar Pine  Solar Project LLC,ER,LGI,300.0,300.0,300.0,Klamath,OR,PACW,Chiloquin-LaPine  transmission line,12/1/2025,12/20/2030,Solar &  Battery Storage,Available,,PacifiCorp
+C1-24,Cluster 1,CA12,2021-05-07,Withdrawn,,NR/ER,LGI,400.0,400.0,400.0,Klamath,OR,PACW,JC Boyle-Klamath  Falls transmission line,12/1/2025,,Solar &  Battery Storage,,,PacifiCorp
+C1-25,Cluster 1,CA01,2021-05-07,Withdrawn,,NR/ER,LGI,900.0,900.0,900.0,Carbon,WY,PACE,Aeolus  substation,5/1/2028,,Pump Storage,,,PacifiCorp
+C1-26,Cluster 1,CA06,2021-05-10,Withdrawn,,NR,LGI,100.0,100.0,100.0,Carbon,UT,PACE,Columbia  Junction substation,12/31/2024,TBD,Solar &  Battery Storage,Available,,PacifiCorp
+C1-27,Cluster 1,CA10,2021-05-07,Suspended,Solway Solar  Energy LLC,NR,LGI,100.0,100.0,100.0,Benton,WA,PACW,Grandview  substation,12/31/2023,11/7/2025,Solar &  Battery Storage,Available,,PacifiCorp
+C1-28,Cluster 1,CA07,2021-05-07,Withdrawn,,NR/ER,LGI,199.0,199.0,199.0,Iron,UT,PACE,Three Peaks  substation,10/15/2024,,Solar,,,PacifiCorp
+C1-29,Cluster 1,CA07,2021-05-10,Withdrawn,,NR/ER,LGI,40.0,40.0,40.0,Beaver,UT,PACE,Blundell-Milford  transmission line,1/1/2025,,Geothermal,,,PacifiCorp
+C1-30,Cluster 1,CA07,2021-05-10,Withdrawn,,NR/ER,LGI,100.0,100.0,100.0,Beaver,UT,PACE,Blundell-Milford  transmission line,1/1/2025,,Solar &  Battery Storage,,,PacifiCorp
+C1-31,Cluster 1,CA12,2021-05-10,Withdrawn,,NR/ER,LGI,35.0,35.0,35.0,Klamath,OR,PACE,Chiloquin-Mile  Hi transmission line,1/1/2025,,Solar &  Battery Storage,,,PacifiCorp
+C1-32,Cluster 1,CA07,2021-05-10,Withdrawn,,NR/ER,LGI,456.0,456.0,456.0,Millard,UT,PACE,Red Butte-Sigurd  #2 transmission line,12/31/2024,,Wind,,,PacifiCorp
+C1-33,Cluster 1,CA06,2021-05-12,Withdrawn,,NR,LGI,100.0,100.0,100.0,San Juan,UT,PACE,Pinto substation,10/15/2024,,Solar,,,PacifiCorp
+C1-34,Cluster 1,CA05,2021-05-12,In Progress,"Quicksilver  Solar, LLC",NR,LGI,200.0,200.0,200.0,Utah,UT,PACE,Mercer  substation,12/31/2024,12/31/2027,Solar &  Battery Storage,Available,,PacifiCorp
+C1-35,Cluster 1,CA01,2021-05-13,In Progress,"Lucky Star  Wind, LLC",ER,LGI,500.0,500.0,500.0,Carbon,WY,PACE,Aeolus  substation,12/31/2024,7/11/2028,Wind,Available,,PacifiCorp
+C1-36,Cluster 1,CA09,2021-05-14,Withdrawn,,NR/ER,LGI,199.99,199.99,199.99,Franklin,WA,PACW,Walla  Walla-Wanapum transmission line,12/31/2024,,Solar &  Battery Storage,,,PacifiCorp
+C1-37,Cluster 1,CA10,2021-05-14,Suspended,"Badger Gap PV  I, LLC",NR,LGI,199.0,199.0,199.0,Kittitas,WA,PACW,Pomona-Vantage  transmission line,12/31/2024,11/7/2025,Solar &  Battery Storage,Available,,PacifiCorp
+C1-38,Cluster 1,CA02,2021-05-14,Withdrawn,,NR/ER,LGI,199.99,199.99,199.99,Uinta,WY,PACE,Muddy Creek  substation,12/31/2024,,Solar &  Battery Storage,,,PacifiCorp
+C1-39,Cluster 1,CA07,2021-05-14,In Progress,"REBU BN, LLC",ER,LGI,300.0,300.0,300.0,Washington,UT,PACE,Red Butte –  Three Peaks – Sigurd transmission line,6/15/2023,12/31/2027,Solar &  Battery Storage,Available,,PacifiCorp
+C1-40,Cluster 1,CA10,2021-05-14,Suspended,CG Yakima  County Solar I LLC,NR,LGI,150.0,150.0,150.0,Yakima,WA,PACW,Midway-Union  Gap transmission line,10/1/2025,12/7/2025,Solar &  Battery Storage,Available,,PacifiCorp
+C1-41,Cluster 1,CA12,2021-05-14,Withdrawn,,NR,LGI,60.0,60.0,60.0,Modoc,CA,PACW,Clearlake  Substation,12/31/2023,,Solar &  Battery Storage,,,PacifiCorp
+C1-42,Cluster 1,CA10,2021-05-14,Withdrawn,,NR,LGI,200.0,200.0,200.0,Yakima,WA,PACW,Midway-Union Gap  transmission line,12/31/2023,,Solar &  Battery Storage,,,PacifiCorp
+C1-43,Cluster 1,CA03,2021-05-14,In Progress,"Jugu Bn, LLC",ER,LGI,200.0,200.0,200.0,Clark,ID,PACE,Amps substation,12/1/2023,12/20/2030,Solar &  Battery Storage,Available,,PacifiCorp
+C1-44,Cluster 1,CA14,2021-05-14,Suspended,Archway Solar  Energy LLC,ER,LGI,400.0,400.0,400.0,Lake,OR,PACW,Burns-Summer  Lake transmission line,10/1/2025,10/19/2027,Solar &  Battery Storage,Available,,PacifiCorp
+C1-45,Cluster 1,CA09,2021-05-14,Withdrawn,,ER,LGI,100.0,100.0,100.0,Morrow,OR,PACW,Dalreed  substation,10/1/2024,,Solar &  Battery Storage,,,PacifiCorp
+C1-46,Cluster 1,CA12,2021-05-14,Suspended,Diamond Solar  Energy LLC,ER,LGI,198.75,198.75,198.75,Klamath,OR,PACW,Chiloquin-LaPine  transmission line,10/1/2024,12/20/2030,Solar &  Battery Storage,Available,,PacifiCorp
+C1-47,Cluster 1,CA07,2021-05-14,Withdrawn,,NR/ER,LGI,300.0,300.0,300.0,Iron,UT,PACE,Three Peaks  substation,12/1/2025,,Solar &  Battery Storage,,,PacifiCorp
+C1-48,Cluster 1,CA01,2021-05-14,Withdrawn,,NR/ER,LGI,600.0,600.0,600.0,Sweetwater,WY,PACE,Jim Bridger  substation,12/1/2025,,Wind,,,PacifiCorp
+C1-49,Cluster 1,CA03,2021-05-14,Withdrawn,,NR/ER,LGI,308.0,308.0,308.0,Bonneville,ID,PACE,Goshen-Bonneville  transmission line,9/30/2024,,Wind,,,PacifiCorp
+C1-50,Cluster 1,CA05,2021-05-14,In Progress,"Mosida Solar,  LLC",ER,LGI,400.0,400.0,400.0,Utah,UT,PACE,Mercer-Mona #1  transmission line,12/15/2024,12/31/2027,Solar &  Battery Storage,Available,,PacifiCorp
+C1-51,Cluster 1,CA05,2021-05-14,Suspended,Thirsty Valley  Solar Energy LLC,NR,LGI,300.0,300.0,300.0,Juab,UT,PACE,Clover  substation,10/1/2024,TBD,Solar &  Battery Storage,Available,,PacifiCorp
+C1-52,Cluster 1,CA05,2021-05-14,Withdrawn,,NR/ER,LGI,250.0,250.0,250.0,Tooele,UT,PACE,Limber  substation,10/1/2024,,Solar &  Battery Storage,,,PacifiCorp
+C1-53,Cluster 1,CA01,2021-05-14,Withdrawn,,ER,LGI,190.0,190.0,190.0,Albany,WY,PACE,Aeolus  substation,12/31/2024,,Wind,,,PacifiCorp
+C1-54,Cluster 1,CA05,2021-05-14,In Progress,Pinyon Creek  Solar LLC,NR,LGI,199.0,199.0,199.0,Utah,UT,PACE,Mercer-Mona #1  transmission line,10/31/2024,12/31/2027,Solar &  Battery Storage,Available,,PacifiCorp
+C1-55,Cluster 1,CA01,2021-05-14,Withdrawn,,ER,LGI,199.0,199.0,199.0,Carbon,WY,PACE,Platte  substation,12/31/2025,,Solar &  Battery Storage,,,PacifiCorp
+C1-56,Cluster 1,CA04B,2021-05-14,Withdrawn,,ER,LGI,49.0,49.0,49.0,Salt Lake,UT,PACE,Oquirrh  substation,12/1/2024,,Battery Storage,,,PacifiCorp
+C1-57,Cluster 1,CA01,2021-05-14,Withdrawn,,ER,LGI,100.0,100.0,100.0,Carbon,WY,PACE,Shirley Basin  substation,12/31/2025,,Wind,,,PacifiCorp
+C1-58,Cluster 1,CA04A,2021-05-14,In Progress,,ER,UGI,2.0,2.0,2.0,Salt Lake,UT,PACE,Circuit RKW17  out of Porter Rockwell substation,1/31/2023,TBD,Wind,Available,,PacifiCorp
+C1-59,Cluster 1,CA01,2021-05-14,Withdrawn,,NR/ER,LGI,300.0,300.0,300.0,Converse,WY,PACE,Windstar  substation,6/1/2024,,Solar &  Battery Storage,,,PacifiCorp
+,,,,,,,,,,,,,,,,,,,,PacifiCorp
+C2-01,Cluster 2,CA04,2022-04-01,Withdrawn,PacifiCorp,NR/ER,LGI,199.9,199.9,199.9,Sweetwater,WY,PACE,Anticline  substation,12/15/2026,TBD,Battery Storage,,,PacifiCorp
+C2-02,Cluster 2,CA09,2022-04-01,In Progress,PacifiCorp,ER,LGI,199.9,199.9,199.9,Juab,UT,PACE,Clover  substation,12/15/2026,TBD,Battery Storage,,,PacifiCorp
+C2-03,Cluster 2,CA02,2022-04-01,Withdrawn,PacifiCorp,NR/ER,LGI,199.9,199.9,199.9,Carbon,WY,PACE,Aeolus  substation,12/15/2026,TBD,Battery Storage,,,PacifiCorp
+C2-04,Cluster 2,CA20,2022-04-01,In Progress,PacifiCorp,ER,LGI,199.9,199.9,199.9,Klamath,OR,PACW,Snow Goose  substation,12/15/2026,TBD,Battery Storage,Available,,PacifiCorp
+C2-05,Cluster 2,CA09,2022-04-01,In Progress,PacifiCorp,ER,LGI,199.9,199.9,199.9,Juab,UT,PACE,Mona substation,12/15/2026,TBD,Battery Storage,,,PacifiCorp
+C2-06,Cluster 2,CA18,2022-04-01,In Progress,,NR,OLGI,80.0,80.0,80.0,Crook,OR,PACW,Prineville-Redmond  transmission line,5/30/2026,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-07,Cluster 2,CA18,2022-04-01,In Progress,,NR,OLGI,80.0,80.0,80.0,Crook,OR,PACW,Baldwin  Road-Ponderosa transmission line,5/30/2026,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-08,Cluster 2,CA18,2022-04-01,In Progress,,NR,OLGI,80.0,80.0,80.0,Crook,OR,PACW,Prineville-Redmond  transmission line,5/30/2026,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-09,Cluster 2,CA18,2022-04-01,In Progress,,NR,OLGI,80.0,80.0,80.0,Crook,OR,PACW,Ponderosa  substation,5/30/2026,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-10,Cluster 2,CA08,2022-04-05,In Progress,,NR,LGI,500.0,500.0,500.0,Salt Lake,UT,PACE,Oquirrh  substation,12/31/2027,TBD,Pump Storage,Available,,PacifiCorp
+C2-11,Cluster 2,CA02,2022-04-06,In Progress,PacifiCorp,ER,LGI,26.0,26.0,26.0,Carbon,WY,PACE,Shirley Basin  substation,3/1/2023,TBD,Wind,Available,,PacifiCorp
+C2-12,Cluster 2,CA01,2022-04-06,In Progress,PacifiCorp,ER,LGI,42.0,42.0,42.0,Converse,WY,PACE,Windstar  substation,3/1/2023,TBD,Wind,Available,,PacifiCorp
+C2-13,Cluster 2,CA02,2022-04-06,In Progress,PacifiCorp,ER,LGI,30.0,30.0,30.0,Carbon,WY,PACE,Foote Creek  substation,3/1/2023,TBD,Wind,Available,,PacifiCorp
+C2-14,Cluster 2,CA02,2022-04-06,In Progress,PacifiCorp,ER,LGI,28.0,28.0,28.0,Carbon,WY,PACE,Freezeout  substation,3/1/2023,TBD,Wind,Available,,PacifiCorp
+C2-15,Cluster 2,CA02,2022-04-06,In Progress,PacifiCorp,ER,LGI,6.6,6.6,6.6,Carbon,WY,PACE,Foote Creek  substation,3/1/2023,TBD,Wind,Available,,PacifiCorp
+C2-16,Cluster 2,CA12,2022-04-07,Withdrawn,PacifiCorp,NR/ER,LGI,300.0,300.0,300.0,Carbon,UT,PACE,Emery-Steel Mill  transmission line,6/1/2028,TBD,Pump Storage,,,PacifiCorp
+C2-17,Cluster 2,CA01,2022-04-07,Withdrawn,PacifiCorp,NR/ER,LGI,500.0,500.0,500.0,Converse,WY,PACE,Dave Johnston  substation,6/1/2028,TBD,Pump Storage,,,PacifiCorp
+C2-18,Cluster 2,CA20,2022-04-07,Withdrawn,PacifiCorp,NR/ER,LGI,500.0,500.0,500.0,Klamath,OR,PACW,Malin-Summer  Lake transmission line,6/1/2028,TBD,Pump Storage,,,PacifiCorp
+C2-19,Cluster 2,CA04,2022-04-07,Withdrawn,PacifiCorp,NR/ER,LGI,1800.0,1800.0,1800.0,Kootenai,ID,PACE,Bridger-Populus  transmission line,6/1/2028,TBD,Pump Storage,,,PacifiCorp
+C2-20,Cluster 2,CA12,2022-04-07,Withdrawn,PacifiCorp,NR/ER,LGI,500.0,500.0,500.0,Sanpete,UT,PACE,Camp  Williams-Four Corners transmission line,6/1/2028,TBD,Pump Storage,,,PacifiCorp
+C2-21,Cluster 2,CA09,2022-04-07,Withdrawn,PacifiCorp,NR/ER,LGI,500.0,500.0,500.0,Juab,UT,PACE,Mona substation,6/1/2028,TBD,Pump Storage,,,PacifiCorp
+C2-22,Cluster 2,CA12,2022-04-07,Withdrawn,PacifiCorp,NR/ER,LGI,500.0,500.0,500.0,Emery,UT,PACE,Emery substation,6/1/2028,TBD,Pump Storage,,,PacifiCorp
+C2-23,Cluster 2,CA01,2022-04-07,Withdrawn,PacifiCorp,NR/ER,LGI,500.0,500.0,500.0,Converse,WY,PACE,Amasa substation,6/1/2028,TBD,Pump Storage,,,PacifiCorp
+C2-24,Cluster 2,CA16,2022-04-07,Withdrawn,PacifiCorp,NR/ER,LGI,500.0,500.0,500.0,Grant,WA,PACW,Vantage  substation,6/1/2028,TBD,Pump Storage,,,PacifiCorp
+C2-25,Cluster 2,CA04,2022-04-07,Withdrawn,PacifiCorp,NR/ER,LGI,500.0,500.0,500.0,Lincoln,WY,PACE,Bridger-Populus  transmission line,6/1/2028,TBD,Pump Storage,,,PacifiCorp
+C2-26,Cluster 2,CA20,2022-04-07,Withdrawn,PacifiCorp,NR/ER,LGI,500.0,500.0,500.0,Lake,OR,PACW,Malin-Summer  Lake transmission line,6/1/2028,TBD,Pump Storage,,,PacifiCorp
+C2-27,Cluster 2,CA24,2022-04-18,In Progress,"Troutdale Grid,  LLC",ER,LGI,100.0,100.0,100.0,Multnomah,OR,PACW,Troutdale  substation,7/1/2024,8/11/2028,Battery Storage,Available,,PacifiCorp
+C2-28,Cluster 2,CA08,2022-04-18,In Progress,,NR,LGI,199.0,199.0,199.0,Salt Lake,UT,PACE,Terminal  substation,7/1/2024,TBD,Battery Storage,Available,,PacifiCorp
+C2-29,Cluster 2,CA20,2022-04-19,Withdrawn,,NR/ER,LGI,340.0,340.0,340.0,Klamath,OR,PACW,Malin substation,12/31/2025,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-30,Cluster 2,CA07,2022-04-19,Withdrawn,,NR/ER,LGI,199.0,199.0,199.0,Box Elder,UT,PACE,Bridgerland  substation,12/31/2025,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-31,Cluster 2,CA23,2022-04-19,In Progress,,NR,LGI,199.0,199.0,199.0,Linn,OR,PACW,Fry substation,12/31/2025,TBD,Solar &  Battery Storage,Available,,PacifiCorp
+C2-32,Cluster 2,CA07,2022-04-26,In Progress,,NR,LGI,500.0,500.0,500.0,Lincoln,WY,PACE,Naughton  substation,11/1/2030,TBD,Nuclear,,,PacifiCorp
+C2-33,Cluster 2,CA16,2022-04-27,Withdrawn,,NR/ER,LGI,94.0,94.0,94.0,Yakima,WA,PACW,Midway-Union Gap  transmission line,11/1/2026,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-34,Cluster 2,CA02,2022-04-27,Withdrawn,,NR/ER,LGI,506.0,506.0,506.0,Carbon,WY,PACE,Heward  substation,12/31/2024,TBD,Wind,,,PacifiCorp
+C2-35,Cluster 2,CA16,2022-04-27,Withdrawn,,NR/ER,LGI,80.0,80.0,80.0,Yakima,WA,PACW,Midway-Union Gap  transmission line,12/31/2025,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-36,Cluster 2,CA09,2022-04-28,Withdrawn,,NR/ER,LGI,300.0,300.0,300.0,Utah,UT,PACE,Mercer  substation,12/31/2025,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-37,Cluster 2,CA09,2022-04-28,Withdrawn,,NR/ER,LGI,275.0,275.0,275.0,Juab,UT,PACE,Mona substation,12/31/2025,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-38,Cluster 2,CA04,2022-04-28,Withdrawn,,NR/ER,LGI,300.0,300.0,300.0,Sweetwater,WY,PACE,Bridger  substation,12/31/2025,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-39,Cluster 2,CA14,2022-04-28,In Progress,,NR,LGI,300.0,300.0,300.0,Iron,UT,PACE,Three Peaks  substation,12/31/2025,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-40,Cluster 2,CA20,2022-04-28,Withdrawn,,NR/ER,LGI,200.0,200.0,200.0,Klamath,OR,PACW,Klamath  Falls-Lone Pine transmission line,12/31/2025,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-41,Cluster 2,CA15,2022-04-28,Withdrawn,,NR/ER,LGI,160.0,160.0,160.0,Asotin,WA,PACW,Talbot  substation,12/31/2025,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-42,Cluster 2,CA15,2022-04-28,Withdrawn,,NR/ER,LGI,100.0,100.0,100.0,Umatilla,OR,PACW,Wallula  substation,12/31/2025,TBD,Wind,,,PacifiCorp
+C2-43,Cluster 2,CA04,2022-04-28,Withdrawn,,NR/ER,LGI,600.0,600.0,600.0,Sweetwater,WY,PACE,Bridger  substation,12/31/2025,TBD,Wind,,,PacifiCorp
+C2-44,Cluster 2,CA20,2022-04-28,Withdrawn,,NR/ER,LGI,300.0,300.0,300.0,Klamath,OR,PACW,Chiloquin-LaPine  transmission line,12/31/2025,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-45,Cluster 2,CA05,2022-04-28,In Progress,,ER,LGI,600.0,600.0,600.0,Power,ID,PACE,Borah  substation,12/31/2025,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-46,Cluster 2,CA02,2022-04-28,Withdrawn,,NR/ER,LGI,600.0,600.0,600.0,Laramie,WY,PACE,Aeolus  substation,12/31/2025,TBD,Wind,,,PacifiCorp
+C2-47,Cluster 2,CA03,2022-04-28,Withdrawn,,NR/ER,LGI,160.0,160.0,160.0,Laramie,WY,PACE,Fort Sanders  substation,12/31/2025,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-48,Cluster 2,CA07,2022-05-03,In Progress,PacifiCorp,ER,LGI,48.0,48.0,48.0,Lincoln,WY,PACE,Naughton  substation,5/18/2022,TBD,Natural Gas,,,PacifiCorp
+C2-49,Cluster 2,CA01,2022-05-05,In Progress,,ER,LGI,150.0,150.0,150.0,Converse,WY,PACE,Amasa  substation,12/1/2026,TBD,Wind,,,PacifiCorp
+C2-50,Cluster 2,CA24,2022-05-05,Withdrawn,PacifiCorp,NR/ER,LGI,300.0,300.0,300.0,Skamania,WA,PACW,Swift substation,6/1/2028,TBD,Pump Storage,,,PacifiCorp
+C2-51,Cluster 2,CA24,2022-05-05,Withdrawn,PacifiCorp,NR/ER,LGI,300.0,300.0,300.0,Clark,WA,PACW,Yale substation,6/1/2028,TBD,Pump Storage,,,PacifiCorp
+C2-52,Cluster 2,CA01,2022-05-06,Withdrawn,,NR/ER,LGI,176.0,176.0,176.0,Natrona,WY,PACE,Casper-Riverton  transmission line,11/30/2025,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-53,Cluster 2,CA01,2022-05-06,Withdrawn,,NR/ER,LGI,199.9,199.9,199.9,Campbell,WY,PACE,Carr Draw-Wyodak  transmission line,11/30/2025,TBD,Wind,,,PacifiCorp
+C2-54,Cluster 2,CA05,2022-05-06,In Progress,,NR,LGI,199.9,199.9,199.9,Lincoln,ID,PACE,Midpoint  substation,11/30/2025,TBD,Solar &  Battery Storage,Available,,PacifiCorp
+C2-55,Cluster 2,CA07,2022-05-06,Withdrawn,,NR,LGI,150.0,150.0,150.0,Lincoln,WY,PACE,Naughton-Treasureton  transmission line,10/31/2024,TBD,Battery Storage,,,PacifiCorp
+C2-56,Cluster 2,CA09,2022-05-06,In Progress,,ER,LGI,199.0,199.0,199.0,Utah,UT,PACE,Clover-Limber  transmission line,12/1/2026,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-57,Cluster 2,CA09,2022-05-06,In Progress,,ER,LGI,199.0,199.0,199.0,Utah,UT,PACE,Clover-Limber  transmission line,12/1/2026,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-58,Cluster 2,CA09,2022-05-06,In Progress,,ER,LGI,199.0,199.0,199.0,Utah,UT,PACE,Mercer-Mona #2  transmission line,12/1/2026,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-59,Cluster 2,CA09,2022-05-06,In Progress,,ER,LGI,199.0,199.0,199.0,Utah,UT,PACE,Mercer-Mona #2  transmission line,12/1/2026,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-60,Cluster 2,CA06,2022-05-10,Withdrawn,,NR/ER,LGI,199.0,199.0,199.0,Jefferson,ID,PACE,Jefferson  substation,8/31/2025,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-61,Cluster 2,CA14,2022-05-10,Withdrawn,,NR/ER,LGI,199.0,199.0,199.0,Beaver,UT,PACE,Red Butte-Sigurd  #2 transmission line,8/31/2025,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-62,Cluster 2,CA12,2022-05-10,Withdrawn,,NR,LGI,150.0,150.0,150.0,San Juan,UT,PACE,Abajo-Pinto  transmission line,12/15/2025,TBD,Solar,,,PacifiCorp
+C2-63,Cluster 2,CA07,2022-05-10,Withdrawn,,NR/ER,LGI,220.0,220.0,220.0,Uinta,WY,PACE,Railroad  substation,9/1/2026,TBD,Wind,,,PacifiCorp
+C2-64,Cluster 2,CA12,2022-05-10,Withdrawn,,NR/ER,LGI,150.0,150.0,150.0,Emery,UT,PACE,Emery substation,6/1/2024,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-65,Cluster 2,CA08,2022-05-10,Withdrawn,,NR,LGI,150.0,150.0,150.0,Salt Lake,UT,PACE,Hoggard  substation,6/1/2024,TBD,Battery Storage,,,PacifiCorp
+C2-66,Cluster 2,CA08,2022-05-10,Withdrawn,,NR/ER,LGI,150.0,150.0,150.0,Weber,UT,PACE,West Ogden  substation,6/1/2024,TBD,Battery Storage,,,PacifiCorp
+C2-67,Cluster 2,CA08,2022-05-10,Withdrawn,,NR/ER,LGI,150.0,150.0,150.0,Salt Lake,UT,PACE,Parkway  substation,6/1/2024,TBD,Battery Storage,,,PacifiCorp
+C2-68,Cluster 2,CA04,2022-05-10,Withdrawn,,NR/ER,LGI,300.0,300.0,300.0,Bannock,ID,PACE,Populus  substation,6/1/2024,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-69,Cluster 2,CA08,2022-05-10,Withdrawn,,NR/ER,LGI,150.0,150.0,150.0,Davis,UT,PACE,Syracuse  substation,6/1/2024,TBD,Battery Storage,,,PacifiCorp
+C2-70,Cluster 2,CA14,2022-05-10,Withdrawn,,NR/ER,LGI,199.0,199.0,199.0,Beaver,UT,PACE,Red Butte-Sigurd  #2 transmission line,12/31/2025,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-71,Cluster 2,CA14,2022-05-10,Withdrawn,,NR/ER,LGI,199.0,199.0,199.0,Beaver,UT,PACE,Red Butte-Sigurd  #2 transmission line,12/31/2025,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-72,Cluster 2,CA09,2022-05-10,In Progress,,ER,LGI,300.0,300.0,300.0,Tooele,UT,PACE,Limber  substation,12/31/2025,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-73,Cluster 2,CA06,2022-05-11,Withdrawn,,NR/ER,LGI,350.0,350.0,350.0,Bonneville,ID,PACE,Goshen-Rigby  transmission line,12/31/2027,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-74,Cluster 2,CA09,2022-05-11,Withdrawn,,NR,LGI,199.0,199.0,199.0,Utah,UT,PACE,Camp  Williams-Mona #1 transmission line,12/31/2027,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-75,Cluster 2,CA09,2022-05-11,Withdrawn,,NR/ER,LGI,300.0,300.0,300.0,Tooele,UT,PACE,Clover-Limber  transmission line,12/31/2027,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-76,Cluster 2,CA06,2022-05-11,Withdrawn,,NR/ER,LGI,199.0,199.0,199.0,Bingham,ID,PACE,Goshen  substation,12/31/2027,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-77,Cluster 2,CA07,2022-05-11,Withdrawn,,NR/ER,LGI,100.0,100.0,100.0,Box Elder,UT,PACE,Plymouth  substation,12/31/2027,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-78,Cluster 2,CA14,2022-05-11,Withdrawn,,NR/ER,LGI,456.0,456.0,456.0,Millard,UT,PACE,Red Butte-Sigurd  #2 transmission line,12/31/2025,TBD,Wind,,,PacifiCorp
+C2-79,Cluster 2,CA23,2022-05-11,In Progress,,ER,LGI,145.0,145.0,145.0,Linn,OR,PACW,Conser  Road-Murder Creek transmission line,12/31/2025,TBD,Battery Storage,Available,,PacifiCorp
+C2-80,Cluster 2,CA16,2022-05-11,Withdrawn,,NR/ER,LGI,199.0,199.0,199.0,Yakima,WA,PACW,Midway-Union Gap  transmission line,12/31/2025,TBD,Wind &  Battery Storage,,,PacifiCorp
+C2-81,Cluster 2,CA06,2022-05-11,Withdrawn,,NR/ER,LGI,80.0,80.0,80.0,Bingham,ID,PACE,Basalt  substation,12/31/2025,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-82,Cluster 2,CA04,2022-05-12,In Progress,,ER/NR,LGI,300.0,300.0,300.0,Bannock,ID,PACE,Populus  substation,12/31/2027,TBD,Solar &  Battery Storage,Available,,PacifiCorp
+C2-83,Cluster 2,CA05,2022-05-12,Withdrawn,,NR,LGI,300.0,300.0,300.0,Minidoka,ID,PACE,Adelaide  substation,12/31/2026,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-84,Cluster 2,CA07,2022-05-12,Withdrawn,,NR/ER,LGI,150.0,150.0,150.0,Box Elder,UT,PACE,Plymouth  substation,6/30/2025,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-85,Cluster 2,CA22,2022-05-12,Withdrawn,,NR,ORSGI,3.0,3.0,3.0,Linn,OR,PACW,Distribution  circuit 4M851 out of Calapooya substation,12/31/2024,TBD,Solar,,,PacifiCorp
+C2-86,Cluster 2,CA22,2022-05-12,Withdrawn,,NR,ORSGI,3.0,3.0,3.0,Linn,OR,PACW,Distribution  circuit 4M851 out of Calapooya substation,12/31/2024,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-87,Cluster 2,CA22,2022-05-12,Withdrawn,,NR,ORSGI,3.0,3.0,3.0,Linn,OR,PACW,Distribution  circuit 4M17 out of Brownsville substation,12/31/2024,TBD,Solar,,,PacifiCorp
+C2-88,Cluster 2,CA22,2022-05-12,Withdrawn,,NR,ORSGI,3.0,3.0,3.0,Linn,OR,PACW,Distribution  circuit 4M17 out of Brownsville substation,12/31/2024,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-89,Cluster 2,CA17,2022-05-12,Withdrawn,,NR,ORSGI,3.0,3.0,3.0,Gilliam,OR,PACW,Distribution  circuit 5K40 out of Blalock substation,12/31/2024,TBD,Solar,,,PacifiCorp
+C2-90,Cluster 2,CA17,2022-05-12,Withdrawn,,NR,ORSGI,1.0,1.0,1.0,Gilliam,OR,PACW,Distribution  circuit 5K40 out of Blalock substation,12/31/2024,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-91,Cluster 2,CA06,2022-05-12,In Progress,PacifiCorp,ER,LGI,153.0,153.0,153.0,Bonneville,ID,PACE,Bonneville-Goshen  transmission line,12/31/2026,TBD,Wind,,,PacifiCorp
+C2-92,Cluster 2,CA06,2022-05-12,In Progress,PacifiCorp,ER,LGI,206.0,206.0,206.0,Bingham,ID,PACE,Antelope-Goshen  transmission line,12/31/2026,TBD,Wind,,,PacifiCorp
+C2-93,Cluster 2,CA12,2022-05-13,Withdrawn,PacifiCorp,NR/ER,LGI,199.9,199.9,199.9,Emery,UT,PACE,Emery substation,5/31/2026,TBD,Battery Storage,,,PacifiCorp
+C2-94,Cluster 2,CA12,2022-05-13,Withdrawn,PacifiCorp,NR/ER,LGI,199.9,199.9,199.9,Emery,UT,PACE,Emery substation,9/30/2030,TBD,Battery Storage,,,PacifiCorp
+C2-95,Cluster 2,CA12,2022-05-13,Withdrawn,PacifiCorp,NR/ER,LGI,199.9,199.9,199.9,Emery,UT,PACE,Huntington  substation,5/31/2026,TBD,Battery Storage,,,PacifiCorp
+C2-96,Cluster 2,CA12,2022-05-13,Withdrawn,PacifiCorp,NR/ER,LGI,199.9,199.9,199.9,Emery,UT,PACE,Huntington  substation,9/30/2030,TBD,Battery Storage,,,PacifiCorp
+C2-97,Cluster 2,CA08,2022-05-13,Withdrawn,,NR/ER,LGI,300.0,300.0,300.0,Salt Lake,UT,PACE,Oquirrh  substation,12/31/2025,TBD,Battery Storage,,,PacifiCorp
+C2-98,Cluster 2,CA08,2022-05-13,Withdrawn,,NR/ER,LGI,350.0,350.0,350.0,Salt Lake,ID,PACE,Terminal  substation,12/31/2025,TBD,Battery Storage,,,PacifiCorp
+C2-99,Cluster 2,CA12,2022-05-13,In Progress,,ER,LGI,166.0,166.0,166.0,Emery,UT,PACE,Emery  substation,12/31/2026,TBD,Solar &  Battery Storage,Available,,PacifiCorp
+C2-100,Cluster 2,CA22,2022-05-13,Withdrawn,,NR,ORSGI,3.0,3.0,3.0,Linn,OR,PACW,Distribution  circuit 5M126 out of Scio substation,12/31/2024,TBD,Solar,,,PacifiCorp
+C2-101,Cluster 2,CA22,2022-05-13,Withdrawn,,NR,ORSGI,3.0,3.0,3.0,Linn,OR,PACW,Distribution  circuit 5M126 out of Scio substation,12/31/2024,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-102,Cluster 2,CA17,2022-05-13,Withdrawn,,NR,ORSGI,3.0,3.0,3.0,Sherman,OR,PACW,Distribution  circuit 4K1 out of Gordon Hollow substatio,12/31/2024,TBD,Solar,,,PacifiCorp
+C2-103,Cluster 2,CA17,2022-05-13,Withdrawn,,NR,ORSGI,3.0,3.0,3.0,Sherman,OR,PACW,Distribution  circuit 4K1 out of Gordon Hollow substatio,12/31/2024,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-104,Cluster 2,CA04,2022-05-13,Withdrawn,,NR/ER,LGI,600.0,600.0,600.0,Lincoln,WY,PACE,Bridger-Populus  transmission line,12/31/2025,TBD,Wind,,,PacifiCorp
+C2-105,Cluster 2,CA07,2022-05-13,Withdrawn,,ER,LGI,300.0,300.0,300.0,Lincoln,WY,PACE,Monument  substation,12/31/2025,TBD,Wind,,,PacifiCorp
+C2-106,Cluster 2,CA07,2022-05-13,In Progress,,ER,LGI,400.0,400.0,400.0,Lincoln,WY,PACE,Naughton-Ben  Lomond #2 transmission line,12/31/2025,TBD,Wind,,,PacifiCorp
+C2-107,Cluster 2,CA04,2022-05-13,Withdrawn,,NR/ER,LGI,500.0,500.0,500.0,Sweetwater,WY,PACE,Bridger  substation,12/31/2025,TBD,Wind,,,PacifiCorp
+C2-108,Cluster 2,CA04,2022-05-13,Withdrawn,,NR/ER,LGI,500.0,500.0,500.0,Sweetwater,WY,PACE,Bridger  substation,12/31/2025,TBD,Wind,,,PacifiCorp
+C2-109,Cluster 2,CA09,2022-05-13,In Progress,,ER,LGI,199.0,199.0,199.0,Utah,UT,PACE,Mercer  substation,12/31/2025,TBD,Battery Storage,,,PacifiCorp
+C2-110,Cluster 2,CA09,2022-05-13,In Progress,,ER,LGI,199.0,199.0,199.0,Utah,UT,PACE,Mercer  substation,12/31/2025,TBD,Battery Storage,,,PacifiCorp
+C2-111,Cluster 2,CA01,2022-05-13,In Progress,,NR,LGI,199.0,199.0,199.0,Natrona,WY,PACE,Casper  substation,12/21/2025,TBD,Solar,Available,,PacifiCorp
+C2-112,Cluster 2,CA09,2022-05-13,In Progress,,ER,LGI,199.0,199.0,199.0,Utah,UT,PACE,Mercer  substation,12/21/2025,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-113,Cluster 2,CA12,2022-05-13,Withdrawn,,NR/ER,LGI,100.0,100.0,100.0,Emery,UT,PACE,Helper-Moab  transmission line,12/31/2025,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-114,Cluster 2,CA18,2022-05-13,In Progress,,ER,LGI,199.0,199.0,199.0,Crook,OR,PACW,Ponderosa  substation,12/1/2026,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-115,Cluster 2,CA09,2022-05-13,In Progress,,ER,LGI,199.0,199.0,199.0,Utah,UT,PACE,Mercer-Mona #1,12/1/2026,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-116,Cluster 2,CA02,2022-05-13,Withdrawn,,NR/ER,LGI,199.0,199.0,199.0,Carbon,WY,PACE,Shirley Basin  substation,12/1/2026,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-117,Cluster 2,CA18,2022-05-13,In Progress,,ER,LGI,199.0,199.0,199.0,Crook,OR,PACW,Corral  substation,12/1/2026,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-118,Cluster 2,CA01,2022-05-13,Withdrawn,,NR/ER,LGI,199.0,199.0,199.0,Natrona,WY,PACE,Casper  substation,12/1/2026,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-119,Cluster 2,CA12,2022-05-13,Withdrawn,,NR,LGI,199.0,199.0,199.0,San Juan,UT,PACE,Camp  Williams-Four Corners transmission line,12/15/2025,TBD,Solar,,,PacifiCorp
+C2-120,Cluster 2,CA11,2022-05-13,Withdrawn,,ER,SGI,20.0,20.0,20.0,Utah,UT,PACE,Santaquin-Nebo  #2 Burgin Tap transmission line,12/1/2025,TBD,Solar,Available,,PacifiCorp
+C2-121,Cluster 2,CA07,2022-05-13,Withdrawn,,ER,SGI,20.0,20.0,20.0,Box Elder,UT,PACE,Cutler-El Monte  Willard Pump Tap transmission line,12/1/2025,TBD,Solar,,,PacifiCorp
+C2-122,Cluster 2,CA07,2022-05-13,Withdrawn,,ER,SGI,20.0,20.0,20.0,Box Elder,UT,PACE,Ben  Lomond-Honeyville transmission line,12/1/2025,TBD,Solar,,,PacifiCorp
+C2-123,Cluster 2,CA06,2022-05-13,Withdrawn,,NR/ER,LGI,199.0,199.0,199.0,Jefferson,ID,PACE,Jefferson  substation,12/1/2025,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-124,Cluster 2,CA13,2022-05-13,Withdrawn,,NR/ER,LGI,100.0,100.0,100.0,Millard,UT,PACE,Pavant  substation,6/1/2025,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-125,Cluster 2,CA23,2022-05-13,Withdrawn,,NR/ER,LGI,100.0,100.0,100.0,Marion,OR,PACW,Parrish Gap  substation,6/1/2025,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-126,Cluster 2,CA08,2022-05-13,Withdrawn,,NR/ER,LGI,100.0,100.0,100.0,Salt Lake,UT,PACE,Terminal  substation,6/1/2025,TBD,Battery Storage,,,PacifiCorp
+C2-127,Cluster 2,CA16,2022-05-13,Withdrawn,,NR/ER,LGI,100.0,100.0,100.0,Yakima,WA,PACW,Grandview  substation,6/1/2025,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-128,Cluster 2,CA16,2022-05-13,Withdrawn,,NR/ER,LGI,100.0,100.0,100.0,Yakima,WA,PACW,Pomona-Wannapum  transmission line,6/1/2025,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-129,Cluster 2,CA12,2022-05-13,Withdrawn,,ER,LGI,57.5,57.5,57.5,San Juan,UT,PACE,Abajo substation,12/1/2026,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-130,Cluster 2,CA07,2022-05-14,Withdrawn,,NR/ER,LGI,199.0,199.0,199.0,Box Elder,UT,PACE,Plymouth  substation,12/1/2026,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-131,Cluster 2,CA12,2022-05-14,In Progress,,ER,LGI,199.0,199.0,199.0,Emery,UT,PACE,Camp  Williams-Four Corners transmission line,12/1/2026,TBD,Solar &  Battery Storage,Available,,PacifiCorp
+C2-132,Cluster 2,CA09,2022-05-14,Withdrawn,,NR/ER,LGI,100.0,100.0,100.0,Utah,UT,PACE,Camp  Williams-Mona #1 transmission line,12/1/2026,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-133,Cluster 2,CA09,2022-05-14,In Progress,,ER,LGI,80.0,80.0,80.0,Juab,UT,PACE,Mona substation,12/1/2026,TBD,Battery Storage,,,PacifiCorp
+C2-134,Cluster 2,CA13,2022-05-14,Withdrawn,,NR/ER,LGI,57.5,57.5,57.5,Millard,UT,PACE,Clear Lake  substation,12/1/2026,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-135,Cluster 2,CA18,2022-05-14,Withdrawn,,NR/ER,LGI,150.0,150.0,150.0,Crook,OR,PACW,Corral  substation,12/1/2026,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-136,Cluster 2,CA14,2022-05-14,In Progress,,ER,LGI,50.0,50.0,50.0,Iron,UT,PACE,Pintura  substation,12/1/2026,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-137,Cluster 2,CA14,2022-05-14,Withdrawn,,NR/ER,LGI,49.0,49.0,49.0,Iron,UT,PACE,Pintura  substation,12/1/2026,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-138,Cluster 2,CA08,2022-05-14,In Progress,,NR,LGI,85.0,85.0,85.0,Salt Lake,UT,PACE,Terminal  substation,12/1/2026,TBD,Battery Storage,Available,,PacifiCorp
+C2-139,Cluster 2,CA07,2022-05-14,Withdrawn,,NR/ER,LGI,150.0,150.0,150.0,Sweetwater,WY,PACE,Blue Rim-South  Trona transmission line,12/1/2026,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-140,Cluster 2,CA20,2022-05-14,In Progress,,ER,LGI,199.0,199.0,199.0,Klamath,OR,PACW,Klamath  Falls-Yamsay transmission line,12/1/2026,TBD,Solar &  Battery Storage,Available,,PacifiCorp
+C2-141,Cluster 2,CA15,2022-05-14,In Progress,,NR,LGI,199.0,199.0,199.0,Walla Walla,WA,PACW,Walla  Walla-Wanapum transmission line,12/1/2026,TBD,Solar &  Battery Storage,Available,,PacifiCorp
+C2-142,Cluster 2,CA09,2022-05-14,Withdrawn,,ER,LGI,325.0,325.0,325.0,Utah,UT,PACE,Camp  Williams-Mona #2 transmission line,12/31/2025,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-143,Cluster 2,CA07,2022-05-14,Withdrawn,,NR/ER,LGI,90.0,90.0,90.0,Uinta,WY,PACE,Evanston-Anschutz  transmission line,12/31/2026,TBD,Wind,,,PacifiCorp
+C2-144,Cluster 2,CA19,2022-05-15,Withdrawn,,NR,LGI,200.0,200.0,200.0,Lake,OR,PACW,Summer Lake  substation,6/1/2027,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-145,Cluster 2,CA19,2022-05-15,Withdrawn,,NR,LGI,200.0,200.0,200.0,Lake,OR,PACW,Summer Lake  substation,6/1/2027,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-146,Cluster 2,CA19,2022-05-15,Withdrawn,,NR/ER,LGI,100.0,100.0,100.0,Lake,OR,PACW,Summer Lake  substation,6/1/2027,TBD,Wind,,,PacifiCorp
+C2-147,Cluster 2,CA18,2022-05-15,Withdrawn,,NR/ER,LGI,199.9,199.9,199.9,Crook,OR,PACW,Corral  substation,5/31/2025,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-148,Cluster 2,CA12,2022-05-15,Withdrawn,,NR/ER,LGI,199.9,199.9,199.9,San Juan,UT,PACE,Pinto substation,5/31/2025,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-149,Cluster 2,CA09,2022-05-15,Withdrawn,,NR/ER,LGI,199.9,199.9,199.9,Tooele,UT,PACE,Limber  substation,5/31/2025,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-150,Cluster 2,CA20,2022-05-15,Withdrawn,,NR/ER,LGI,50.0,50.0,50.0,Lake,OR,PACW,Bullard  substation,12/1/2026,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-151,Cluster 2,CA23,2022-05-15,Withdrawn,,NR/ER,LGI,100.0,100.0,100.0,Linn,OR,PACW,Diamond Hill  substation,12/31/2025,TBD,Wind &  Battery Storage,,,PacifiCorp
+C2-152,Cluster 2,CA19,2022-05-15,In Progress,,ER,LGI,320.0,320.0,320.0,Lake,OR,PACW,Burns-Summer  Lake transmission line,5/15/2028,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-153,Cluster 2,CA14,2022-05-15,Withdrawn,,NR/ER,LGI,200.0,200.0,200.0,Iron,UT,PACE,Three Peaks  substation,12/31/2025,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-154,Cluster 2,CA09,2022-05-15,Withdrawn,,NR,LGI,400.0,400.0,400.0,Utah,UT,PACE,Clover-Limber  transmission line,12/31/2025,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-155,Cluster 2,CA07,2022-05-15,Withdrawn,,NR/ER,LGI,110.0,110.0,110.0,Uinta,WY,PACE,Muddy Creek  substation,12/31/2026,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-156,Cluster 2,CA23,2022-05-15,In Progress,,ER,LGI,175.0,175.0,175.0,Linn,OR,PACW,Alvey-Fry  transmission line,12/1/2026,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-157,Cluster 2,CA15,2022-05-15,Withdrawn,,NR/ER,LGI,150.0,150.0,150.0,Walla Walla,WA,PACW,Wallula  substation,12/31/2025,TBD,Battery Storage,,,PacifiCorp
+C2-158,Cluster 2,CA18,2022-05-15,In Progress,,ER,LGI,199.0,199.0,199.0,Crook,OR,PACW,Corral  substation,12/31/2026,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-159,Cluster 2,CA18,2022-05-15,Withdrawn,,NR/ER,LGI,199.0,199.0,199.0,Crook,OR,PACW,Corral  substation,12/31/2027,TBD,Battery Storage,,,PacifiCorp
+C2-160,Cluster 2,CA14,2022-05-15,Withdrawn,,NR,LGI,115.0,115.0,115.0,Iron,UT,PACE,Cameron-Parowan  transmission line,12/31/2026,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-161,Cluster 2,CA18,2022-05-15,Withdrawn,,NR/ER,LGI,100.0,100.0,100.0,Crook,OR,PACW,Ponderosa  substation,6/1/2025,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-162,Cluster 2,CA16,2022-05-15,In Progress,,NR,LGI,86.0,86.0,86.0,Yakima,WA,PACW,Tieton  substation,11/30/2024,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-163,Cluster 2,CA02,2022-05-15,Withdrawn,,NR/ER,LGI,220.0,220.0,220.0,Moffat,CO,PACE,Little Snake  substation,6/30/2025,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-164,Cluster 2,CA08,2022-05-15,Withdrawn,,NR,LGI,110.0,110.0,110.0,Salt Lake,UT,PACE,Lee Creek  substation,12/31/2025,TBD,Battery Storage,,,PacifiCorp
+C2-165,Cluster 2,CA12,2022-05-15,Withdrawn,,NR/ER,LGI,199.5,199.5,199.5,San Juan,UT,PACE,Camp  Williams-Four Corners transmission line,9/9/2026,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-166,Cluster 2,CA06,2022-05-15,Withdrawn,,NR/ER,LGI,107.0,107.0,107.0,Bonneville,ID,PACE,Goshen-Rigby  transmission line,12/31/2025,TBD,Solar,,,PacifiCorp
+C2-167,Cluster 2,CA12,2022-05-15,In Progress,PacifiCorp,ER,LGI,125.0,125.0,125.0,Emery,UT,PACE,Huntington-Pinto  transmission line,5/1/2026,TBD,Solar,Available,,PacifiCorp
+C2-168,Cluster 2,CA12,2022-05-15,In Progress,PacifiCorp,ER,LGI,70.0,70.0,70.0,Emery,UT,PACE,Emery  substation,5/1/2026,TBD,Solar,Available,,PacifiCorp
+C2-169,Cluster 2,CA08,2022-05-15,In Progress,PacifiCorp,ER,LGI,99.0,99.0,99.0,Tooele,UT,PACE,Horseshoe  substation,5/1/2026,TBD,Solar,Available,,PacifiCorp
+C2-170,Cluster 2,CA19,2022-05-15,In Progress,,ER,LGI,199.0,199.0,199.0,Lake,OR,PACW,Summer Lake  substation,12/31/2026,TBD,Battery Storage,,,PacifiCorp
+C2-171,Cluster 2,CA19,2022-05-15,In Progress,,ER,LGI,199.0,199.0,199.0,Lake,OR,PACW,Summer Lake  substation,12/31/2027,TBD,Battery Storage,,,PacifiCorp
+C2-172,Cluster 2,CA19,2022-05-15,Withdrawn,,NR/ER,LGI,199.0,199.0,199.0,Lake,OR,PACW,Summer Lake  substation,12/31/2026,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-173,Cluster 2,CA19,2022-05-15,In Progress,,ER,LGI,199.0,199.0,199.0,Lake,OR,PACW,Summer Lake  substation,12/31/2026,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-174,Cluster 2,CA16,2022-05-15,Withdrawn,,ER,LGI,270.0,270.0,270.0,Benton,WA,PACW,Midway-Union Gap  transmission line,10/31/2025,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-175,Cluster 2,CA15,2022-05-15,In Progress,,ER,LGI,80.0,80.0,80.0,Umatilla,OR,PACW,Roundup  substation,6/15/2026,TBD,Solar &  Battery Storage,Available,,PacifiCorp
+C2-176,Cluster 2,CA15,2022-05-15,Withdrawn,,NR/ER,LGI,44.0,44.0,44.0,Umatilla,OR,PACW,Pendleton-McNary  transmission line,12/31/2024,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-177,Cluster 2,CA18,2022-05-15,Withdrawn,,NR/ER,LGI,199.0,199.0,199.0,Crook,OR,PACW,Corral  substation,4/30/2029,TBD,Battery Storage,,,PacifiCorp
+C2-178,Cluster 2,CA18,2022-05-15,In Progress,,ER,LGI,199.0,199.0,199.0,Crook,OR,PACW,Corral  substation,12/31/2028,TBD,Battery Storage,,,PacifiCorp
+C2-179,Cluster 2,CA13,2022-05-15,In Progress,,ER,LGI,40.0,40.0,40.0,Millard,UT,PACE,Black Rock  substation,12/31/2029,TBD,Geothermal,Available,,PacifiCorp
+C2-180,Cluster 2,CA19,2022-05-15,In Progress,,NR,OLGI,80.0,80.0,80.0,Harney,OR,PACW,Burns-Summer  Lake transmission line,12/31/2025,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-181,Cluster 2,CA19,2022-05-15,In Progress,,NR,OLGI,80.0,80.0,80.0,Lake,OR,PACW,Summer Lake  substation,10/1/2026,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-182,Cluster 2,CA19,2022-05-15,In Progress,,ER,LGI,320.0,320.0,320.0,Lake,OR,PACW,Burns-Summer  Lake transmission line,5/15/2029,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-183,Cluster 2,CA19,2022-05-15,Withdrawn,,NR,OLGI,80.0,80.0,80.0,Harney,OR,PACW,Burns substation,8/1/2026,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-184,Cluster 2,CA19,2022-05-15,Withdrawn,,NR,OLGI,80.0,80.0,80.0,Lake,OR,PACW,Burns-Summer  Lake transmission line,7/1/2026,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-185,Cluster 2,CA19,2022-05-15,Withdrawn,,NR,OLGI,80.0,80.0,80.0,Lake,OR,PACW,Summer Lake  substation,10/1/2026,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-186,Cluster 2,CA19,2022-05-15,Withdrawn,,NR,OLGI,80.0,80.0,80.0,Harney,OR,PACW,Burns-Summer  Lake transmission line,12/1/2025,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-187,Cluster 2,CA19,2022-05-15,In Progress,,ER,LGI,320.0,320.0,320.0,Lake,OR,PACW,Summer Lake  substation,5/15/2029,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-188,Cluster 2,CA21,2022-05-15,Withdrawn,,NR/ER,LGI,40.0,40.0,40.0,Coos,OR,PACW,Isthmus  substation,3/31/2026,TBD,Battery Storage,,,PacifiCorp
+C2-189,Cluster 2,CA21,2022-05-15,Withdrawn,,NR/ER,LGI,40.0,40.0,40.0,Coos,OR,PACW,Isthmus  substation,3/31/2028,TBD,Battery Storage,,,PacifiCorp
+C2-190,Cluster 2,CA21,2022-05-15,Withdrawn,,NR/ER,LGI,40.0,40.0,40.0,Coos,OR,PACW,Jordan Point  substation,3/31/2028,TBD,Battery Storage,,,PacifiCorp
+C2-191,Cluster 2,CA21,2022-05-15,Withdrawn,,NR/ER,LGI,40.0,40.0,40.0,Coos,OR,PACW,Coos River  substation,3/31/2028,TBD,Battery Storage,,,PacifiCorp
+C2-192,Cluster 2,CA16,2022-05-15,Withdrawn,,NR/ER,LGI,40.0,40.0,40.0,Yakima,WA,PACW,Union Gap  substation,3/31/2027,TBD,Battery Storage,,,PacifiCorp
+C2-193,Cluster 2,CA16,2022-05-15,Withdrawn,,NR/ER,LGI,40.0,40.0,40.0,Yakima,WA,PACW,Union Gap  substation,3/31/2027,TBD,Battery Storage,,,PacifiCorp
+C2-194,Cluster 2,CA16,2022-05-15,Withdrawn,,NR/ER,LGI,40.0,40.0,40.0,Yakima,WA,PACW,Wine Country  substation,3/31/2027,TBD,Battery Storage,,,PacifiCorp
+C2-195,Cluster 2,CA16,2022-05-15,Withdrawn,,NR,LGI,40.0,40.0,40.0,Yakima,WA,PACW,Toppenish  substation,3/31/2027,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-196,Cluster 2,CA16,2022-05-15,Withdrawn,,NR/ER,LGI,40.0,40.0,40.0,Yakima,WA,PACW,Hopland  substation,3/31/2027,TBD,Battery Storage,,,PacifiCorp
+C2-197,Cluster 2,CA18,2022-05-15,Withdrawn,,NR,OLGI,40.0,40.0,40.0,Deschutes,OR,PACW,Prineville-Redmond  transmission line,3/31/2027,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-198,Cluster 2,CA18,2022-05-15,Withdrawn,,NR,OLGI,40.0,40.0,40.0,Deschutes,OR,PACW,Prineville-Redmond  transmission line,3/31/2027,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-199,Cluster 2,CA18,2022-05-15,Withdrawn,,NR/ER,LGI,40.0,40.0,40.0,Deschutes,OR,PACW,Prineville-Redmond  transmission line,3/31/2027,TBD,Battery Storage,,,PacifiCorp
+C2-200,Cluster 2,CA18,2022-05-15,Withdrawn,,NR/ER,LGI,40.0,40.0,40.0,Deschutes,OR,PACW,Prineville-Redmond  transmission line,3/31/2027,TBD,Battery Storage,,,PacifiCorp
+C2-201,Cluster 2,CA14,2022-05-15,Withdrawn,,NR,LGI,150.0,150.0,150.0,Beaver,UT,PACE,Hickory  substation,12/15/2026,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-202,Cluster 2,CA13,2022-05-15,Withdrawn,,NR,LGI,90.0,90.0,90.0,Millard,UT,PACE,Pavant  substation,12/15/2026,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-203,Cluster 2,CA20,2022-05-15,In Progress,,NR,LGI,400.0,400.0,400.0,Klamath,OR,PACW,Klamath  CoGen-Meridian transmission line,12/31/2025,TBD,Solar &  Battery Storage,Available,,PacifiCorp
+C2-204,Cluster 2,CA16,2022-05-15,In Progress,,NR,LGI,100.0,100.0,100.0,Yakima,WA,PACW,White Swan  substation,12/1/2024,TBD,Battery Storage,,,PacifiCorp
+C2-205,Cluster 2,CA07,2022-05-15,In Progress,,ER,LGI,150.0,150.0,150.0,Cache,UT,PACE,Bridgerland-Cache  transmission line,10/31/2026,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-206,Cluster 2,CA14,2022-05-15,In Progress,,NR,LGI,100.0,100.0,100.0,Iron,UT,PACE,Cameron-Parowan  transmission line,10/31/2026,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-207,Cluster 2,CA24,2022-05-15,Withdrawn,,NR/ER,LGI,199.0,199.0,199.0,Multnomah,OR,PACW,Troutdale  substation,12/1/2024,TBD,Battery Storage,,,PacifiCorp
+C2-208,Cluster 2,CA19,2022-05-15,In Progress,,ER,LGI,320.0,320.0,320.0,Harney,OR,PACW,Burns-Summer  Lake transmission line,12/1/2027,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-209,Cluster 2,CA10,2022-05-15,In Progress,"Revolve Vernal  BESS, LLC",ER,LGI,20.0,20.0,20.0,Uintah,UT,PACE,Ashley  substation,10/1/2025,11/30/2026,Battery Storage,,,PacifiCorp
+C2-210,Cluster 2,CA19,2022-05-15,In Progress,,NR,OLGI,80.0,80.0,80.0,Harney,OR,PACW,Burns-Summer  Lake transmission line,8/1/2026,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-211,Cluster 2,CA13,2022-05-15,Withdrawn,,NR/ER,LGI,49.9,49.9,49.9,Millard,UT,PACE,Brush  Wellington-Pavant transmission line,2/11/2025,TBD,Solar &  Battery Storage,,,PacifiCorp
+C2-212,Cluster 2,CA08,2022-05-15,Withdrawn,,NR/ER,LGI,150.0,150.0,150.0,Salt Lake,UT,PACE,Terminal-90th  South transmission line,2/11/2025,TBD,Battery Storage,,,PacifiCorp
+,,,,,,,,,,,,,,,,,,,,PacifiCorp
+,,,,,,,,,,,,,,,,,,,,PacifiCorp
+C3-001,Cluster 3,CA10,2023-04-03,Withdrawn,PacifiCorp,ER/NR,LGI,199.9,199.9,199.9,Emery,UT,PACE,Emery substation,5/31/2028,TBD,Battery storage,,,PacifiCorp
+C3-002,Cluster 3,CA10,2023-04-03,Withdrawn,PacifiCorp,ER/NR,LGI,199.9,199.9,199.9,Emery,UT,PACE,Emery substation,5/31/2028,TBD,Battery storage,,,PacifiCorp
+C3-003,Cluster 3,CA03,2023-04-03,Withdrawn,PacifiCorp,ER/NR,LGI,199.9,199.9,199.9,Sweetwater,WY,PACE,Anticline  substation,5/31/2028,TBD,Battery storage,,,PacifiCorp
+C3-004,Cluster 3,CA13,2023-04-03,Withdrawn,PacifiCorp,ER/NR,LGI,199.9,199.9,199.9,Klamath,OR,PACW,Malin substation,12/31/2029,TBD,Battery storage,,,PacifiCorp
+C3-005,Cluster 3,CA10,2023-04-03,Withdrawn,PacifiCorp,ER/NR,LGI,199.9,199.9,199.9,Emery,UT,PACE,Huntington  substation,5/31/2028,TBD,Battery storage,,,PacifiCorp
+C3-006,Cluster 3,CA10,2023-04-03,Withdrawn,PacifiCorp,ER/NR,LGI,199.9,199.9,199.9,Emery,UT,PACE,Huntington  substation,5/31/2028,TBD,Battery storage,,,PacifiCorp
+C3-007,Cluster 3,CA16,2023-04-03,Withdrawn,PacifiCorp,ER/NR,LGI,199.9,199.9,199.9,Owyhee,ID,PACW,Hemingway  substation,12/31/2029,TBD,Battery storage,,,PacifiCorp
+C3-008,Cluster 3,CA15,2023-04-03,In Progress,PacifiCorp,ER/NR,LGI,199.9,199.9,199.9,Crook,OR,PACW,Corral  substation,12/31/2029,TBD,Battery storage,,,PacifiCorp
+C3-009,Cluster 3,CA01,2023-04-03,Withdrawn,PacifiCorp,ER/NR,LGI,199.9,199.9,199.9,Carbon,WY,PACE,Aeolus  substation,5/31/2028,TBD,Battery storage,,,PacifiCorp
+C3-010,Cluster 3,CA16,2023-04-03,Withdrawn,PacifiCorp,ER/NR,LGI,199.9,199.9,199.9,Morrow,OR,PACW,Boardman -  Hemingway transmission line,12/31/2029,TBD,Battery storage,,,PacifiCorp
+C3-011,Cluster 3,CA14,2023-04-07,In Progress,PacifiCorp,ER/NR,LGI,199.9,199.9,199.9,Lake,OR,PACW,Summer Lake  substation,12/31/2029,TBD,Battery storage,,,PacifiCorp
+C3-012,Cluster 3,CA09,2023-04-17,Withdrawn,,ER/NR,LGI,100.0,100.0,100.0,Emery,UT,PACE,Helper - Moab  transmission line,12/31/2025,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-013,Cluster 3,CA01,2023-04-24,Withdrawn,,ER/NR,LGI,900.0,900.0,900.0,Carbon,WY,PACE,Aeolus  substation,5/1/2029,TBD,Pumped Storage,,,PacifiCorp
+C3-014,Cluster 3,CA13,2023-04-26,In Progress,,NR,OGI,2.5,2.5,2.5,Klamath,OR,PACW,Circuit 5L20  out of Turkey Hill substation,12/31/2024,TBD,Solar,,,PacifiCorp
+C3-015,Cluster 3,CA03,2023-04-28,In Progress,,ER/NR,LGI,500.0,500.0,500.0,Sweetwater,WY,PACE,Anticline  substation,12/31/2025,TBD,Wind,,,PacifiCorp
+C3-016,Cluster 3,CA03,2023-04-28,Withdrawn,,ER/NR,LGI,500.0,500.0,500.0,Sweetwater,WY,PACE,Anticline  substation,12/31/2025,TBD,Wind,,,PacifiCorp
+C3-017,Cluster 3,CA15,2023-04-28,Withdrawn,,ER/NR,LGI,30.0,30.0,30.0,Crook,OR,PACW,Prineville  substation,12/31/2025,TBD,Biomass,,,PacifiCorp
+C3-018,Cluster 3,CA08,2023-04-28,Withdrawn,,ER/NR,LGI,250.0,250.0,250.0,Juab,UT,PACE,Sigurd – Clover  #2 transmission line,12/1/2025,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-019,Cluster 3,CA17,2023-04-28,Withdrawn,,NR,SGI,10.45,10.45,10.45,Walla Walla,WA,PACW,Wallula  substation,7/1/2025,TBD,Waste Heat,,,PacifiCorp
+C3-020,Cluster 3,CA02,2023-04-28,Withdrawn,,ER/NR,LGI,80.0,80.0,80.0,Albany,WY,PACE,Ft. Sanders  substation,12/31/2026,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-021,Cluster 3,CA17,2023-05-01,In Progress,,ER/NR,LGI,100.0,100.0,100.0,Walla Walla,WA,PACW,Wallula  substation,12/31/2026,TBD,Wind,,,PacifiCorp
+C3-022,Cluster 3,CA03,2023-05-02,In Progress,,ER/NR,LGI,300.0,300.0,300.0,Sweetwater,WY,PACE,Anticline  substation,12/31/2027,TBD,Wind &  Battery storage,,,PacifiCorp
+C3-023,Cluster 3,CA03,2023-05-02,Withdrawn,,ER/NR,LGI,300.0,300.0,300.0,Sweetwater,WY,PACE,Anticline  substation,12/31/2027,TBD,Wind &  Battery storage,,,PacifiCorp
+C3-024,Cluster 3,CA01,2023-05-02,Withdrawn,,ER/NR,LGI,600.0,600.0,600.0,Carbon,WY,PACE,Aeolus  substation,12/31/2027,TBD,Wind &  Battery storage,,,PacifiCorp
+C3-025,Cluster 3,CA01,2023-05-04,Withdrawn,,ER/NR,LGI,600.0,600.0,600.0,Carbon,WY,PACE,Aeolus  substation,12/31/2027,TBD,Wind &  Battery storage,,,PacifiCorp
+C3-026,Cluster 3,CA06,2023-05-04,Withdrawn,,ER/NR,LGI,199.0,199.0,199.0,Box Elder,UT,PACE,Bridgerland  substation,6/1/2027,TBD,Battery storage,,,PacifiCorp
+C3-027,Cluster 3,CA08,2023-05-04,In Progress,,ER/NR,LGI,275.0,275.0,275.0,Juab,UT,PACE,Mona substation,12/31/2026,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-028,Cluster 3,CA12,2023-05-04,Withdrawn,,ER/NR,LGI,250.0,250.0,250.0,Iron,UT,PACE,Three Peaks  substation,12/31/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-029,Cluster 3,CA17,2023-05-04,Withdrawn,,ER/NR,LGI,200.0,200.0,200.0,Asotin,WA,PACW,Talbot  substation,12/31/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-030,Cluster 3,CA13,2023-05-04,Withdrawn,,ER/NR,LGI,300.0,300.0,300.0,Klamath,OR,PACW,Klamath Falls -  Lone Pine transmission line,12/31/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-031,Cluster 3,CA19,2023-05-04,Withdrawn,,ER/NR,LGI,100.0,100.0,100.0,Linn,OR,PACW,Diamond Hill  substation,12/31/2027,TBD,Wind,,,PacifiCorp
+C3-032,Cluster 3,CA18,2023-05-04,Withdrawn,,ER/NR,LGI,150.0,150.0,150.0,Cowlitz,WA,PACW,Merwin - Kalama  - Cardwell line,12/31/2027,TBD,Wind,,,PacifiCorp
+C3-033,Cluster 3,CA18,2023-05-04,Withdrawn,,ER/NR,LGI,150.0,150.0,150.0,Cowlitz,WA,PACW,Merwin - Kalama  - Cardwell line,12/31/2027,TBD,Wind,,,PacifiCorp
+C3-034,Cluster 3,CA08,2023-05-04,Withdrawn,,ER/NR,LGI,300.0,300.0,300.0,Utah,UT,PACE,Mercer  substation,12/31/2026,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-035,Cluster 3,CA13,2023-05-04,In Progress,,ER/NR,LGI,200.0,200.0,200.0,Klamath,OR,PACW,Chiloquin -  LaPine transmission line,12/31/2026,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-036,Cluster 3,CA11,2023-05-08,In Progress,,ER/NR,LGI,500.0,500.0,500.0,Millard,UT,PACE,Pavant  substation,1/7/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-037,Cluster 3,CA03,2023-05-08,Withdrawn,,ER/NR,LGI,199.0,199.0,199.0,Bannock,ID,PACE,Populus  substation,7/1/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-038,Cluster 3,CA01,2023-05-08,In Progress,,ER/NR,LGI,199.0,199.0,199.0,Converse,WY,PACE,Casper - Latigo  transmission line,7/1/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-039,Cluster 3,CA13,2023-05-08,Withdrawn,,NR,OGI,0.6,0.6,0.6,Klamath,OR,PACW,Circuit 5L20 out  of Turkey Hill substation,5/1/2024,TBD,Solar,,,PacifiCorp
+C3-040,Cluster 3,CA10,2023-05-08,In Progress,,ER/NR,LGI,150.0,150.0,150.0,Emery,UT,PACE,Emery - Sigurd  #2 transmission line,7/31/2028,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-041,Cluster 3,CA14,2023-05-08,In Progress,,ER/NR,LGI,400.0,400.0,400.0,Harney,OR,PACW,Burns  substation,12/31/2026,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-042,Cluster 3,CA17,2023-05-08,In Progress,,ER/NR,LGI,90.0,90.0,90.0,Wallowa,OR,PACW,Hurricane  substation,12/31/2026,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-043,Cluster 3,CA06,2023-05-08,Withdrawn,PacifiCorp,ER,SGI,20.0,20.0,20.0,Caribou,ID,PACE,Soda substation,6/1/2028,TBD,Solar,,,PacifiCorp
+C3-044,Cluster 3,CA06,2023-05-08,Withdrawn,PacifiCorp,ER,SGI,6.0,6.0,6.0,Caribou,ID,PACE,Grace City  substation,6/1/2028,TBD,Solar,,,PacifiCorp
+C3-045,Cluster 3,CA06,2023-05-08,In Progress,PacifiCorp,ER/NR,LGI,300.0,300.0,300.0,Box Elder,UT,PACE,Bridgerland  substation,1/4/2030,TBD,Pumped Storage,,,PacifiCorp
+C3-046,Cluster 3,CA08,2023-05-08,Withdrawn,PacifiCorp,ER/NR,LGI,500.0,500.0,500.0,Juab,UT,PACE,Mona substation,1/4/2030,TBD,Pumped Storage,,,PacifiCorp
+C3-047,Cluster 3,CA18,2023-05-08,Withdrawn,PacifiCorp,ER/NR,LGI,200.0,200.0,200.0,Clark,WA,PACW,Merwin  substation,1/4/2030,TBD,Pumped Storage,,,PacifiCorp
+C3-048,Cluster 3,CA18,2023-05-08,Withdrawn,PacifiCorp,ER/NR,LGI,300.0,300.0,300.0,Clark,WA,PACW,Swift -  Troutdale transmission line,1/4/2030,TBD,Pumped Storage,,,PacifiCorp
+C3-049,Cluster 3,CA06,2023-05-08,In Progress,,ER/NR,LGI,30.0,30.0,30.0,Box Elder,UT,PACE,Rocky Point  substation,12/31/2025,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-050,Cluster 3,CA06,2023-05-08,In Progress,,ER/NR,LGI,49.0,49.0,49.0,Box Elder,UT,PACE,Plymouth  substation,12/31/2025,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-051,Cluster 3,CA06,2023-05-10,In Progress,PacifiCorp,ER/NR,LGI,200.0,200.0,200.0,Franklin,ID,PACE,Oneida  substation,1/4/2030,TBD,Pumped Storage,,,PacifiCorp
+C3-052,Cluster 3,CA01,2023-05-10,Withdrawn,,ER/NR,LGI,1000.0,1000.0,1000.0,Carbon,WY,PACE,Aeolus -  Anticline transmission line,12/31/2026,TBD,Solar,,,PacifiCorp
+C3-053,Cluster 3,CA08,2023-05-10,In Progress,,ER/NR,LGI,300.0,300.0,300.0,Utah,UT,PACE,Mercer  substation,12/31/2025,TBD,Natural Gas,,,PacifiCorp
+C3-054,Cluster 3,CA08,2023-05-10,Withdrawn,,ER/NR,LGI,166.0,166.0,166.0,Utah,UT,PACE,Mercer  substation,12/31/2025,TBD,Natural Gas,,,PacifiCorp
+C3-055,Cluster 3,CA08,2023-05-10,In Progress,,ER/NR,LGI,199.0,199.0,199.0,Utah,UT,PACE,Mercer  substation,12/31/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-056,Cluster 3,CA08,2023-05-10,In Progress,,ER/NR,LGI,199.0,199.0,199.0,Utah,UT,PACE,Mercer  substation,12/31/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-057,Cluster 3,CA06,2023-05-11,In Progress,,ER/NR,LGI,30.0,30.0,30.0,Box Elder,UT,PACE,Lampo  substation,12/31/2025,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-058,Cluster 3,CA09,2023-05-11,Withdrawn,,ER/NR,LGI,100.0,100.0,100.0,Carbon,UT,PACE,Mounds  substation,12/1/2026,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-059,Cluster 3,CA09,2023-05-11,Withdrawn,,ER/NR,LGI,100.0,100.0,100.0,Duchesne,UT,PACE,Upalco  substation,12/1/2026,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-060,Cluster 3,CA12,2023-05-11,In Progress,,ER/NR,LGI,200.0,200.0,200.0,Iron,UT,PACE,Parowan  substation,12/1/2026,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-061,Cluster 3,CA10,2023-05-11,In Progress,,ER/NR,LGI,120.0,120.0,120.0,San Juan,UT,PACE,Pinto  substation,12/1/2026,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-062,Cluster 3,CA15,2023-05-11,In Progress,,ER/NR,LGI,199.0,199.0,199.0,Crook,OR,PACW,Corral  substation,12/1/2026,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-063,Cluster 3,CA10,2023-05-11,Withdrawn,PacifiCorp,ER/NR,LGI,500.0,500.0,500.0,Carbon,UT,PACE,Huntington -  Spanish Fork transmission line,1/4/2030,TBD,Pumped Storage,,,PacifiCorp
+C3-064,Cluster 3,CA10,2023-05-11,Withdrawn,PacifiCorp,ER/NR,LGI,500.0,500.0,500.0,Sanpete,UT,PACE,Huntington -  Mona transmission line,1/4/2030,TBD,Pumped Storage,,,PacifiCorp
+C3-065,Cluster 3,CA10,2023-05-11,Withdrawn,PacifiCorp,ER/NR,LGI,500.0,500.0,500.0,Emery,UT,PACE,Emery substation,1/4/2030,TBD,Pumped Storage,,,PacifiCorp
+C3-066,Cluster 3,CA01,2023-05-11,Withdrawn,PacifiCorp,ER/NR,LGI,500.0,500.0,500.0,Converse,WY,PACE,Amasa substation,1/4/2030,TBD,Pumped Storage,,,PacifiCorp
+C3-067,Cluster 3,CA20,2023-05-11,Withdrawn,PacifiCorp,ER/NR,LGI,500.0,500.0,500.0,Grant,WA,PACW,Vantage - Pomona  Heights transmission line,1/4/2030,TBD,Pumped Storage,,,PacifiCorp
+C3-068,Cluster 3,CA03,2023-05-11,Withdrawn,PacifiCorp,ER/NR,LGI,500.0,500.0,500.0,Lincoln,WY,PACE,Jim Bridger –  Populus #1 transmission line,1/4/2030,TBD,Pumped Storage,,,PacifiCorp
+C3-069,Cluster 3,CA14,2023-05-11,Withdrawn,PacifiCorp,ER/NR,LGI,500.0,500.0,500.0,Lake,OR,PACW,Summer Lake  substation,1/4/2030,TBD,Pumped Storage,,,PacifiCorp
+C3-070,Cluster 3,CA06,2023-05-11,Withdrawn,,ER,SGI,2.0,2.0,2.0,Weber,UT,PACE,Circuit WOG13  out of West Ogden substation,12/31/2024,TBD,Solar,,,PacifiCorp
+C3-071,Cluster 3,CA06,2023-05-11,Withdrawn,,ER,SGI,5.0,5.0,5.0,Box Elder,UT,PACE,Promontory  substation,12/31/2024,TBD,Solar,,,PacifiCorp
+C3-072,Cluster 3,CA06,2023-05-11,In Progress,,ER,SGI,10.0,10.0,10.0,Box Elder,UT,PACE,Lampo  substation,12/31/2024,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-073,Cluster 3,CA06,2023-05-11,In Progress,,ER,SGI,10.0,10.0,10.0,Box Elder,UT,PACE,Washakie  transmission line,12/31/2024,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-074,Cluster 3,CA11,2023-05-11,In Progress,,ER,SGI,2.0,2.0,2.0,Millard,UT,PACE,Clear Lake  substation,12/31/2023,TBD,Solar,,,PacifiCorp
+C3-075,Cluster 3,CA13,2023-05-12,In Progress,,ER/NR,LGI,23.5,23.5,23.5,Lake,OR,PACW,Bullard  substation,7/1/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-076,Cluster 3,CA16,2023-05-12,In Progress,PacifiCorp,ER/NR,LGI,199.9,199.9,199.9,Morrow,OR,PACW,Boardman -  Hemingway transmission line,12/31/2029,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-077,Cluster 3,CA16,2023-05-12,In Progress,PacifiCorp,ER/NR,LGI,199.9,199.9,199.9,Morrow,OR,PACW,Boardman -  Hemingway transmission line,12/31/2029,TBD,Solar,,,PacifiCorp
+C3-078,Cluster 3,CA16,2023-05-12,In Progress,PacifiCorp,ER/NR,LGI,199.9,199.9,199.9,Morrow,OR,PACW,Boardman -  Hemingway transmission line,12/31/2029,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-079,Cluster 3,CA16,2023-05-12,In Progress,PacifiCorp,ER/NR,LGI,199.9,199.9,199.9,Morrow,OR,PACW,Boardman -  Hemingway transmission line,12/31/2029,TBD,Solar,,,PacifiCorp
+C3-080,Cluster 3,CA15,2023-05-12,In Progress,PacifiCorp,ER/NR,LGI,19.9,19.9,19.9,Jefferson,OR,PACW,Cove substation,12/31/2028,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-081,Cluster 3,CA15,2023-05-12,In Progress,PacifiCorp,ER/NR,LGI,19.9,19.9,19.9,Jefferson,OR,PACW,Cove substation,12/31/2028,TBD,Solar,,,PacifiCorp
+C3-082,Cluster 3,CA01,2023-05-12,Withdrawn,PacifiCorp,ER,LGI,0.2,0.2,0.2,Carbon,WY,PACE,Foote Creek  substation,10/31/2023,TBD,Wind,,,PacifiCorp
+C3-083,Cluster 3,CA01,2023-05-12,Withdrawn,PacifiCorp,ER,LGI,0.45,0.45,0.45,Carbon,WY,PACE,Foote Creek  substation,10/31/2023,TBD,Wind,,,PacifiCorp
+C3-084,Cluster 3,CA01,2023-05-12,Withdrawn,PacifiCorp,ER,LGI,4.2,4.2,4.2,Converse,WY,PACE,Foote Creek  substation,10/31/2023,TBD,Wind,,,PacifiCorp
+C3-085,Cluster 3,CA16,2023-05-12,Withdrawn,PacifiCorp,ER/NR,LGI,19.9,19.9,19.9,Morrow,OR,PACW,Boardman -  Hemingway transmission line,12/31/2029,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-086,Cluster 3,CA13,2023-05-12,Withdrawn,PacifiCorp,ER/NR,LGI,150.0,150.0,150.0,Klamath,OR,PACW,Malin substation,12/31/2029,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-087,Cluster 3,CA13,2023-05-12,Withdrawn,PacifiCorp,ER/NR,LGI,150.0,150.0,150.0,Klamath,OR,PACW,Malin substation,12/31/2029,TBD,Solar,,,PacifiCorp
+C3-088,Cluster 3,CA17,2023-05-12,Withdrawn,PacifiCorp,ER/NR,LGI,19.9,19.9,19.9,Umatilla,OR,PACW,Pendleton  substation,12/31/2028,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-089,Cluster 3,CA12,2023-05-12,Withdrawn,PacifiCorp,ER/NR,LGI,4.99,4.99,4.99,Washington,UT,PACE,Circuit IVN13  out of Ivins substation,12/31/2028,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-090,Cluster 3,CA12,2023-05-12,Withdrawn,PacifiCorp,ER/NR,LGI,19.9,19.9,19.9,Washington,UT,PACE,Circuit IVN13  out of Ivins substation,12/31/2028,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-091,Cluster 3,CA01,2023-05-12,Withdrawn,PacifiCorp,ER,LGI,3.58,3.58,3.58,Albany,WY,PACE,Foote Creek  substation,10/31/2024,TBD,Wind,,,PacifiCorp
+C3-092,Cluster 3,CA08,2023-05-12,Withdrawn,PacifiCorp,ER/NR,LGI,19.9,19.9,19.9,Tooele,UT,PACE,St. Johns  substation,12/31/2028,TBD,Solar,,,PacifiCorp
+C3-093,Cluster 3,CA12,2023-05-12,Withdrawn,PacifiCorp,ER/NR,LGI,19.9,19.9,19.9,Sevier,UT,PACE,Sigurd  substation,5/31/2028,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-094,Cluster 3,CA12,2023-05-12,Withdrawn,PacifiCorp,ER/NR,LGI,19.9,19.9,19.9,Sevier,UT,PACE,Sigurd  substation,5/31/2028,TBD,Solar,,,PacifiCorp
+C3-095,Cluster 3,CA12,2023-05-12,Withdrawn,PacifiCorp,ER/NR,LGI,19.9,19.9,19.9,Washington,UT,PACE,Circuit MDD24  out of Middleton substation,12/31/2028,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-096,Cluster 3,CA15,2023-05-12,In Progress,PacifiCorp,ER/NR,LGI,19.9,19.9,19.9,Jefferson,OR,PACW,Warm Springs  substation,12/31/2028,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-097,Cluster 3,CA15,2023-05-12,In Progress,PacifiCorp,ER/NR,LGI,19.9,19.9,19.9,Jefferson,OR,PACW,Warm Springs  substation,12/31/2028,TBD,Solar,,,PacifiCorp
+C3-098,Cluster 3,CA13,2023-05-12,Withdrawn,,ER/NR,LGI,199.0,199.0,199.0,Klamath,OR,PACW,Malin substation,12/1/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-099,Cluster 3,CA03,2023-05-12,Withdrawn,,ER/NR,LGI,199.0,199.0,199.0,Caribou,ID,PACE,Threemile Knoll  substation,12/1/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-100,Cluster 3,CA03,2023-05-12,Withdrawn,,ER/NR,LGI,199.0,199.0,199.0,Bannock,ID,PACE,Populus  substation,12/1/2027,TBD,Battery storage,,,PacifiCorp
+C3-101,Cluster 3,CA11,2023-05-12,Withdrawn,,ER/NR,LGI,300.0,300.0,300.0,Millard,UT,PACE,Pavant  substation,12/31/2026,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-102,Cluster 3,CA12,2023-05-12,Withdrawn,,ER/NR,LGI,150.0,150.0,150.0,Beaver,UT,PACE,Milford  substation,12/31/2026,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-103,Cluster 3,CA13,2023-05-12,Withdrawn,,ER/NR,LGI,199.0,199.0,199.0,Klamath,OR,PACW,Snow Goose  substation,5/1/2028,TBD,Battery storage,,,PacifiCorp
+C3-104,Cluster 3,CA05,2023-05-12,Withdrawn,,ER/NR,LGI,300.0,300.0,300.0,Bingham,ID,PACE,Antelope -  Goshen transmission line,11/30/2028,TBD,Wind,,,PacifiCorp
+C3-105,Cluster 3,CA03,2023-05-12,In Progress,,ER/NR,LGI,300.0,300.0,300.0,Bannock,ID,PACE,Populus  substation,12/31/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-106,Cluster 3,CA17,2023-05-15,Withdrawn,,ER,LGI,150.0,150.0,150.0,Walla Walla,WA,PACW,Wallula  substation,12/31/2028,TBD,Battery storage,,,PacifiCorp
+C3-107,Cluster 3,CA08,2023-05-15,In Progress,,ER,LGI,260.0,260.0,260.0,Utah,UT,PACE,Mercer - Mona  #1 transmission line,5/1/2026,TBD,Natural Gas,,,PacifiCorp
+C3-108,Cluster 3,CA06,2023-05-15,Withdrawn,,ER/NR,LGI,250.0,250.0,250.0,Franklin,ID,PACE,Ben Lomond –  Populus #1 transmission line,12/31/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-109,Cluster 3,CA05,2023-05-15,Withdrawn,,ER/NR,LGI,200.0,200.0,200.0,Caribou,ID,PACE,Fish Creek  substation,12/31/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-110,Cluster 3,CA11,2023-05-15,Withdrawn,,ER/NR,LGI,250.0,250.0,250.0,Millard,UT,PACE,Pavant - Gonder  transmission line,12/31/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-111,Cluster 3,CA03,2023-05-15,In Progress,,ER/NR,LGI,95.0,95.0,95.0,Caribou,ID,PACE,Conda  substation,12/31/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-112,Cluster 3,CA06,2023-05-15,Withdrawn,,ER/NR,LGI,250.0,250.0,250.0,Oneida,ID,PACE,Ben Lomond –  Populus #1 transmission line,12/31/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-113,Cluster 3,CA12,2023-05-15,Withdrawn,,ER/NR,LGI,240.0,240.0,240.0,Washington,UT,PACE,Parowan - West  Cedar transmission line,12/31/2027,TBD,Solar,,,PacifiCorp
+C3-114,Cluster 3,CA12,2023-05-15,Withdrawn,,ER/NR,LGI,500.0,500.0,500.0,Iron,UT,PACE,Sigurd - Red  Butte transmission line,12/31/2026,TBD,Solar,,,PacifiCorp
+C3-115,Cluster 3,CA07,2023-05-15,Withdrawn,,ER/NR,LGI,100.0,100.0,100.0,Salt Lake,UT,PACE,Syracuse  substation,6/1/2027,TBD,Battery storage,,,PacifiCorp
+C3-116,Cluster 3,CA19,2023-05-15,Withdrawn,,ER/NR,LGI,100.0,100.0,100.0,Marion,OR,PACW,Parrish Gap  substation,6/1/2027,TBD,Battery storage,,,PacifiCorp
+C3-117,Cluster 3,CA09,2023-05-15,Withdrawn,,ER/NR,LGI,100.0,100.0,100.0,Duchesne,UT,PACE,Ashley Valley -  Carbon transmission line,12/31/2028,TBD,Solar,,,PacifiCorp
+C3-118,Cluster 3,CA09,2023-05-15,Withdrawn,,ER/NR,LGI,4.99,4.99,4.99,Duchesne,UT,PACE,Upalco - Myton  transmission line,12/31/2028,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-119,Cluster 3,CA01,2023-05-15,Withdrawn,,ER/NR,LGI,176.0,176.0,176.0,Natrona,WY,PACE,Casper -  Riverton transmission line,11/30/2026,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-120,Cluster 3,CA01,2023-05-15,Withdrawn,,ER/NR,LGI,199.9,199.9,199.9,Campbell,WY,PACE,Buffalo-Wyodak  transmission line,11/30/2026,TBD,Wind,,,PacifiCorp
+C3-121,Cluster 3,CA08,2023-05-15,Withdrawn,,ER/NR,LGI,199.0,199.0,199.0,Utah,UT,PACE,Clover - Limber  transmission line,12/1/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-122,Cluster 3,CA08,2023-05-15,In Progress,,ER/NR,LGI,400.0,400.0,400.0,Utah,UT,PACE,Spanish Fork -  Mercer transmission line,12/1/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-123,Cluster 3,CA09,2023-05-15,In Progress,,ER/NR,LGI,85.0,85.0,85.0,Carbon,UT,PACE,Mathington  substation,12/1/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-124,Cluster 3,CA08,2023-05-15,In Progress,,ER/NR,LGI,300.0,300.0,300.0,Juab,UT,PACE,Clover - Sigurd  #2 transmission line,12/1/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-125,Cluster 3,CA11,2023-05-15,In Progress,,ER/NR,LGI,75.0,75.0,75.0,Millard,UT,PACE,Delta - Clear  Lake,12/1/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-126,Cluster 3,CA12,2023-05-15,In Progress,,ER/NR,LGI,49.0,49.0,49.0,Iron,UT,PACE,Pintura  substation,12/1/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-127,Cluster 3,CA12,2023-05-15,Withdrawn,,ER/NR,LGI,100.0,100.0,100.0,Kane,UT,PACE,Sigurd - Glen  Canyon transmission line,12/1/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-128,Cluster 3,CA09,2023-05-15,Withdrawn,,ER/NR,LGI,49.0,49.0,49.0,Carbon,UT,PACE,Helper  substation,12/1/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-129,Cluster 3,CA10,2023-05-15,Withdrawn,,ER/NR,LGI,199.0,199.0,199.0,San Juan,UT,PACE,Huntington -  Pinto transmission line,12/1/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-130,Cluster 3,CA07,2023-05-15,Withdrawn,,ER/NR,LGI,199.0,199.0,199.0,Salt Lake,UT,PACE,Mountain View  substation,12/1/2027,TBD,Battery storage,,,PacifiCorp
+C3-131,Cluster 3,CA07,2023-05-15,Withdrawn,,ER/NR,LGI,199.0,199.0,199.0,Salt Lake,UT,PACE,Oquirrh  substation,12/1/2027,TBD,Battery storage,,,PacifiCorp
+C3-132,Cluster 3,CA11,2023-05-15,In Progress,,ER/NR,LGI,199.0,199.0,199.0,Millard,UT,PACE,Pavant - Sigurd  transmission line,12/1/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-133,Cluster 3,CA06,2023-05-15,In Progress,,ER/NR,LGI,300.0,300.0,300.0,Box Elder,UT,PACE,Ben Lomond –  Populus #1 transmission line,12/1/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-134,Cluster 3,CA08,2023-05-15,In Progress,,ER/NR,LGI,100.0,100.0,100.0,Utah,UT,PACE,Camp Williams –  Mercer – Mona #2 transmission line,12/1/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-135,Cluster 3,CA08,2023-05-15,In Progress,,ER/NR,LGI,150.0,150.0,150.0,Utah,UT,PACE,Camp Williams –  Mercer – Mona #2 transmission line,12/1/2027,TBD,Battery storage,,,PacifiCorp
+C3-136,Cluster 3,CA08,2023-05-15,Withdrawn,,ER/NR,LGI,160.0,160.0,160.0,Tooele,UT,PACE,Sheep Lane  substation,12/1/2027,TBD,Battery storage,,,PacifiCorp
+C3-137,Cluster 3,CA10,2023-05-15,In Progress,,ER/NR,LGI,450.0,450.0,450.0,San Juan,NM,PACE,Four Corners -  Pinto transmission line,12/1/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-138,Cluster 3,CA12,2023-05-15,Withdrawn,,ER/NR,LGI,100.0,100.0,100.0,Kane,UT,PACE,Sigurd - Glen  Canyon transmission line,12/1/2027,TBD,Battery storage,,,PacifiCorp
+C3-139,Cluster 3,CA08,2023-05-15,Withdrawn,,ER/NR,LGI,150.0,150.0,150.0,Utah,UT,PACE,Camp Williams –  Mercer – Mona #2 transmission line,12/1/2027,TBD,Battery storage,,,PacifiCorp
+C3-140,Cluster 3,CA17,2023-05-15,In Progress,,ER/NR,LGI,199.0,199.0,199.0,Walla Walla,WA,PACW,Walla Walla -  Wanapum transmission line,12/1/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-141,Cluster 3,CA12,2023-05-15,Withdrawn,,ER/NR,LGI,49.9,49.9,49.9,Iron,UT,PACE,Enterprise  Valley substation,12/29/2028,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-142,Cluster 3,CA08,2023-05-15,In Progress,,ER/NR,LGI,300.0,300.0,300.0,Tooele,UT,PACE,Clover - Limber  transmission line,12/29/2028,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-143,Cluster 3,CA12,2023-05-15,Withdrawn,,ER/NR,LGI,80.0,80.0,80.0,Sevier,UT,PACE,Sigurd  substation,12/29/2028,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-144,Cluster 3,CA06,2023-05-15,Withdrawn,,ER/NR,LGI,100.0,100.0,100.0,Box Elder,UT,PACE,Plymouth  substation,12/29/2028,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-145,Cluster 3,CA21,2023-05-15,Withdrawn,,ER,SGI,5.384,5.384,5.384,Bonneville,ID,PACE,Circuit HPS 12  out of Hoopes substation,3/1/2025,TBD,Biogas,,,PacifiCorp
+C3-146,Cluster 3,CA12,2023-05-15,In Progress,,ER/NR,LGI,400.0,400.0,400.0,Iron,UT,PACE,Three Peaks  substation,5/30/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-147,Cluster 3,CA03,2023-05-15,In Progress,,ER/NR,LGI,350.0,350.0,350.0,Sweetwater,WY,PACE,Anticline  substation,5/30/2027,TBD,Battery storage,,,PacifiCorp
+C3-148,Cluster 3,CA15,2023-05-15,In Progress,,ER,OGI,3.0,3.0,3.0,Crook,OR,PACW,Circuit 5D126  out of Prineville substation,12/1/2024,TBD,Solar,,,PacifiCorp
+C3-149,Cluster 3,CA16,2023-05-15,Withdrawn,,ER/NR,LGI,500.0,500.0,500.0,Morrow,OR,PACW,Boardman -  Hemingway transmission line,5/30/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-150,Cluster 3,CA13,2023-05-15,Withdrawn,,ER/NR,LGI,199.0,199.0,199.0,Douglas,OR,PACW,Alvey -  Dixonville transmission line,12/31/2028,TBD,Wind,,,PacifiCorp
+C3-151,Cluster 3,CA11,2023-05-15,Withdrawn,,ER,SGI,5.0,5.0,5.0,Millard,UT,PACE,Delta - Nebo IPP  Tap,2/15/2026,TBD,Biogas,,,PacifiCorp
+C3-152,Cluster 3,CA12,2023-05-15,In Progress,,ER/NR,LGI,500.0,500.0,500.0,Sevier,UT,PACE,Sigurd  substation,5/30/2027,TBD,Battery storage,,,PacifiCorp
+C3-153,Cluster 3,CA05,2023-05-15,In Progress,PacifiCorp,ER/NR,LGI,199.0,199.0,199.0,Bingham,ID,PACE,Antelope -  Goshen transmission line,12/31/2028,TBD,Solar,,,PacifiCorp
+C3-154,Cluster 3,CA05,2023-05-15,In Progress,PacifiCorp,ER/NR,LGI,199.0,199.0,199.0,Bingham,ID,PACE,Antelope -  Goshen transmission line,12/31/2028,TBD,Solar,,,PacifiCorp
+C3-155,Cluster 3,CA05,2023-05-15,In Progress,PacifiCorp,ER/NR,LGI,199.0,199.0,199.0,Bingham,ID,PACE,Antelope -  Goshen transmission line,12/31/2028,TBD,Solar,,,PacifiCorp
+C3-156,Cluster 3,CA05,2023-05-15,In Progress,PacifiCorp,ER/NR,LGI,100.0,100.0,100.0,Bingham,ID,PACE,Antelope -  Goshen transmission line,12/31/2028,TBD,Solar,,,PacifiCorp
+C3-157,Cluster 3,CA05,2023-05-15,In Progress,PacifiCorp,ER/NR,LGI,100.0,100.0,100.0,Bingham,ID,PACE,Antelope -  Goshen transmission line,12/31/2028,TBD,Solar,,,PacifiCorp
+C3-158,Cluster 3,CA13,2023-05-15,Withdrawn,,ER/NR,LGI,150.0,150.0,150.0,Lake,OR,PACW,Mile Hi  substation,12/31/2026,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-159,Cluster 3,CA05,2023-05-15,Withdrawn,,ER/NR,LGI,199.0,199.0,199.0,Jefferson,ID,PACE,Jefferson  substation,3/31/2026,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-160,Cluster 3,CA12,2023-05-15,Withdrawn,,ER/NR,LGI,199.0,199.0,199.0,Beaver,UT,PACE,Sigurd - Red  Butte #2 transmission line,3/31/2026,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-161,Cluster 3,CA10,2023-05-15,In Progress,,ER,SGI,20.0,20.0,20.0,Emery,UT,PACE,Emery City  substation,9/30/2026,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-162,Cluster 3,CA09,2023-05-15,In Progress,,ER,SGI,20.0,20.0,20.0,Emery,UT,PACE,Columbia  substation,9/30/2026,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-163,Cluster 3,CA15,2023-05-15,In Progress,,ER/NR,LGI,199.9,199.9,199.9,Crook,OR,PACW,Corral  substation,5/31/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-164,Cluster 3,CA10,2023-05-15,In Progress,,ER/NR,LGI,199.9,199.9,199.9,San Juan,UT,PACE,Pinto  substation,5/31/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-165,Cluster 3,CA08,2023-05-15,In Progress,,ER/NR,LGI,199.9,199.9,199.9,Tooele,UT,PACE,Limber  substation,5/31/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-166,Cluster 3,CA10,2023-05-15,Withdrawn,,ER/NR,LGI,199.5,199.5,199.5,San Juan,UT,PACE,Four Corners -  Pinto transmission line,9/30/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-167,Cluster 3,CA10,2023-05-15,In Progress,,ER/NR,LGI,300.0,300.0,300.0,San Juan,UT,PACE,Pinto  substation,3/30/2026,TBD,Battery storage,,,PacifiCorp
+C3-168,Cluster 3,CA16,2023-05-15,In Progress,,ER/NR,LGI,175.0,175.0,175.0,Owyhee,ID,PACW,Hemingway  substation,3/30/2026,TBD,Battery storage,,,PacifiCorp
+C3-169,Cluster 3,CA13,2023-05-15,In Progress,,ER/NR,LGI,150.0,150.0,150.0,Siskiyou,CA,PACW,Copco #2  substation,3/30/2026,TBD,Battery storage,,,PacifiCorp
+C3-170,Cluster 3,CA06,2023-05-15,Withdrawn,,ER/NR,LGI,199.9,199.9,199.9,Weber,UT,PACE,Riverdale  substation,3/30/2026,TBD,Battery storage,,,PacifiCorp
+C3-171,Cluster 3,CA07,2023-05-15,In Progress,,ER/NR,LGI,199.9,199.9,199.9,Weber,UT,PACE,Terminal  substation,3/30/2026,TBD,Battery storage,,,PacifiCorp
+C3-172,Cluster 3,CA05,2023-05-15,In Progress,,ER/NR,LGI,100.0,100.0,100.0,Jefferson,ID,PACE,Jefferson  substation,6/30/2027,TBD,Battery storage,,,PacifiCorp
+C3-173,Cluster 3,CA05,2023-05-15,In Progress,,ER/NR,LGI,200.0,200.0,200.0,Jefferson,ID,PACE,Goshen  substation,6/30/2027,TBD,Battery storage,,,PacifiCorp
+C3-174,Cluster 3,CA07,2023-05-15,Withdrawn,,ER/NR,LGI,130.0,130.0,130.0,Salt Lake,UT,PACE,Oquirrh  substation,6/30/2028,TBD,Battery storage,,,PacifiCorp
+C3-175,Cluster 3,CA13,2023-05-15,Withdrawn,,ER/NR,LGI,250.0,250.0,250.0,Jackson,OR,PACW,Meridian  substation,5/1/2028,TBD,Battery storage,,,PacifiCorp
+C3-176,Cluster 3,CA09,2023-05-15,Withdrawn,,ER/NR,LGI,100.0,100.0,100.0,Duchesne,UT,PACE,Ashley Valley -  Carbon transmission line,12/31/2028,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-177,Cluster 3,CA13,2023-05-15,In Progress,,NR,OGI,2.99,2.99,2.99,Klamath,OR,PACW,Circuit 5L43  out of Dairy substation,12/31/2024,TBD,Solar,,,PacifiCorp
+C3-178,Cluster 3,CA13,2023-05-15,In Progress,,NR,OGI,2.99,2.99,2.99,Klamath,OR,PACW,Circuit 5L42  out of Dairy substation,12/31/2024,TBD,Solar,,,PacifiCorp
+C3-179,Cluster 3,CA13,2023-05-15,Withdrawn,,NR,OGI,20.0,20.0,20.0,Klamath,OR,PACW,Dairy substation,12/31/2024,TBD,Battery storage,,,PacifiCorp
+C3-180,Cluster 3,CA16,2023-05-15,In Progress,,ER/NR,LGI,600.0,600.0,600.0,Morrow,OR,PACW,Boardman -  Hemingway transmission line,12/1/2026,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-181,Cluster 3,CA16,2023-05-15,Withdrawn,,ER/NR,LGI,450.0,450.0,450.0,Morrow,OR,PACW,Boardman -  Hemingway transmission line,6/1/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-182,Cluster 3,CA07,2023-05-15,Withdrawn,,ER/NR,LGI,190.0,190.0,190.0,Salt Lake,UT,PACE,Mountain View  substation,6/1/2029,TBD,Battery storage,,,PacifiCorp
+C3-183,Cluster 3,CA04,2023-05-15,Withdrawn,,ER/NR,LGI,199.9,199.9,199.9,Bingham,ID,PACE,Borah substation,10/31/2028,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-184,Cluster 3,CA10,2023-05-15,In Progress,,ER/NR,LGI,199.9,199.9,199.9,San Juan,UT,PACE,Pinto  substation,10/31/2028,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-185,Cluster 3,CA01,2023-05-15,Withdrawn,,ER/NR,LGI,450.0,450.0,450.0,Carbon,WY,PACE,Aeolus  substation,11/15/2028,TBD,Wind,,,PacifiCorp
+C3-186,Cluster 3,CA04,2023-05-15,In Progress,,ER/NR,LGI,300.0,300.0,300.0,Blaine,ID,PACE,Borah -  Midpoint #1 transmission line,12/1/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C3-187,Cluster 3,CA19,2023-05-15,In Progress,,ER/NR,LGI,199.0,199.0,199.0,Marion,OR,PACW,Parrish Gap  substation,12/1/2026,TBD,Battery storage,,,PacifiCorp
+C3-188,Cluster 3,CA13,2023-05-15,Withdrawn,,ER/NR,LGI,120.0,120.0,120.0,Douglas,OR,PACW,Dixonville  substation,12/1/2028,TBD,Wind,,,PacifiCorp
+C3-189,Cluster 3,CA07,2023-05-15,Withdrawn,,ER/NR,LGI,49.0,49.0,49.0,Salt Lake,UT,PACE,Lake Park  substation,6/1/2027,TBD,Battery storage,,,PacifiCorp
+C3-190,Cluster 3,CA18,2023-05-15,Withdrawn,,ER/NR,LGI,49.0,49.0,49.0,Multnomah,OR,PACW,Russellville  substation,6/1/2026,TBD,Battery storage,,,PacifiCorp
+C3-191,Cluster 3,CA17,2023-05-15,Withdrawn,,ER/NR,LGI,300.0,300.0,300.0,Umatilla,OR,PACW,Capstone  substation,5/1/2028,TBD,Solar,,,PacifiCorp
+C3-192,Cluster 3,CA17,2023-05-15,Withdrawn,,ER/NR,LGI,200.0,200.0,200.0,Umatilla,OR,PACW,Capstone  substation,5/1/2028,TBD,Wind,,,PacifiCorp
+C3-193,Cluster 3,CA10,2023-05-15,In Progress,,NR,LGI,125.0,125.0,125.0,San Juan,UT,PACE,Pinto  substation,5/31/2027,TBD,Solar,,,PacifiCorp
+,,,,,,,,,,,,,,,,,,,,PacifiCorp
+,,,,,,,,,,,,,,,,,,,,PacifiCorp
+C4-001,Cluster 4,CA12,2024-04-04,In Progress,,ER,SGI,3.6,3.6,3.6,Beaver,UT,PACE,Circuit SCM11  out of School Mine substation,12/31/2025,TBD,Geothermal,,,PacifiCorp
+C4-002,Cluster 4,CA12,2024-04-12,In Progress,,ER,SGI,20.0,20.0,20.0,Millard,UT,PACE,Sigurd - West  Cedar transmission line,TBD,TBD,Geothermal,,,PacifiCorp
+C4-003,Cluster 4,CA12,2024-04-12,In Progress,,ER,SGI,20.0,20.0,20.0,Sevier,UT,PACE,Sevier  substation,TBD,TBD,Geothermal,,,PacifiCorp
+C4-004,Cluster 4,CA11,2024-04-12,In Progress,,ER,SGI,20.0,20.0,20.0,Millard,UT,PACE,Fillmore -  Flowell transmission line,TBD,TBD,Geothermal,,,PacifiCorp
+C4-005,Cluster 4,CA11,2024-04-24,In Progress,,ER/NR,LGI,199.0,199.0,199.0,Millard,UT,PACE,Black Rock  substation,12/31/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-006,Cluster 4,CA06,2024-04-29,In Progress,,ER/NR,LGI,20.0,20.0,20.0,Rich,UT,PACE,Ovid - Sage  transmission line,12/31/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-007,Cluster 4,CA06,2024-04-29,In Progress,,ER/NR,LGI,20.0,20.0,20.0,Rich,UT,PACE,Ovid - Sage  transmission line,12/31/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-008,Cluster 4,CA17,2024-04-29,In Progress,,ER/NR,LGI,20.0,20.0,20.0,Umatilla,OR,PACW,Pendleton –  McNary transmission line,12/31/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-009,Cluster 4,CA17,2024-04-29,In Progress,,ER/NR,LGI,20.0,20.0,20.0,Umatilla,OR,PACW,Pendleton –  McNary transmission line,12/31/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-010,Cluster 4,CA12,2024-04-29,In Progress,,ER/NR,LGI,50.0,50.0,50.0,Iron,UT,PACE,Parowan Valley  substation,12/31/2028,TBD,Battery storage,,,PacifiCorp
+C4-011,Cluster 4,CA16,2024-04-29,In Progress,,ER/NR,LGI,500.0,500.0,500.0,Morrow,OR,PACW,Apex substation,12/31/2028,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-012,Cluster 4,CA12,2024-04-30,In Progress,,ER/NR,LGI,197.8,197.8,197.8,Iron,UT,PACE,Sigurd – Three  Peaks transmission line,5/31/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-013,Cluster 4,CA17,2024-05-06,Withdrawn,,ER/NR,LGI,199.0,199.0,199.0,Franklin,WA,PACW,Walla Walla –  Wanapum transmission line,12/31/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-014,Cluster 4,CA18,2024-05-06,In Progress,,ER,OGI,1.8,1.8,1.8,Multnomah,OR,PACW,Circuit 5P478  out of Columbia substation,9/1/2026,TBD,Solar,,,PacifiCorp
+C4-015,Cluster 4,CA18,2024-05-06,In Progress,,ER,OGI,1.6,1.6,1.6,Multnomah,OR,PACW,Circuit 5P478  out of Columbia substation,9/1/2026,TBD,Solar,,,PacifiCorp
+C4-016,Cluster 4,CA13,2024-05-06,In Progress,,ER/NR,LGI,199.0,199.0,199.0,Klamath,OR,PACW,Snow Goose  substation,5/1/2028,TBD,Battery storage,,,PacifiCorp
+C4-017,Cluster 4,CA13,2024-05-06,In Progress,,ER/NR,LGI,250.0,250.0,250.0,Jackson,OR,PACW,Meridian  substation,5/1/2028,TBD,Battery storage,,,PacifiCorp
+C4-018,Cluster 4,CA05,2024-05-06,In Progress,,ER/NR,LGI,300.0,300.0,300.0,Bingham,ID,PACE,Antelope -  Goshen transmission line,11/30/2028,TBD,Wind,,,PacifiCorp
+C4-019,Cluster 4,CA16,2024-05-06,In Progress,,ER/NR,LGI,540.0,540.0,540.0,Owyhee,ID,PACW,Hemingway  substation,12/31/2027,TBD,Battery storage,,,PacifiCorp
+C4-020,Cluster 4,CA10,2024-05-08,In Progress,,ER/NR,LGI,402.0,402.0,402.0,San Juan,UT,PACE,Huntington -  Pinto transmission line,6/1/2028,TBD,Wind,,,PacifiCorp
+C4-021,Cluster 4,CA13,2024-05-08,In Progress,,NR,OGI,0.9,0.9,0.9,Klamath,OR,PACW,Circuit 5L46 out  of Ross Avenue substation,12/31/2024,TBD,Geothermal,,,PacifiCorp
+C4-022,Cluster 4,CA07,2024-05-08,In Progress,,ER/NR,LGI,500.0,500.0,500.0,Salt Lake,UT,PACE,Oquirrh  substation,12/31/2029,TBD,Battery storage,,,PacifiCorp
+C4-023,Cluster 4,CA08,2024-05-09,In Progress,,ER/NR,LGI,400.0,400.0,400.0,Utah,UT,PACE,Mercer  substation,12/31/2030,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-024,Cluster 4,CA09,2024-05-10,In Progress,,ER/NR,LGI,150.0,150.0,150.0,Duchesne,UT,PACE,Carbon - Ashley  Valley tranmission line,1/7/2029,TBD,Battery storage,,,PacifiCorp
+C4-025,Cluster 4,CA01,2024-05-10,In Progress,,ER/NR,LGI,199.0,199.0,199.0,Natrona,WY,PACE,Casper –  Riverton transmission line,12/31/2028,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-026,Cluster 4,CA14,2024-05-10,In Progress,,ER/NR,LGI,640.0,640.0,640.0,Harney,OR,PACW,Burns – Summer  Lake transmission line,12/31/2028,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-027,Cluster 4,CA10,2024-05-10,In Progress,,ER/NR,LGI,199.0,199.0,199.0,San Juan,UT,PACE,Huntington -  Pinto transmission line,12/31/2028,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-028,Cluster 4,CA04,2024-05-10,In Progress,,ER/NR,LGI,500.0,500.0,500.0,Blaine,ID,PACE,Borah – Midpoint  transmission line,12/31/2028,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-029,Cluster 4,CA06,2024-05-13,In Progress,,ER/NR,LGI,150.0,150.0,150.0,Caribou,ID,PACE,Fish Creek  substation,12/31/2029,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-030,Cluster 4,CA04,2024-05-13,In Progress,,ER/NR,LGI,400.0,400.0,400.0,Power,ID,PACE,Borah – Populus  transmission line,10/1/2030,TBD,Natural gas,,,PacifiCorp
+C4-031,Cluster 4,CA11,2024-05-13,In Progress,,ER/NR,LGI,199.9,199.9,199.9,Millard,UT,PACE,Pavant  substation,4/1/2029,TBD,Natural gas,,,PacifiCorp
+C4-032,Cluster 4,CA12,2024-05-13,In Progress,,ER,SGI,8.0,8.0,20.0,Iron,UT,PACE,Red Butte – West  Cedar transmission line,6/1/2026,TBD,Geothermal,,,PacifiCorp
+C4-033,Cluster 4,CA12,2024-05-14,In Progress,,ER/NR,LGI,600.0,600.0,600.0,Millard,UT,PACE,Red Butte –  Sigurd #2 transmission line,9/30/2028,TBD,Wind,,,PacifiCorp
+C4-034,Cluster 4,CA10,2024-05-14,In Progress,,ER/NR,LGI,400.0,400.0,400.0,Emery,UT,PACE,Emery – Sigurd  #1 transmission line,12/31/2030,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-035,Cluster 4,CA01,2024-05-14,In Progress,,ER/NR,LGI,182.3,182.3,182.3,Carbon,WY,PACE,Heward  substation,7/1/2031,TBD,Wind,,,PacifiCorp
+C4-036,Cluster 4,CA01,2024-05-14,In Progress,,ER/NR,LGI,310.2,310.2,310.2,Carbon,WY,PACE,Heward  substation,7/1/2031,TBD,Wind,,,PacifiCorp
+C4-037,Cluster 4,CA07,2024-05-14,In Progress,,ER/NR,LGI,199.0,199.0,199.0,Salt Lake,UT,PACE,Magna substation,12/15/2027,TBD,Battery storage,,,PacifiCorp
+C4-038,Cluster 4,CA17,2024-05-14,In Progress,,ER/NR,LGI,199.0,199.0,199.0,Walla Walla,WA,PACW,Walla Walla –  Wanapum transmission line,6/30/2028,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-039,Cluster 4,CA06,2024-05-15,In Progress,,ER/NR,LGI,300.0,300.0,300.0,Franklin,ID,PACE,Treasureton  substation,6/30/2028,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-040,Cluster 4,CA12,2024-05-15,In Progress,,ER/NR,LGI,300.0,300.0,300.0,Millard,UT,PACE,Red Butte -  Sigurd #2 transmission line,6/1/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-041,Cluster 4,CA13,2024-05-15,In Progress,,NR,OGI,2.4,2.4,2.4,Klamath,OR,PACW,Circuit 5L20 out  of Turkey Hill substation,10/1/2025,TBD,Waste Heat,,,PacifiCorp
+C4-042,Cluster 4,CA01,2024-05-15,In Progress,,ER/NR,LGI,330.0,330.0,330.0,Carbon,WY,PACE,Platte  substation,1/12/2029,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-043,Cluster 4,CA10,2024-05-15,In Progress,,ER/NR,LGI,300.0,300.0,300.0,Sanpete,UT,PACE,Clover - Sigurd  #2 transmission line,1/12/2029,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-044,Cluster 4,CA13,2024-05-15,In Progress,,ER/NR,LGI,120.0,120.0,120.0,Douglas,OR,PACW,Dixonville  substation,12/1/2029,TBD,Wind,,,PacifiCorp
+C4-045,Cluster 4,CA17,2024-05-15,In Progress,,ER/NR,LGI,199.0,199.0,199.0,Walla Walla,WA,PACW,Wallula  substation,12/1/2028,TBD,Battery storage,,,PacifiCorp
+C4-046,Cluster 4,CA12,2024-05-15,In Progress,,ER/NR,LGI,199.0,199.0,199.0,Millard,UT,PACE,Red Butte –  Sigurd #2 transmission line,6/1/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-047,Cluster 4,CA11,2024-05-15,In Progress,,ER/NR,LGI,100.0,100.0,100.0,Millard,UT,PACE,Pavant - Sigurd  transmission line,6/1/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-048,Cluster 4,CA07,2024-05-15,In Progress,,ER/NR,LGI,250.0,250.0,250.0,Salt Lake,UT,PACE,Copperhill  substation,12/15/2027,TBD,Battery storage,,,PacifiCorp
+C4-049,Cluster 4,CA01,2024-05-15,In Progress,PacifiCorp,ER/NR,LGI,199.9,199.9,199.9,Carbon,WY,PACE,Aeolus  substation,10/31/2028,TBD,Battery storage,,,PacifiCorp
+C4-050,Cluster 4,CA03,2024-05-15,In Progress,PacifiCorp,ER/NR,LGI,199.9,199.9,199.9,Sweetwater,WY,PACE,Anticline  substation,10/31/2028,TBD,Battery storage,,,PacifiCorp
+C4-051,Cluster 4,CA08,2024-05-15,In Progress,PacifiCorp,ER/NR,LGI,199.9,199.9,199.9,Tooele,UT,PACE,Clover – Limber  transmission line,12/31/2028,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-052,Cluster 4,CA08,2024-05-15,In Progress,PacifiCorp,ER/NR,LGI,199.9,199.9,199.9,Tooele,UT,PACE,Clover – Limber  transmission line,12/31/2028,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-053,Cluster 4,CA08,2024-05-15,In Progress,PacifiCorp,ER/NR,LGI,199.9,199.9,199.9,Tooele,UT,PACE,Clover – Limber  transmission line,12/31/2028,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-054,Cluster 4,CA15,2024-05-15,In Progress,PacifiCorp,ER/NR,LGI,19.9,19.9,19.9,Deschutes,OR,PACW,Penstock  substation,12/31/2028,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-055,Cluster 4,CA15,2024-05-15,In Progress,PacifiCorp,ER/NR,LGI,19.9,19.9,19.9,Deschutes,OR,PACW,Penstock  substation,12/31/2028,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-056,Cluster 4,CA15,2024-05-15,In Progress,PacifiCorp,ER/NR,LGI,19.9,19.9,19.9,Deschutes,OR,PACW,Penstock  substation,12/31/2028,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-057,Cluster 4,CA15,2024-05-15,In Progress,PacifiCorp,ER/NR,LGI,19.9,19.9,19.9,Jefferson,OR,PACW,Cove substation,12/31/2028,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-058,Cluster 4,CA08,2024-05-15,In Progress,PacifiCorp,ER/NR,LGI,71.0,71.0,71.0,Juab,UT,PACE,Mona substation,1/1/2026,TBD,Natural gas,,,PacifiCorp
+C4-059,Cluster 4,CA07,2024-05-15,In Progress,PacifiCorp,ER/NR,LGI,20.0,20.0,20.0,Tooele,UT,PACE,Tooele – Dugway  transmission line,12/31/2028,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-060,Cluster 4,CA08,2024-05-15,In Progress,PacifiCorp,ER/NR,LGI,17.0,17.0,17.0,Salt Lake,UT,PACE,Gadsby  substation,1/1/2026,TBD,Natural gas,,,PacifiCorp
+C4-061,Cluster 4,CA16,2024-05-15,In Progress,PacifiCorp,ER/NR,LGI,199.9,199.9,199.9,Owyhee,ID,PACW,Hemingway  substation,10/31/2028,TBD,Battery storage,,,PacifiCorp
+C4-062,Cluster 4,CA10,2024-05-15,In Progress,PacifiCorp,ER/NR,LGI,199.9,199.9,199.9,Emery,UT,PACE,Emery substation,10/31/2028,TBD,Battery storage,,,PacifiCorp
+C4-063,Cluster 4,CA10,2024-05-15,In Progress,PacifiCorp,ER/NR,LGI,199.9,199.9,199.9,Emery,UT,PACE,Emery substation,10/31/2028,TBD,Battery storage,,,PacifiCorp
+C4-064,Cluster 4,CA10,2024-05-15,In Progress,PacifiCorp,ER/NR,LGI,199.9,199.9,199.9,Emery,UT,PACE,Emery substation,10/31/2028,TBD,Battery storage,,,PacifiCorp
+C4-065,Cluster 4,CA10,2024-05-15,In Progress,PacifiCorp,ER/NR,LGI,199.9,199.9,199.9,Emery,UT,PACE,Emery substation,10/31/2028,TBD,Battery storage,,,PacifiCorp
+C4-066,Cluster 4,CA08,2024-05-15,In Progress,PacifiCorp,ER/NR,LGI,62.0,62.0,62.0,Utah,UT,PACE,Dynamo  substation,1/1/2026,TBD,Natural gas,,,PacifiCorp
+C4-067,Cluster 4,CA08,2024-05-15,In Progress,PacifiCorp,ER/NR,LGI,73.0,73.0,73.0,Utah,UT,PACE,Steel Mill  substation,1/1/2026,TBD,Natural gas,,,PacifiCorp
+C4-068,Cluster 4,CA16,2024-05-15,In Progress,PacifiCorp,ER/NR,LGI,199.9,199.9,199.9,Morrow,OR,PACW,Boardman -  Hemingway transmission line,10/31/2028,TBD,Battery storage,,,PacifiCorp
+C4-069,Cluster 4,CA06,2024-05-15,In Progress,PacifiCorp,ER/NR,LGI,100.0,100.0,100.0,Power,ID,PACE,American Falls –  Malad transmission line,12/31/2029,TBD,Solar,,,PacifiCorp
+C4-070,Cluster 4,CA07,2024-05-15,In Progress,PacifiCorp,ER/NR,LGI,125.0,125.0,125.0,Tooele,UT,PACE,Limber  substation,12/31/2028,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-071,Cluster 4,CA07,2024-05-15,In Progress,PacifiCorp,ER/NR,LGI,125.0,125.0,125.0,Tooele,UT,PACE,Limber  substation,12/31/2028,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-072,Cluster 4,CA08,2024-05-15,In Progress,PacifiCorp,ER/NR,LGI,125.0,125.0,125.0,Tooele,UT,PACE,Clover – Limber  transmission line,12/31/2028,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-073,Cluster 4,CA08,2024-05-15,In Progress,PacifiCorp,ER/NR,LGI,125.0,125.0,125.0,Tooele,UT,PACE,Clover – Limber  transmission line,12/31/2028,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-074,Cluster 4,CA15,2024-05-15,In Progress,PacifiCorp,ER/NR,LGI,19.9,19.9,19.9,Jefferson,OR,PACW,Warm Springs  substation,12/31/2028,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-075,Cluster 4,CA20,2024-05-15,In Progress,PacifiCorp,ER/NR,LGI,199.9,199.9,199.9,Kittitas,WA,PACW,Pomona Heights –  Vantage transmission line,12/31/2028,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-076,Cluster 4,CA20,2024-05-15,In Progress,PacifiCorp,ER/NR,LGI,199.9,199.9,199.9,Yakima,WA,PACW,High Top  substation,12/31/2028,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-077,Cluster 4,CA07,2024-05-15,In Progress,,ER/NR,LGI,100.0,100.0,100.0,Salt Lake,UT,PACE,Hoggard  substation,6/1/2027,TBD,Battery storage,,,PacifiCorp
+C4-078,Cluster 4,CA07,2024-05-15,In Progress,,ER/NR,LGI,100.0,100.0,100.0,Salt Lake,UT,PACE,Lee Creek  substation,6/1/2027,TBD,Battery storage,,,PacifiCorp
+C4-079,Cluster 4,CA18,2024-05-15,In Progress,,ER/NR,LGI,100.0,100.0,100.0,Multnomah,OR,PACW,St Johns  substation,6/1/2027,TBD,Battery storage,,,PacifiCorp
+C4-080,Cluster 4,CA18,2024-05-15,In Progress,,ER/NR,LGI,100.0,100.0,100.0,Multnomah,OR,PACW,Troutdale  substation,6/1/2027,TBD,Battery storage,,,PacifiCorp
+C4-081,Cluster 4,CA07,2024-05-15,In Progress,,ER/NR,LGI,199.0,199.0,199.0,Salt Lake,UT,PACE,West Valley  substation,6/1/2027,TBD,Battery storage,,,PacifiCorp
+C4-082,Cluster 4,CA08,2024-05-15,In Progress,,ER/NR,LGI,550.0,550.0,550.0,Juab,UT,PACE,Mona substation,12/31/2028,TBD,Natural gas  & Battery storage,,,PacifiCorp
+C4-083,Cluster 4,CA10,2024-05-15,In Progress,,ER/NR,LGI,525.0,525.0,525.0,San Juan,UT,PACE,Pinto substation,12/31/2028,TBD,Natural gas  & Battery storage,,,PacifiCorp
+C4-084,Cluster 4,CA09,2024-05-15,In Progress,,ER/NR,LGI,100.0,100.0,100.0,Duchesne,UT,PACE,Upalco  substation,12/31/2029,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-085,Cluster 4,CA01,2024-05-15,In Progress,,ER/NR,LGI,400.0,400.0,400.0,Carbon,WY,PACE,Aeolus  substation,10/15/2029,TBD,Wind,,,PacifiCorp
+C4-086,Cluster 4,CA10,2024-05-15,In Progress,,ER/NR,LGI,450.0,450.0,450.0,Emery,UT,PACE,Camp Williams -  Emery transmission line,5/31/2029,TBD,Solar,,,PacifiCorp
+C4-087,Cluster 4,CA13,2024-05-15,In Progress,,ER,OGI,20.0,20.0,20.0,Douglas,OR,PACW,Roseburg Lumber  Tap,6/30/2026,TBD,Waste Heat,,,PacifiCorp
+C4-088,Cluster 4,CA08,2024-05-15,In Progress,,ER/NR,LGI,199.0,199.0,199.0,Utah,UT,PACE,Fairfield  substation,12/31/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-089,Cluster 4,CA08,2024-05-15,In Progress,,ER/NR,LGI,400.0,400.0,400.0,Utah,UT,PACE,Camp Williams -  Mercer - Mona #2 transmission line,12/31/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-090,Cluster 4,CA05,2024-05-15,In Progress,,ER/NR,LGI,199.0,199.0,199.0,Bonneville,ID,PACE,Goshen -  Jefferson transmission line,12/31/2028,TBD,Solar,,,PacifiCorp
+C4-091,Cluster 4,CA05,2024-05-15,In Progress,,ER/NR,LGI,199.0,199.0,199.0,Bonneville,ID,PACE,Goshen -  Bonneville transmission line,12/31/2028,TBD,Solar,,,PacifiCorp
+C4-092,Cluster 4,CA14,2024-05-15,In Progress,,ER/NR,LGI,1280.0,1280.0,1280.0,Harney,OR,PACW,Burns – Summer  Lake transmission line,5/1/2031,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-093,Cluster 4,CA13,2024-05-15,In Progress,,ER/NR,LGI,1280.0,1280.0,1280.0,Klamath,OR,PACW,Corral - Snow  Goose transmission line,5/1/2031,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-094,Cluster 4,CA01,2024-05-15,In Progress,,ER,SGI,8.0,8.0,8.0,Bighorn,MT,PACE,Yellowtail  substation,1/0/1900,TBD,Hydro,,,PacifiCorp
+C4-095,Cluster 4,CA15,2024-05-15,In Progress,,ER/NR,LGI,49.9,49.9,49.9,Crook,OR,PACW,Baldwin Road  substation,11/30/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-096,Cluster 4,CA17,2024-05-15,In Progress,,ER/NR,LGI,20.0,20.0,20.0,Umatilla,OR,PACW,Pendleton  substation,11/30/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-097,Cluster 4,CA11,2024-05-15,In Progress,,ER,SGI,20.0,20.0,20.0,Millard,UT,PACE,Pavant – Delta  transmission line,11/30/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-098,Cluster 4,CA11,2024-05-15,In Progress,,ER,SGI,20.0,20.0,20.0,Millard,UT,PACE,Pavant – Delta  transmission line,11/30/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-099,Cluster 4,CA11,2024-05-15,In Progress,,ER,SGI,20.0,20.0,20.0,Millard,UT,PACE,Pavant – Delta  transmission line,11/30/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-100,Cluster 4,CA11,2024-05-15,In Progress,,ER,SGI,20.0,20.0,20.0,Millard,UT,PACE,Pavant – Delta  transmission line,11/30/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-101,Cluster 4,CA11,2024-05-15,In Progress,,ER,SGI,20.0,20.0,20.0,Millard,UT,PACE,Pavant – Delta  transmission line,11/30/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-102,Cluster 4,CA11,2024-05-15,In Progress,,ER,SGI,20.0,20.0,20.0,Millard,UT,PACE,Pavant  substation,11/30/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-103,Cluster 4,CA11,2024-05-15,In Progress,,ER,SGI,20.0,20.0,20.0,Millard,UT,PACE,Pavant  substation,11/30/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-104,Cluster 4,CA13,2024-05-15,In Progress,,ER,SGI,20.0,20.0,20.0,Lake,OR,PACW,Bullard  substation,11/30/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-105,Cluster 4,CA13,2024-05-15,In Progress,,ER,SGI,20.0,20.0,20.0,Lake,OR,PACW,Bullard  substation,11/30/2027,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-106,Cluster 4,CA05,2024-05-15,In Progress,,ER/NR,LGI,300.0,300.0,300.0,Bingham,ID,PACE,Goshen  substation,6/1/2030,TBD,Wind,,,PacifiCorp
+C4-107,Cluster 4,CA07,2024-05-15,In Progress,,ER/NR,LGI,199.0,199.0,199.0,Salt Lake,UT,PACE,Oquirrh –  Kennecott 138 kV transmission line,12/1/2028,TBD,Battery storage,,,PacifiCorp
+C4-108,Cluster 4,CA07,2024-05-15,In Progress,,ER/NR,LGI,199.0,199.0,199.0,Salt Lake,UT,PACE,Oquirrh  substation,12/1/2028,TBD,Battery storage,,,PacifiCorp
+C4-109,Cluster 4,CA01,2024-05-15,In Progress,,ER/NR,LGI,160.0,160.0,160.0,Albany,WY,PACE,Fort Sanders  substation,12/1/2026,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-110,Cluster 4,CA18,2024-05-15,In Progress,,ER/NR,LGI,199.0,199.0,199.0,Cowlitz,WA,PACW,Cardwell -  Merwin transmission line,12/1/2027,TBD,Wind,,,PacifiCorp
+C4-111,Cluster 4,CA12,2024-05-15,In Progress,,ER/NR,LGI,300.0,300.0,300.0,Iron,UT,PACE,Three Peaks  substation,12/1/2029,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-112,Cluster 4,CA13,2024-05-15,In Progress,,NR,LGI,24.9,24.9,24.9,Modoc,CA,PACW,Alturas - Mile  Hi transmission line,12/29/2026,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-113,Cluster 4,CA15,2024-05-15,In Progress,,NR,LGI,24.99,24.99,24.99,Jefferson,OR,PACW,Madras - Redmond  transmission line,12/29/2026,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-114,Cluster 4,CA12,2024-05-15,In Progress,,ER/NR,LGI,248.0,248.0,248.0,Iron,UT,PACE,Three Peaks -  Red Butte transmission line,12/31/2029,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-115,Cluster 4,CA08,2024-05-15,In Progress,,ER/NR,LGI,175.0,175.0,175.0,Juab,UT,PACE,Clover  substation,12/31/2029,TBD,Solar &  Battery storage,,,PacifiCorp
+C4-116,Cluster 4,CA16,2024-05-15,In Progress,,ER/NR,LGI,175.0,175.0,175.0,Owyhee,ID,PACW,Hemingway  substation,3/30/2027,TBD,Battery storage,,,PacifiCorp
+C4-117,Cluster 4,CA15,2024-05-15,In Progress,,NR,OGI,0.36,0.36,0.36,Deschutes,OR,PACW,Circuit 5D22 out  of Redmond substation,TBD,TBD,Solar,,,PacifiCorp
+C4-118,Cluster 4,CA19,2024-05-14,In Progress,,NR,OGI,3.0,3.0,3.0,Linn,OR,PACW,Circuit 5M126  out of Scio substation,12/1/2025,TBD,Solar,,,PacifiCorp
+C4-119,Cluster 4,CA13,2024-05-15,In Progress,,NR,OGI,3.0,3.0,3.0,Jackson,OR,PACW,Circuit 4R41 out  of Stevens Road substation,12/1/2025,TBD,Solar,,,PacifiCorp
+C4-120,Cluster 4,CA15,2024-05-13,In Progress,,NR,OGI,3.0,3.0,3.0,Jefferson,OR,PACW,Circuit 5D295  out of Cherry Lane substation,12/1/2025,TBD,Solar,,,PacifiCorp
+C4-121,Cluster 4,CA15,2024-05-14,In Progress,,NR,OGI,3.0,3.0,3.0,Jefferson,OR,PACW,Circuit 5D295  out of Cherry Lane substation,12/1/2025,TBD,Solar,,,PacifiCorp
+C4-122,Cluster 4,CA17,2024-05-24,In Progress,,NR,OGI,3.0,3.0,3.0,Umatilla,OR,PACW,Circuit 5W406  out of Pilot Rock substation,12/1/2025,TBD,Solar,,,PacifiCorp
+,,,,,,,,,,,,,,,,,,,,PacifiCorp
+,,,,,,,,,,,,,,,,,,,,PacifiCorp
+S0001,Surplus,,2020-07-27,Withdrawn,,ER,LGI,100.0,100.0,100.0,Klamath,OR,PACW,Klamath CoGen  substation,12/31/2024,TBD,Battery Storage,,,PacifiCorp
+S0002,Surplus,,2022-03-07,In Progress,PacifiCorp,ER,LGI,111.0,111.0,111.0,Carbon,WY,PACE,Shirley Basin  substation,1/6/2025,TBD,Solar,Available,,PacifiCorp
+S0003,Surplus,,2022-03-07,In Progress,PacifiCorp,ER,LGI,237.0,237.0,237.0,Converse,WY,PACE,Windstar  substation,1/1/2026,TBD,Solar,Available,,PacifiCorp
+S0004,Surplus,,2022-03-07,In Progress,PacifiCorp,ER,LGI,240.0,240.0,240.0,Carbon,WY,PACE,Bowler  substation,1/1/2026,TBD,Solar,Available,,PacifiCorp
+S0005,Surplus,,2022-03-07,In Progress,PacifiCorp,ER,LGI,250.0,250.0,250.0,Carbon,WY,PACE,Shirley Basin  substation,1/2/2026,TBD,Solar,Available,,PacifiCorp
+S0006,Surplus,,2022-03-07,In Progress,PacifiCorp,ER,LGI,250.0,250.0,250.0,Carbon,WY,PACE,Shirley Basin  substation,1/2/2026,TBD,Solar,Available,,PacifiCorp
+S0007,Surplus,,2022-03-23,Executed SLGIA,Escalante BESS I  LLC,NR,LGI,80.0,80.0,80.0,Beaver,UT,PACE,Hickory  substation,8/30/2024,12/9/2025,Battery Storage,Available,,PacifiCorp
+S0008,Surplus,,2022-03-23,Executed SLGIA,Escalante BESS  II LLC,NR,LGI,80.0,80.0,80.0,Beaver,UT,PACE,Hickory  substation,8/30/2024,12/9/2025,Battery Storage,Available,,PacifiCorp
+S0009,Surplus,,2022-03-23,Executed SLGIA,Escalante BESS  III LLC,NR,LGI,80.0,80.0,80.0,Beaver,UT,PACE,Hickory  substation,8/30/2024,12/9/2025,Battery Storage,Available,,PacifiCorp
+S0010,Surplus,,2022-03-23,Executed SLGIA,Enterprise  Storage LLC,NR,LGI,80.0,80.0,80.0,Iron,UT,PACE,Holt substation,8/30/2024,12/9/2025,Battery Storage,Available,,PacifiCorp
+S0011,Surplus,,2022-03-23,Executed SLGIA,Granite Mountain  BESS East LLC,NR,LGI,80.0,80.0,80.0,Iron,UT,PACE,Pintura  substation,8/30/2024,12/9/2025,Battery Storage,Available,,PacifiCorp
+S0012,Surplus,,2022-03-23,Executed SLGIA,Granite Mountain  BESS West LLC,NR,LGI,50.0,50.0,50.0,Iron,UT,PACE,Pintura  substation,8/30/2024,12/9/2025,Battery Storage,Available,,PacifiCorp
+S0013,Surplus,,2022-03-23,Executed SLGIA,Iron Springs  BESS LLC,NR,LGI,80.0,80.0,80.0,Iron,UT,PACE,Three Peaks  substation,8/30/2024,10/3/2025,Battery Storage,Available,,PacifiCorp
+S0014,Surplus,,2022-11-18,In Progress,,ER,LGI,58.0,58.0,58.0,Washington,UT,PACE,Enterprise  Valley substation,12/31/2026,TBD,Battery Storage,Available,,PacifiCorp
+S0015,Surplus,,2022-11-18,In Progress,,ER,LGI,100.0,100.0,100.0,Emery,UT,PACE,Emery substation,12/31/2026,TBD,Battery Storage,Available,,PacifiCorp
+S0016,Surplus,,2022-11-18,In Progress,,ER,LGI,80.0,80.0,80.0,Sevier,UT,PACE,Sigurd  substation,12/31/2026,TBD,Battery Storage,Available,,PacifiCorp
+S0017,Surplus,,2022-12-02,In Progress,,ER,LGI,200.0,200.0,200.0,Iron,UT,PACE,Three Peaks  substation,10/15/2026,TBD,Battery Storage,Available,,PacifiCorp
+S0018,Surplus,,2022-12-22,In Progress,,ER,LGI,75.0,75.0,75.0,Tooele,UT,PACE,Horseshoe  substation,12/31/2026,TBD,Battery Storage,Available,,PacifiCorp
+S0019,Surplus,,2022-12-22,In Progress,,ER,LGI,50.0,50.0,50.0,Summit,UT,PACE,Evanston-Anschutz  transmission line,12/1/2025,TBD,Solar,,,PacifiCorp
+S0020,Surplus,,2022-12-23,In Progress,,ER,LGI,80.0,80.0,80.0,Tooele,UT,PACE,Cramer Flat  substation,12/31/2026,TBD,Solar,,,PacifiCorp
+S0021,Surplus,,2023-10-17,In Progress,,NR,LGI,200.0,200.0,200.0,Utah,UT,PACE,Mercer  substation,9/1/2025,TBD,Natural Gas,,,PacifiCorp
+S0022,Surplus,,2023-10-17,In Progress,,ER,LGI,151.8,151.8,151.8,Bingham,ID,PACE,Basalt  substation,10/30/2027,TBD,Wind,,,PacifiCorp
+S0023,Surplus,,2023-11-20,In Progress,,ER/NR,LGI,60.0,60.0,60.0,Fort Bridger,WY,PACE,Muddy Creek  substation,7/1/2027,TBD,Wind,,,PacifiCorp
+S0024,Surplus,,2023-11-20,In Progress,,ER/NR,LGI,79.5,79.5,79.5,Fort Bridger,WY,PACE,Muddy Creek  substation,7/1/2027,TBD,Wind,,,PacifiCorp
+S0025,Surplus,,2024-02-08,In Progress,,ER,LGI,100.0,100.0,100.0,Natrona,WY,PACE,Casper-Claim  Jumper transmission li,6/1/2026,TBD,Battery Storage,,,PacifiCorp
+S0026,Surplus,,2024-02-08,In Progress,,ER,LGI,350.0,350.0,350.0,Converse,WY,PACE,Yellowcake  substation,6/1/2026,TBD,Battery Storage,,,PacifiCorp
+S0027,Surplus,,2024-02-08,In Progress,,ER,LGI,210.0,210.0,210.0,Walla Walla,WA,PACW,Wallula  substation,6/1/2026,TBD,Battery Storage,,,PacifiCorp
+S0028,Surplus,,2024-02-08,In Progress,,ER,LGI,320.0,320.0,320.0,Converse,WY,PACE,Windstar  substation,6/1/2026,TBD,Battery Storage,,,PacifiCorp
+S0029,Surplus,,2024-02-15,In Progress,,ER,LGI,60.75,60.75,60.75,Crook,OR,PACW,Stearns Butte  substation,6/1/2026,TBD,Battery Storage,,,PacifiCorp
+S0030,Surplus,,2024-02-23,In Progress,,ER,LGI,55.0,55.0,55.0,Crook,OR,PACW,Baldwin Road  substation,6/1/2026,TBD,Battery Storage,,,PacifiCorp
+,Surplus,,,,,,,,,,,,,,,,,,,PacifiCorp
+,Surplus,,,,,,,,,,,,,,,,,,,PacifiCorp
