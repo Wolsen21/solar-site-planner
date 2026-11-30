@@ -725,7 +725,7 @@ with tabs[6]:
                     png = cim.render_site_png(project, os.path.join(OUT_DIR, f"{slug}_site.png"),
                                               rows_lonlat=res["layout"].rows_ll)
                     path = os.path.join(OUT_DIR, f"{slug}_CIM.pptx")
-                    cim_deck.build_cim_pptx(project, fin, path, site_png=png)
+                    cim_deck.build_cim_pptx(project, fin, path, site_png=png, rows_lonlat=res["layout"].rows_ll)
                     ss.pptx = path
                 except Exception as exc:  # noqa: BLE001
                     st.error(f"CIM deck build failed: {exc}")
