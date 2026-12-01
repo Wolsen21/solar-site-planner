@@ -24,10 +24,11 @@ from dataclasses import dataclass, field
 import numpy as np
 import shapely
 from pyproj import CRS, Transformer
-from shapely.geometry import LineString, MultiPolygon, Point, Polygon, box, mapping
+from shapely.geometry import LineString, MultiLineString, MultiPolygon, Point, Polygon, box, mapping
 from shapely import affinity
 from shapely.ops import nearest_points, transform
 
+from . import engineering as eng_mod
 from . import terrain
 
 M2_PER_ACRE = 4046.8564224
@@ -48,11 +49,18 @@ class Projector:
         return cls(Transformer.from_crs(4326, utm, always_xy=True),
                    Transformer.from_crs(utm, 4326, always_xy=True))
 
+    @staticmethod
+    def _apply(tr, geom):
+        def f(xy):
+            x, y = tr.transform(xy[:, 0], xy[:, 1])
+            return np.column_stack([x, y])
+        return shapely.transform(geom, f)
+
     def fwd(self, geom):
-        return transform(self.to_m.transform, geom)
+        return self._apply(self.to_m, geom)
 
     def inv(self, geom):
-        return transform(self.to_ll.transform, geom)
+        return self._apply(self.to_ll, geom)
 
 
 def polygon_from_lonlat(coords) -> Polygon:
@@ -194,6 +202,11 @@ class LayoutParams:
     blocks: list | None = None         # [{"name", "polygon_lonlat", "azimuth_deg" | None = auto}]
     bess_polygon_lonlat: list | None = None   # user-drawn BESS / substation yard
     keepouts_lonlat: list | None = None       # user-drawn keep-out polygons
+    detailed: bool = True              # engineering objects: trackers, roads, power blocks, yard, gen-tie
+    road_width_m: float = 6.0
+    spine_spacing_m: float = 320.0
+    max_axis_slope_pct: float = 10.0
+    inverter_mwac: float = 4.0
 
 
 TRACKER_AZ_RANGE = range(-30, 31, 5)        # auto-heading search, tracker axis bearings
@@ -264,6 +277,7 @@ class LayoutResult:
     bess_ll: object
     bess_center: tuple | None
     stats: dict
+    eng: dict | None = None            # engineering objects in lon/lat (see core.engineering)
 
 
 def bess_footprint_acres(mwh: float) -> float:
@@ -288,7 +302,7 @@ def _place_bess(buildable_m, side_m: float, anchor_m: Point | None):
 
 
 def layout_rows(poly_ll: Polygon, proj: Projector, params: LayoutParams,
-                steep_m=None, exclusions_m: dict | None = None) -> LayoutResult:
+                steep_m=None, exclusions_m: dict | None = None, terrain_res=None) -> LayoutResult:
     """exclusions_m: optional {label: (geometry_in_metres, buffer_m)} e.g. wetlands, flood."""
     site_m = proj.fwd(poly_ll)
     gross_ac = acres(site_m)
@@ -308,6 +322,7 @@ def layout_rows(poly_ll: Polygon, proj: Projector, params: LayoutParams,
         buildable = buildable.difference(gb).buffer(0)
 
     keep_ac = 0.0
+    ko = None
     if params.keepouts_lonlat:
         ko = shapely.union_all([proj.fwd(polygon_from_lonlat(k)) for k in params.keepouts_lonlat
                                 if k and len(k) >= 3]).buffer(0)
@@ -355,6 +370,50 @@ def layout_rows(poly_ll: Polygon, proj: Projector, params: LayoutParams,
     pitch = collector_w / max(params.gcr, 0.05)
 
     lat = poly_ll.centroid.y
+    ep = eng_mod.EngParams(tracker=tracker, road_width_m=params.road_width_m,
+                           spine_spacing_m=params.spine_spacing_m,
+                           max_axis_slope_pct=params.max_axis_slope_pct,
+                           inverter_mwac=params.inverter_mwac, dc_ac_ratio=params.dc_ac_ratio,
+                           module_w=params.module_w)
+    elev_fn = None
+    if terrain_res is not None and getattr(terrain_res, "ok", False):
+        def elev_fn(x, y):
+            lon, lat_ = proj.to_ll.transform(np.asarray(x), np.asarray(y))
+            return terrain_res.elevation_at(lon, lat_)
+    road_lines: list = []
+    units: list[dict] = []
+    dropped_units: list[dict] = []
+
+    def _fill(area, az):
+        """Rows (and, in detailed mode, roads + whole trackers) on one area at heading az."""
+        bearing = _row_bearing(tracker, float(az))
+        if not params.detailed:
+            rows = _scan_rows(area, bearing, pitch, collector_w, params.min_row_m)
+            mods = int(sum(r.length for r in rows) * mods_per_m * params.packing_factor)
+            return rows, mods, [], []
+        lines, road_poly = eng_mod.road_network(area, bearing, ep)
+        rows = _scan_rows(area.difference(road_poly) if not road_poly.is_empty else area,
+                          bearing, pitch, collector_w, params.min_row_m)
+        us = eng_mod.place_units(rows, ep)
+        us, dr = eng_mod.axis_slope_filter(us, elev_fn, ep)
+        return [u["geom"] for u in us], sum(u["modules"] for u in us), lines, (us, dr)
+
+    def _block(name, drawn, area, az, auto):
+        rows, mods, lines, ud = _fill(area, az)
+        road_lines.extend(lines)
+        if ud:
+            for u in ud[0]:
+                u["block_name"] = name
+            units.extend(ud[0])
+            dropped_units.extend(ud[1])
+        return rows, {"name": name, "azimuth_deg": float(az), "auto": auto,
+                      "drawn_acres": acres(drawn), "usable_acres": acres(area),
+                      "rows": len(rows), "row_length_km": sum(r.length for r in rows) / 1000,
+                      "modules": mods, "mwdc": mods * params.module_w / 1e6,
+                      "orientation_factor": orientation_factor(tracker, float(az), lat),
+                      "polygon_lonlat": ([list(p) for p in proj.inv(drawn).exterior.coords]
+                                         if isinstance(drawn, Polygon) and drawn is not buildable else None)}
+
     rows_m: list[LineString] = []
     blocks_out: list[dict] = []
     if params.blocks:
@@ -369,55 +428,55 @@ def layout_rows(poly_ll: Polygon, proj: Projector, params: LayoutParams,
             auto = az is None or (isinstance(az, float) and math.isnan(az))
             if auto:
                 az = best_azimuth(area, tracker, pitch, collector_w, params.min_row_m, lat)
-            brows = _scan_rows(area, _row_bearing(tracker, float(az)), pitch, collector_w, params.min_row_m)
-            blen = sum(r.length for r in brows)
-            bmods = int(blen * mods_per_m * params.packing_factor)
             trimmed = acres(drawn) - acres(area)
             if acres(drawn) > 0 and trimmed > 0.10 * acres(drawn):
                 layout_notes.append(f"{name}: {trimmed:,.1f} of {acres(drawn):,.1f} ac falls on setback / "
                                     "excluded ground (slope, wetlands, flood, keep-out, BESS) and was trimmed.")
-            blocks_out.append({"name": name, "azimuth_deg": float(az), "auto": auto,
-                               "drawn_acres": acres(drawn), "usable_acres": acres(area),
-                               "rows": len(brows), "row_length_km": blen / 1000, "modules": bmods,
-                               "mwdc": bmods * params.module_w / 1e6,
-                               "orientation_factor": orientation_factor(tracker, float(az), lat),
-                               "polygon_lonlat": [list(p) for p in proj.inv(drawn).exterior.coords]})
+            brows, info = _block(name, drawn, area, az, auto)
+            blocks_out.append(info)
             rows_m.extend(brows)
     else:
         az = params.azimuth_deg
         auto = az is None or (isinstance(az, float) and math.isnan(az))
         if auto:
             az = default_azimuth(tracker, lat)
-        rows_m = _scan_rows(buildable, _row_bearing(tracker, float(az)), pitch, collector_w, params.min_row_m)
-        blen = sum(r.length for r in rows_m)
-        blocks_out.append({"name": "Whole site", "azimuth_deg": float(az), "auto": False,
-                           "drawn_acres": acres(buildable), "usable_acres": acres(buildable),
-                           "rows": len(rows_m), "row_length_km": blen / 1000,
-                           "modules": int(blen * mods_per_m * params.packing_factor),
-                           "mwdc": int(blen * mods_per_m * params.packing_factor) * params.module_w / 1e6,
-                           "orientation_factor": orientation_factor(tracker, float(az), lat),
-                           "polygon_lonlat": None})
+        rows_m, info = _block("Whole site", buildable, buildable, az, False)
+        blocks_out.append(info)
 
-    total_len = sum(r.length for r in rows_m)
-    modules_full = int(total_len * mods_per_m * params.packing_factor)
+    if params.detailed:
+        modules_full = sum(u["modules"] for u in units)
+    else:
+        modules_full = int(sum(r.length for r in rows_m) * mods_per_m * params.packing_factor)
     mwdc_full = modules_full * params.module_w / 1e6
 
-    # optional cap: keep rows closest to the pad until target reached
+    # optional cap: keep rows / trackers closest to the pad until target reached
     if params.target_mwac and params.target_mwac > 0 and mwdc_full > 0:
         target_dc = params.target_mwac * params.dc_ac_ratio
         if target_dc < mwdc_full:
             ref = pad.centroid if pad is not None else buildable.centroid
-            rows_m.sort(key=lambda r: r.distance(ref))
-            kept, acc = [], 0.0
-            for r in rows_m:
-                if acc >= target_dc:
-                    break
-                kept.append(r)
-                acc += r.length * mods_per_m * params.packing_factor * params.module_w / 1e6
-            rows_m = kept
-            total_len = sum(r.length for r in rows_m)
-            modules_full = int(total_len * mods_per_m * params.packing_factor)
+            if params.detailed:
+                units.sort(key=lambda u: u["geom"].distance(ref))
+                kept, acc = [], 0.0
+                for u in units:
+                    if acc >= target_dc:
+                        break
+                    kept.append(u)
+                    acc += u["modules"] * params.module_w / 1e6
+                units = kept
+                rows_m = [u["geom"] for u in units]
+                modules_full = sum(u["modules"] for u in units)
+            else:
+                rows_m.sort(key=lambda r: r.distance(ref))
+                kept, acc = [], 0.0
+                for r in rows_m:
+                    if acc >= target_dc:
+                        break
+                    kept.append(r)
+                    acc += r.length * mods_per_m * params.packing_factor * params.module_w / 1e6
+                rows_m = kept
+                modules_full = int(sum(r.length for r in rows_m) * mods_per_m * params.packing_factor)
             mwdc_full = modules_full * params.module_w / 1e6
+    total_len = sum(r.length for r in rows_m)
 
     mwdc = mwdc_full
     mwac = mwdc / params.dc_ac_ratio if params.dc_ac_ratio else mwdc
@@ -428,6 +487,8 @@ def layout_rows(poly_ll: Polygon, proj: Projector, params: LayoutParams,
     buildable_ac = acres(buildable)
 
     rows_ll = [[list(p) for p in proj.inv(r).coords] for r in rows_m]
+    eng = _engineering(params, ep, proj, units, dropped_units, road_lines, pad, ko,
+                       exclusions_m or {}, steep_m, mwh, site_m, collector_w) if params.detailed else None
     excluded = site_m.difference(buildable).buffer(0)
     stats = {
         "gross_acres": gross_ac,
@@ -459,7 +520,11 @@ def layout_rows(poly_ll: Polygon, proj: Projector, params: LayoutParams,
                                / sum(b["mwdc"] for b in blocks_out)
                                if sum(b["mwdc"] for b in blocks_out) > 0 else 1.0),
         "layout_notes": layout_notes,
+        "detailed": bool(params.detailed),
+        "quantities": (eng or {}).get("quantities", {}),
     }
+    if eng:
+        layout_notes.extend(eng.pop("notes", []))
     return LayoutResult(
         rows_ll=rows_ll,
         buildable_ll=proj.inv(buildable) if not buildable.is_empty else None,
@@ -467,7 +532,106 @@ def layout_rows(poly_ll: Polygon, proj: Projector, params: LayoutParams,
         bess_ll=proj.inv(pad) if pad is not None else None,
         bess_center=tuple(proj.inv(pad.centroid).coords[0]) if pad is not None else None,
         stats=stats,
+        eng=eng,
     )
+
+
+def _engineering(params, ep, proj, units, dropped, road_lines, pad, ko, exclusions_m, steep_m,
+                 mwh, site_m, collector_w=2.4) -> dict:
+    """Power blocks, BESS yard, substation, access road, routed gen-tie, fence, quantities."""
+    notes = []
+    blocks = eng_mod.power_blocks(units, road_lines, ep)
+    yard = eng_mod.bess_yard(pad, mwh, params.bess_mw if params.bess_enabled else 0.0, ep) if pad is not None else None
+    sub = (yard or {}).get("substation") or pad
+    sub_pt = sub.centroid if sub is not None else None
+    access = None
+    if sub_pt is not None and road_lines:
+        roads_ml = MultiLineString(road_lines)
+        q = nearest_points(roads_ml, sub_pt)[0]
+        if q.distance(sub_pt) > 1:
+            access = LineString([sub_pt, q])
+    gentie, gentie_straight = None, None
+    if sub_pt is not None and params.poi_lonlat:
+        end = Point(*proj.to_m.transform(*params.poi_lonlat))
+        gentie_straight = sub_pt.distance(end)
+        pens = []
+        for label, (g, buf) in exclusions_m.items():
+            if g is not None and not g.is_empty:
+                pens.append((g.buffer(buf) if buf else g, 20.0 if "wet" in label else 8.0))
+        if steep_m is not None and not steep_m.is_empty:
+            pens.append((steep_m, 4.0))
+        try:
+            gentie = eng_mod.route_gentie(sub_pt, end, avoid=ko, penalties=pens)
+        except Exception:  # noqa: BLE001
+            gentie = None
+        if gentie is None:
+            gentie = LineString([sub_pt, end])
+            notes.append("Gen-tie routing found no path around the keep-outs; shown as a straight line.")
+    mv_m = sum((abs(b["skid"].x - sub_pt.x) + abs(b["skid"].y - sub_pt.y)) * 1.1 for b in blocks) if sub_pt else 0.0
+    road_len = sum(l.length for l in road_lines) + (access.length if access is not None else 0.0)
+    fence = eng_mod.fence_line(units, [pad] if pad is not None else [])
+    fence_len = sum(g.exterior.length for g in getattr(fence, "geoms", [fence])
+                    if isinstance(g, Polygon)) if fence is not None else 0.0
+    if dropped:
+        notes.append(f"{len(dropped)} tracker/table position(s) dropped: ground grade along the axis above "
+                     f"{params.max_axis_slope_pct:.0f}%.")
+    if yard and yard["containers_fit"] < yard["containers_needed"]:
+        notes.append(f"BESS yard fits {yard['containers_fit']} of {yard['containers_needed']} containers "
+                     f"({yard['mwh_fit']:,.0f} of {mwh:,.0f} MWh): enlarge or move the yard.")
+    ll = lambda g: [[round(x, 7), round(y, 7)] for x, y in proj.inv(g).coords]  # noqa: E731
+
+    def pl(g):
+        """Polygon -> exterior ring [[lon, lat], ...] (largest part for a MultiPolygon)."""
+        if g is None or g.is_empty:
+            return None
+        if not isinstance(g, Polygon):
+            g = max(getattr(g, "geoms", [g]), key=lambda x: x.area)
+        return ll(g.exterior)
+
+    half_w = collector_w / 2
+    q = {
+        "units": len(units), "unit_label": "trackers" if ep.tracker else "tables",
+        "modules": int(sum(u["modules"] for u in units)),
+        "piles": int(sum(eng_mod.pile_count(u, ep) for u in units)),
+        "dropped_units_slope": len(dropped),
+        "power_blocks": len(blocks), "inverter_mwac": ep.inverter_mwac,
+        "road_km": road_len / 1000, "road_acres": road_len * ep.road_width_m / 4046.86,
+        "fence_km": fence_len / 1000,
+        "dc_cable_km": sum(b["dc_cable_m"] for b in blocks) / 1000,
+        "mv_cable_km": mv_m / 1000,
+        "bess_containers": (yard or {}).get("containers_fit", 0),
+        "bess_pcs": len((yard or {}).get("pcs", [])),
+        "gentie_mi_routed": gentie.length / 1609.344 if gentie is not None else None,
+        "gentie_mi_straight": gentie_straight / 1609.344 if gentie_straight else None,
+    }
+    fences = [g for g in getattr(fence, "geoms", [fence]) if isinstance(g, Polygon)] if fence is not None else []
+    # JSON-serialisable, lon/lat everywhere (also the contract for the interactive map editor)
+    return {
+        "trackers": [{"id": i + 1, "block": u.get("block_name"),
+                      "power_block": (u["block"] + 1) if u.get("block") is not None else None,
+                      "modules": int(u["modules"]), "length_m": round(float(u["length_m"]), 2),
+                      "line_lonlat": ll(u["geom"]),
+                      "polygon_lonlat": pl(u["geom"].buffer(half_w, cap_style="flat"))}
+                     for i, u in enumerate(units)],
+        "power_blocks": [{"id": b["id"], "mwdc": b["mwdc"], "mwac": ep.inverter_mwac, "units": b["units"],
+                          "inverter_lonlat": list(proj.inv(b["skid"]).coords[0]),
+                          "polygon_lonlat": pl(b["hull"])} for b in blocks],
+        "roads": [{"line_lonlat": ll(l), "width_m": ep.road_width_m, "kind": "internal"} for l in road_lines]
+                 + ([{"line_lonlat": ll(access), "width_m": ep.road_width_m, "kind": "access"}]
+                    if access is not None else []),
+        "substation": ({"polygon_lonlat": pl(sub), "acres": ep.substation_acres}
+                       if (yard and yard.get("substation") is not None) else None),
+        "bess": ([{"kind": "container", "mwh": ep.container_mwh, "polygon_lonlat": pl(g)}
+                  for g in (yard or {}).get("containers", [])]
+                 + [{"kind": "pcs", "polygon_lonlat": pl(g)} for g in (yard or {}).get("pcs", [])]),
+        "gentie": ({"line_lonlat": ll(gentie), "kv": None,
+                    "miles": q["gentie_mi_routed"], "straight_miles": q["gentie_mi_straight"]}
+                   if gentie is not None else None),
+        "fence": {"polygons_lonlat": [ll(g.exterior) for g in fences]} if fences else None,
+        "dropped": [{"line_lonlat": ll(u["geom"]), "modules": int(u["modules"])} for u in dropped],
+        "quantities": q,
+        "notes": notes,
+    }
 
 
 def geojson(geom) -> dict | None:
