@@ -81,8 +81,10 @@ with st.sidebar:
     if ss.place:
         st.caption(f"📍 {ss.place}")
     st.subheader("Keys (optional)")
-    nrel_key = st.text_input("NREL API key", type="password", value=os.environ.get("NREL_API_KEY", ""),
-                             help="Free at developer.nrel.gov/signup. Blank = DEMO_KEY (rate-limited). "
+    # Never prefill from the environment: on a hosted deploy that would expose the key to every viewer.
+    # A server-side NREL_API_KEY (env var or Streamlit secret) is still used when this box is blank.
+    nrel_key = st.text_input("NREL API key", type="password", value="",
+                             help="Free at developer.nlr.gov/signup. Blank = server key if set, else DEMO_KEY (rate-limited). "
                                   "Outside the US, PVGIS is used and needs no key.")
     st.divider()
     st.caption("Workflow: draw a site → Run analysis → review tabs → Exports. Basic and Advanced "

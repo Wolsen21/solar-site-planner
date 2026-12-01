@@ -4,3 +4,4 @@ outputs/
 .env
 *.pyc
 .pytest_cache/
+.streamlit/secrets.toml
