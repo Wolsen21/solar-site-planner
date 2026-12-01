@@ -224,7 +224,23 @@ def render(context: dict) -> dict:
                 o["north_limit"] = st.slider("Max north-facing slope (%)", 1.0, 25.0, 5.0, 0.5, key="north",
                                              help="Fixed tilt only (equator-facing in the south).")
                 o["setback"] = st.number_input("Perimeter setback (m)", 0.0, 300.0, 30.0, 5.0, key="setback")
-                o["packing"] = st.slider("Packing factor", 0.60, 1.00, 0.88, 0.01, key="packing")
+                o["detailed"] = st.toggle(
+                    "Engineering layout (trackers, roads, power blocks, gen-tie)", True, key="detailed",
+                    help="Places whole trackers / tables, internal roads, inverter skids, BESS containers, the "
+                         "substation and a routed gen-tie, with quantities. Off = simple row fill with a packing factor.")
+                o["road_width_m"] = st.number_input("Internal road width (m)", 3.0, 12.0, 6.0, 0.5, key="road_w",
+                                                    disabled=not o["detailed"])
+                o["inverter_mwac"] = st.select_slider("Power block size (MWac per inverter skid)",
+                                                      [2.5, 3.0, 3.6, 4.0, 4.4, 5.0], 4.0, key="inv_mwac",
+                                                      disabled=not o["detailed"])
+                o["max_axis_slope_pct"] = st.slider(
+                    "Max grade along tracker axis / table (%)", 3.0, 20.0, 10.0 if tr else 15.0, 0.5,
+                    key=f"axis_slope_{tr}", disabled=not o["detailed"],
+                    help="Trackers / tables on steeper ground along their length are dropped (typical 1P tracker "
+                         "limit 8-15% N-S).")
+                o["packing"] = st.slider("Packing factor", 0.60, 1.00, 0.88, 0.01, key="packing",
+                                         disabled=o["detailed"],
+                                         help="Simple mode only. The engineering layout places roads and gaps explicitly.")
                 o["screen_wetlands"] = st.checkbox("Exclude wetlands / water", True, key="sw")
                 o["wetland_buffer"] = st.number_input("Wetland buffer (m)", 0.0, 200.0, 15.0, 5.0, key="wb")
                 o["screen_flood"] = st.checkbox("Exclude FEMA 100-yr flood zones (US)", True, key="sf")

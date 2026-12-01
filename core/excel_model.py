@@ -416,7 +416,7 @@ def _inputs_sheet(bk: _Book, project: dict, fi: dict) -> None:
         ("buildable_acres", "Buildable area", "acres", "num1", "Site analysis", "After setbacks and steep-slope exclusion", site.get("buildable_acres", 0.0)),
         ("poi_name", "Point of interconnection", "text", "text", "Site analysis", f"{src_ic}; capacity NOT checked", ic.get("name", "")),
         ("poi_voltage_kv", "POI voltage", "kV", "num1", "Site analysis", src_ic, ic.get("voltage_kv")),
-        ("gen_tie_mi", "Gen-tie distance to POI", "miles", "num1", "Site analysis", f"Straight-line, {src_ic}", float(ic.get("distance_mi") or 0.0)),
+        ("gen_tie_mi", "Gen-tie distance to POI", "miles", "num1", "Site analysis", f"{(ic.get('distance_basis') or 'straight line').capitalize()}; {src_ic}", float(ic.get("distance_mi") or 0.0)),
     ]:
         put_input(*args)
 

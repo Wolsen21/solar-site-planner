@@ -46,7 +46,8 @@ def demo_project(name="Project Sunrise", tech="Single-axis tracker", bess=True):
     ranked = ic.rank_pois(GRID, 150.0)
     best = ranked.iloc[0].to_dict()
     lay = site.layout_rows(p, pr, site.LayoutParams(technology=tech, bess_enabled=bess, bess_mw=50, bess_mwh=200,
-                                                    poi_lonlat=(best["lon"], best["lat"])), terr.steep_m)
+                                                    poi_lonlat=(best["lon"], best["lat"])), terr.steep_m,
+                           terrain_res=terr)
     s = lay.stats
     ranked = ic.rank_pois(GRID, s["mwac"])
     best = ranked.iloc[0].to_dict()
@@ -65,6 +66,11 @@ def demo_project(name="Project Sunrise", tech="Single-axis tracker", bess=True):
     dist = float(best["distance_mi"])
     fi["interconnection_fixed"] = float(best["poi_cost"] + best["upgrade_risk_cost"])
     fi["gen_tie_per_mile"] = float(best["gen_tie_cost"] / dist) if dist else 0.0
+    gt = (lay.eng or {}).get("gentie")
+    gt_cost = best["gen_tie_cost"]
+    if gt and abs(gt["line_lonlat"][-1][0] - best["lon"]) < 1e-4:     # routed gen-tie to the chosen POI
+        dist = float(gt["miles"])
+        gt_cost = fi["gen_tie_per_mile"] * dist
     alts = [{k: r[k] for k in ("name", "kind", "voltage_kv", "distance_mi", "total_cost", "fits",
                                 "queue_requests", "lat", "lon")} for r in ranked.head(5).to_dict("records")]
     proj = {
@@ -77,7 +83,9 @@ def demo_project(name="Project Sunrise", tech="Single-axis tracker", bess=True):
         "design": {"technology": tech, "mwdc": s["mwdc"], "mwac": s["mwac"], "dc_ac_ratio": s["dc_ac_ratio"],
                    "gcr": s["gcr"], "row_pitch_m": s["row_pitch_m"], "tilt_deg": s["tilt_deg"],
                    "module_w": s["module_w"], "modules": s["modules"], "num_rows": s["num_rows"],
-                   "acres_per_mwdc": s["acres_per_mwdc"], "rule_of_thumb_mwdc": s["gross_acres"] / 5 * 1.3},
+                   "acres_per_mwdc": s["acres_per_mwdc"], "rule_of_thumb_mwdc": s["gross_acres"] / 5 * 1.3,
+                   "quantities": s.get("quantities") or {}},
+        "layout_objects": site.layout_objects(lay.eng),
         "storage": {"enabled": bess, "mw": 50.0 if bess else 0, "mwh": 200.0 if bess else 0, "duration_h": 4.0,
                     "location_lonlat": list(lay.bess_center) if lay.bess_center else None,
                     "acres": s["bess_pad_acres"]},
@@ -85,7 +93,8 @@ def demo_project(name="Project Sunrise", tech="Single-axis tracker", bess=True):
         "interconnection": {"name": best["name"], "kind": best["kind"], "voltage_kv": best["voltage_kv"],
                             "distance_mi": dist, "lat": best["lat"], "lon": best["lon"], "source": "illustrative",
                             "queue_context": "Illustrative demo POIs; run the app for OpenStreetMap / HIFLD results.",
-                            "est_gen_tie_cost": best["gen_tie_cost"], "est_poi_cost": best["poi_cost"],
+                            "est_gen_tie_cost": gt_cost,
+                            "distance_basis": "routed" if gt else "straight line", "est_poi_cost": best["poi_cost"],
                             "est_upgrade_risk_cost": best["upgrade_risk_cost"], "alternatives": alts},
         "market": {"iso": "CAISO", "hub": "SP15"},
         "incentives": {"energy_community": ec},

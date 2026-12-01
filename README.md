@@ -97,10 +97,22 @@ to an offline estimate.
   fixed tilt so are north-facing slopes above a lower limit. Trees are assumed cleared.
   Wetlands (NWI / OSM) and FEMA flood zones are screened when the services respond; parcel
   lines are **not** screened.
+* **Engineering layout** (default on; Advanced → Layout). Inside each buildable block it lays
+  a perimeter road and spine roads every ~320 m, then places whole trackers (1P, 3 × 28 modules,
+  ~99 m, with 2- and 1-string fill units) or 2P fixed tables of 56 modules. A tracker or table
+  is dropped where the ground grade along it exceeds the axis-slope limit (10% by default).
+  Trackers are grouped into ~4 MWac power blocks around inverter/MV skids on the roads. The BESS
+  yard holds the project substation, 5 MWh 20-ft containers and PCS units. The gen-tie is routed
+  from the substation to the POI on a least-cost grid that avoids keep-outs and penalises
+  wetlands, flood zones and steep ground; that routed length feeds the model. Quantities
+  (trackers, modules, piles, roads, fence, DC/MV cable, containers) show on the Layout tab and
+  go into the Layout GeoJSON. All of this is screening-grade, not civil or electrical design.
+  `LayoutResult.eng` holds every object in lon/lat as JSON.
 * **BESS + substation pad.** The pad is ~0.012 ac/MWh plus 1.5 ac. It goes next to the POI,
   or wherever you drop a marker.
 * **Interconnection.** The POI is the nearest mapped substation ≥ the minimum kV, or a line tap
-  if a line is less than half the distance. Distance is straight-line. Hosting capacity and
+  if a line is less than half the distance. Distance is the routed gen-tie when the engineering
+  layout is on, otherwise straight-line. Hosting capacity and
   upgrade costs are not studied; the upgrade cost is a screening estimate to confirm.
 * **Finance.** Inputs are 2025-26 US utility-scale benchmarks, each with a typical range and
   source on the Excel Inputs sheet (and in the app's input help). Deal terms (PPA, toll, land,
@@ -117,7 +129,8 @@ to an offline estimate.
 app.py                 Streamlit UI
 core/schema.py         shared project dict + default finance inputs + assumption notes
 core/terrain.py        terrain tiles -> DEM -> slope/aspect
-core/site.py           projection, buildable area, row layout, BESS pad
+core/site.py           projection, buildable area, blocks, row layout, BESS pad
+core/engineering.py    trackers/tables, roads, power blocks, BESS yard, gen-tie routing, fence
 core/resource.py       PVWatts + fallback + P-values
 core/interconnect.py   geocoding, Overpass/HIFLD grid search, queue context
 core/finance.py        Python finance model (mirrors the Excel model)
@@ -133,7 +146,8 @@ examples/              sample Excel / CIM outputs
 * The 3D view is a schematic (tables, containers, poles on the terrain), not a photoreal
   render. If "Satellite terrain" shows blank (it needs unpkg.com plus the tile servers), switch
   the Ground setting to "Elevation mesh".
-* Row layout is a scan-line fill with no road network, inverter blocks or string sizing.
+* The engineering layout has no string/cable sizing, voltage drop, grading or drainage design,
+  and objects can't yet be dragged on the map (an editor is in progress).
 * Slope screening is 10–20 m DEM based. Get a survey before design.
 * Tax equity flip: yield-based (or fixed-year) flip, 704(b) capital accounts with book = tax,
   50% ITC capital-account reduction, DRO plus the TE's share of minimum gain from OpCo debt,
