@@ -9,6 +9,12 @@ lon/lat for the map. Layout is a screening-level "fill the buildable area with r
 * Steep pixels (slope > limit) are removed from the buildable area, as are north-facing
   slopes above a lower limit for fixed tilt (they shade and lose yield).
 * A packing factor (default 88%) knocks out row length for roads, inverter pads and gaps.
+* Optional user placement: array blocks (each with its own row heading, or "auto" = the
+  heading that fits the most row length), a user-drawn BESS yard and keep-out zones. Blocks
+  are clipped to the buildable area (setbacks, slope, wetlands, flood, keep-outs).
+
+Row heading convention (``azimuth``): tracker = bearing of the torque tube, 0 = north-south;
+fixed tilt = the direction the modules face, 180 = due south (rows run perpendicular).
 """
 from __future__ import annotations
 
@@ -19,6 +25,7 @@ import numpy as np
 import shapely
 from pyproj import CRS, Transformer
 from shapely.geometry import LineString, MultiPolygon, Point, Polygon, box, mapping
+from shapely import affinity
 from shapely.ops import nearest_points, transform
 
 from . import terrain
@@ -183,6 +190,70 @@ class LayoutParams:
     bess_mwh: float = 0.0
     bess_lonlat: tuple | None = None   # user-placed BESS location, else auto
     poi_lonlat: tuple | None = None    # interconnection point to site BESS/substation near
+    azimuth_deg: float | None = None   # site-wide row heading (None = 0 tracker / 180 fixed)
+    blocks: list | None = None         # [{"name", "polygon_lonlat", "azimuth_deg" | None = auto}]
+    bess_polygon_lonlat: list | None = None   # user-drawn BESS / substation yard
+    keepouts_lonlat: list | None = None       # user-drawn keep-out polygons
+
+
+TRACKER_AZ_RANGE = range(-30, 31, 5)        # auto-heading search, tracker axis bearings
+FIXED_AZ_RANGE = range(150, 211, 5)         # auto-heading search, fixed-tilt facing azimuths
+
+
+def default_azimuth(tracker: bool, lat: float = 1.0) -> float:
+    return 0.0 if tracker else (180.0 if lat >= 0 else 0.0)
+
+
+def orientation_factor(tracker: bool, azimuth: float, lat: float = 1.0) -> float:
+    """Screening energy factor for a row heading off the ideal (quadratic in the deviation):
+    fixed tilt ~ -2.4% at 20 deg off south, tracker ~ -1% at 20 deg off north-south."""
+    ideal = default_azimuth(tracker, lat)
+    dev = (azimuth - ideal + 180) % 360 - 180
+    if tracker:
+        dev = (dev + 90) % 180 - 90              # an axis has no direction
+        return max(0.0, 1 - 0.000025 * dev ** 2)
+    return max(0.0, 1 - 0.00006 * dev ** 2)
+
+
+def _row_bearing(tracker: bool, azimuth: float) -> float:
+    return azimuth if tracker else azimuth - 90.0
+
+
+def _scan_rows(area, bearing: float, pitch: float, collector_w: float, min_row_m: float) -> list:
+    """Fill ``area`` (metres) with parallel rows at ``bearing`` (deg clockwise from north)."""
+    if area is None or area.is_empty:
+        return []
+    c = area.centroid
+    # rotating CCW by the bearing turns rows of that bearing into vertical lines
+    rot = affinity.rotate(area, bearing, origin=c)
+    fit = rot.buffer(-collector_w / 2)
+    if fit.is_empty:
+        return []
+    minx, miny, maxx, maxy = fit.bounds
+    out = []
+    for x in np.arange(minx + pitch / 2, maxx, pitch):
+        seg = LineString([(x, miny - 1), (x, maxy + 1)]).intersection(fit)
+        for g in getattr(seg, "geoms", [seg]):
+            if isinstance(g, LineString) and g.length >= min_row_m:
+                out.append(affinity.rotate(g, -bearing, origin=c))
+    return out
+
+
+def best_azimuth(area, tracker: bool, pitch: float, collector_w: float, min_row_m: float,
+                 lat: float = 1.0) -> float:
+    """Heading that maximises energy-weighted row length on ``area``."""
+    rng = TRACKER_AZ_RANGE if tracker else FIXED_AZ_RANGE
+    if lat < 0 and not tracker:
+        rng = [a - 180 for a in rng]
+    best = default_azimuth(tracker, lat)
+    best_v = sum(r.length for r in _scan_rows(area, _row_bearing(tracker, best), pitch, collector_w,
+                                              min_row_m))
+    for az in rng:
+        rows = _scan_rows(area, _row_bearing(tracker, az), pitch, collector_w, min_row_m)
+        v = sum(r.length for r in rows) * orientation_factor(tracker, az, lat)
+        if v > best_v * 1.002:                   # prefer the default on near-ties
+            best, best_v = float(az), v
+    return best
 
 
 @dataclass
@@ -236,16 +307,41 @@ def layout_rows(poly_ll: Polygon, proj: Projector, params: LayoutParams,
         env_acres[label] = acres(buildable.intersection(gb))
         buildable = buildable.difference(gb).buffer(0)
 
+    keep_ac = 0.0
+    if params.keepouts_lonlat:
+        ko = shapely.union_all([proj.fwd(polygon_from_lonlat(k)) for k in params.keepouts_lonlat
+                                if k and len(k) >= 3]).buffer(0)
+        keep_ac = acres(buildable.intersection(ko))
+        buildable = buildable.difference(ko).buffer(0)
+    env_acres["keep-out (user)"] = keep_ac
+    layout_notes: list[str] = []
+
     # BESS + project substation pad (always place a substation pad; BESS adds to it)
     mwh = params.bess_mwh if params.bess_enabled else 0.0
     pad_ac = bess_footprint_acres(mwh)
     side = math.sqrt(pad_ac * M2_PER_ACRE)
-    anchor = None
-    if params.bess_lonlat:
-        anchor = Point(*proj.to_m.transform(*params.bess_lonlat))
-    elif params.poi_lonlat:
-        anchor = Point(*proj.to_m.transform(*params.poi_lonlat))
-    pad = _place_bess(buildable, side, anchor)
+    if params.bess_polygon_lonlat and len(params.bess_polygon_lonlat) >= 3:
+        drawn = proj.fwd(polygon_from_lonlat(params.bess_polygon_lonlat))
+        pad = drawn.intersection(site_m).buffer(0)
+        if pad.is_empty:
+            pad = None
+            layout_notes.append("The drawn BESS yard is outside the parcel; it was ignored.")
+        else:
+            lost = acres(drawn) - acres(pad.intersection(buildable))
+            if lost > 0.05 * acres(drawn):
+                layout_notes.append(f"{lost:,.1f} ac of the drawn BESS yard sits on setback / excluded "
+                                    "ground; check the location.")
+            if acres(pad) < 0.9 * pad_ac:
+                layout_notes.append(f"BESS yard is {acres(pad):,.1f} ac; about {pad_ac:,.1f} ac is needed "
+                                    f"for {mwh:,.0f} MWh plus the project substation.")
+            pad_ac = acres(pad)
+    else:
+        anchor = None
+        if params.bess_lonlat:
+            anchor = Point(*proj.to_m.transform(*params.bess_lonlat))
+        elif params.poi_lonlat:
+            anchor = Point(*proj.to_m.transform(*params.poi_lonlat))
+        pad = _place_bess(buildable, side, anchor)
     if pad is not None:
         buildable = buildable.difference(pad.buffer(10)).buffer(0)
 
@@ -258,22 +354,49 @@ def layout_rows(poly_ll: Polygon, proj: Projector, params: LayoutParams,
         mods_per_m = 2 / (MODULE_WIDTH_M + MODULE_GAP_M)
     pitch = collector_w / max(params.gcr, 0.05)
 
-    minx, miny, maxx, maxy = buildable.bounds if not buildable.is_empty else (0, 0, 0, 0)
+    lat = poly_ll.centroid.y
     rows_m: list[LineString] = []
-    if not buildable.is_empty:
-        if tracker:   # N-S rows stepping east
-            positions = np.arange(minx + pitch / 2, maxx, pitch)
-            scan = [LineString([(x, miny - 1), (x, maxy + 1)]) for x in positions]
-        else:         # E-W rows stepping north
-            positions = np.arange(miny + pitch / 2, maxy, pitch)
-            scan = [LineString([(minx - 1, y), (maxx + 1, y)]) for y in positions]
-        # shrink buildable by half collector width so tables stay inside
-        fit = buildable.buffer(-collector_w / 2)
-        for ln in scan:
-            seg = ln.intersection(fit)
-            for g in getattr(seg, "geoms", [seg]):
-                if isinstance(g, LineString) and g.length >= params.min_row_m:
-                    rows_m.append(g)
+    blocks_out: list[dict] = []
+    if params.blocks:
+        for i, b in enumerate(params.blocks):
+            coords = b.get("polygon_lonlat")
+            if not coords or len(coords) < 3:
+                continue
+            name = b.get("name") or f"Block {i + 1}"
+            drawn = proj.fwd(polygon_from_lonlat(coords))
+            area = drawn.intersection(buildable).buffer(0)
+            az = b.get("azimuth_deg")
+            auto = az is None or (isinstance(az, float) and math.isnan(az))
+            if auto:
+                az = best_azimuth(area, tracker, pitch, collector_w, params.min_row_m, lat)
+            brows = _scan_rows(area, _row_bearing(tracker, float(az)), pitch, collector_w, params.min_row_m)
+            blen = sum(r.length for r in brows)
+            bmods = int(blen * mods_per_m * params.packing_factor)
+            trimmed = acres(drawn) - acres(area)
+            if acres(drawn) > 0 and trimmed > 0.10 * acres(drawn):
+                layout_notes.append(f"{name}: {trimmed:,.1f} of {acres(drawn):,.1f} ac falls on setback / "
+                                    "excluded ground (slope, wetlands, flood, keep-out, BESS) and was trimmed.")
+            blocks_out.append({"name": name, "azimuth_deg": float(az), "auto": auto,
+                               "drawn_acres": acres(drawn), "usable_acres": acres(area),
+                               "rows": len(brows), "row_length_km": blen / 1000, "modules": bmods,
+                               "mwdc": bmods * params.module_w / 1e6,
+                               "orientation_factor": orientation_factor(tracker, float(az), lat),
+                               "polygon_lonlat": [list(p) for p in proj.inv(drawn).exterior.coords]})
+            rows_m.extend(brows)
+    else:
+        az = params.azimuth_deg
+        auto = az is None or (isinstance(az, float) and math.isnan(az))
+        if auto:
+            az = default_azimuth(tracker, lat)
+        rows_m = _scan_rows(buildable, _row_bearing(tracker, float(az)), pitch, collector_w, params.min_row_m)
+        blen = sum(r.length for r in rows_m)
+        blocks_out.append({"name": "Whole site", "azimuth_deg": float(az), "auto": False,
+                           "drawn_acres": acres(buildable), "usable_acres": acres(buildable),
+                           "rows": len(rows_m), "row_length_km": blen / 1000,
+                           "modules": int(blen * mods_per_m * params.packing_factor),
+                           "mwdc": int(blen * mods_per_m * params.packing_factor) * params.module_w / 1e6,
+                           "orientation_factor": orientation_factor(tracker, float(az), lat),
+                           "polygon_lonlat": None})
 
     total_len = sum(r.length for r in rows_m)
     modules_full = int(total_len * mods_per_m * params.packing_factor)
@@ -329,6 +452,13 @@ def layout_rows(poly_ll: Polygon, proj: Projector, params: LayoutParams,
         "acres_per_mwdc": gross_ac / mwdc if mwdc else float("nan"),
         "acres_per_mwac": gross_ac / mwac if mwac else float("nan"),
         "rule_of_thumb_mwac": gross_ac / 5.0,
+        "blocks": blocks_out,
+        "user_blocks": bool(params.blocks),
+        # MWdc-weighted energy factor for row headings off the ideal (applied to production)
+        "orientation_factor": (sum(b["mwdc"] * b["orientation_factor"] for b in blocks_out)
+                               / sum(b["mwdc"] for b in blocks_out)
+                               if sum(b["mwdc"] for b in blocks_out) > 0 else 1.0),
+        "layout_notes": layout_notes,
     }
     return LayoutResult(
         rows_ll=rows_ll,

@@ -214,6 +214,10 @@ def render(context: dict) -> dict:
                 tr = o["tech"].startswith("Single")
                 o["gcr"] = st.slider("Ground coverage ratio", 0.20, 0.60, 0.35 if tr else 0.45, 0.01, key=f"gcr_{tr}")
                 o["tilt"] = st.slider("Fixed tilt (deg)", 5, 40, 25, key="tilt", disabled=tr)
+                o["row_rotation"] = float(st.slider(
+                    "Rotate rows (° from N-S tracker / due-south fixed)", -45, 45, 0, 1, key="row_rot",
+                    help="Site-wide row heading when no array blocks are drawn. Draw blocks on the map to set "
+                         "a heading per block. Off-ideal headings carry a small yield penalty."))
                 o["tracker_angle"] = st.slider("3D view tracker angle (deg)", -60, 60, 25, key="trk_ang", disabled=not tr)
                 o["module_w"] = st.number_input("Module rating (W)", 300, 800, 600, 5, key="mod_w")
                 o["slope_limit"] = st.slider("Max slope (%)", 2.0, 25.0, 10.0 if tr else 15.0, 0.5, key=f"slope_{tr}")
