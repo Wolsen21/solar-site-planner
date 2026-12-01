@@ -1440,6 +1440,218 @@ MODEL_NOTES = [
 # --------------------------------------------------------------------------------------
 # Public API
 # --------------------------------------------------------------------------------------
+
+# --------------------------------------------------------------------------------------
+# Dashboard: KPI band, banking-style annual summary and native Excel charts (all live)
+# --------------------------------------------------------------------------------------
+D_NAVY, D_AMBER, D_TEAL, D_SKY, D_SLATE, D_GRID = "0B1F3A", "F2A51A", "149E8E", "6FA8DC", "5B677A", "DDE2EA"
+
+
+def _dashboard_sheet(bk: _Book, fi: dict) -> None:
+    from openpyxl.chart import AreaChart, BarChart, LineChart, Reference
+    from openpyxl.chart.shapes import GraphicalProperties
+    from openpyxl.drawing.line import LineProperties
+
+    ws = bk.wb.create_sheet("Dashboard", 1)
+    life = int(fi["project_life_yrs"])
+    cf, dr = bk.rows["CashFlow"], bk.rows["Debt"]
+    navy = PatternFill("solid", fgColor=D_NAVY)
+    light = PatternFill("solid", fgColor="F3F5F8")
+    hair = Border(bottom=Side(style="hair", color="BFC6D1"))
+    top = Border(top=Side(style="thin", color=D_NAVY))
+    f_lbl = Font(name=FONT, size=8, bold=True, color=D_SLATE)
+    f_val = Font(name=FONT, size=16, bold=True, color=D_NAVY)
+    f_val_w = Font(name=FONT, size=16, bold=True, color="FFFFFF")
+    f_lbl_w = Font(name=FONT, size=8, bold=True, color=D_AMBER)
+    ws["A1"] = "=project_name&\" - dashboard\""
+    ws["A1"].font = Font(name=FONT, size=16, bold=True, color=D_NAVY)
+    ws["A2"] = ("All figures are live formulas linked to CashFlow / Debt / Summary; charts update when "
+                "inputs change. Annual summary in thousands.")
+    ws["A2"].font = F_NOTE
+    ws.column_dimensions["A"].width = 30
+    ws.column_dimensions["B"].width = 9
+
+    # ---- KPI band (row 4 labels, row 5 values, row 6 notes), two columns per tile
+    tiles = [("SPONSOR EQUITY IRR", "=equity_irr", FMT_PCT, "after tax, levered"),
+             ("PROJECT IRR", "=project_irr_after_tax", FMT_PCT, "after tax, unlevered"),
+             ("EQUITY NPV", "=equity_npv/1000000", '"$"#,##0.0"M"', "at discount rate"),
+             ("MIN DSCR", "=min_dscr", FMT_X, "selected case"),
+             ("TERM DEBT", "=term_debt/1000000", '"$"#,##0.0"M"', "OpCo senior"),
+             ("TOTAL CAPEX", "=capex_total/1000000", '"$"#,##0.0"M"', "before financing costs"),
+             ("LCOE", "=lcoe_mwh", '"$"#,##0.0', "per MWh, simple"),
+             ("YEAR-1 EBITDA", "=year1_ebitda/1000000", '"$"#,##0.0"M"', "selected case")]
+    for i, (lbl, f, fmt, note) in enumerate(tiles):
+        c1 = 3 + i * 2
+        a, b = get_column_letter(c1), get_column_letter(c1 + 1)
+        for r in (4, 5, 6):
+            ws.merge_cells(f"{a}{r}:{b}{r}")
+            for col in (a, b):
+                ws[f"{col}{r}"].fill = navy if i == 0 else light
+        ws[f"{a}4"] = lbl
+        ws[f"{a}4"].font = f_lbl_w if i == 0 else f_lbl
+        _put(ws, f"{a}5", f, fmt, f_val_w if i == 0 else f_val, navy if i == 0 else light)
+        ws[f"{a}6"] = note
+        ws[f"{a}6"].font = Font(name=FONT, size=8, italic=True, color="DDE2EA" if i == 0 else D_SLATE)
+        for r in (4, 5, 6):
+            ws[f"{a}{r}"].alignment = Alignment(horizontal="left", vertical="center", indent=1)
+    ws.row_dimensions[5].height = 26
+
+    # ---- annual summary (years 1-10 then every 5th year up to life), thousands
+    yrs = [t for t in range(1, min(life, 10) + 1)] + [t for t in range(15, life + 1, 5)]
+    r0 = 8
+    ws.cell(row=r0, column=1, value="Annual summary (selected case)").font = Font(name=FONT, size=11, bold=True,
+                                                                                 color=D_NAVY)
+    for j in range(1, 3 + len(yrs)):
+        ws.cell(row=r0, column=j).border = Border(bottom=Side(style="medium", color=D_NAVY))
+    hdr = r0 + 1
+    ws.cell(row=hdr, column=1, value="Thousands unless noted")
+    ws.cell(row=hdr + 1, column=1, value="Calendar year")
+    for j, t in enumerate(yrs):
+        col = 3 + j
+        ws.column_dimensions[get_column_letter(col)].width = 9.5
+        _put(ws, f"{get_column_letter(col)}{hdr}", f'="Yr "&CashFlow!{_col(t)}3', FMT_GEN,
+             Font(name=FONT, size=9, bold=True, color="FFFFFF"), navy)
+        _put(ws, f"{get_column_letter(col)}{hdr + 1}", f"=CashFlow!{_col(t)}4", FMT_INT,
+             Font(name=FONT, size=9, italic=True, color=D_SLATE))
+        ws[f"{get_column_letter(col)}{hdr}"].alignment = Alignment(horizontal="right")
+    for col in (1, 2):
+        ws.cell(row=hdr, column=col).fill = navy
+        ws.cell(row=hdr, column=col).font = Font(name=FONT, size=9, bold=True, color="FFFFFF")
+    lines = [("Net energy (GWh)", "energy", 1000, FMT_NUM1, False),
+             ("Realized PV price ($/MWh)", "pv_px", None, FMT_USD2, False),
+             ("PV energy + REC revenue", ("pv_rev", "rec_rev"), 1, FMT_USD, False),
+             ("BESS revenue", ("b_toll", "b_arb"), 1, FMT_USD, False),
+             ("Total revenue", "rev", 1, FMT_USD, True),
+             ("Operating expenses", "opex", -1, FMT_USD, False),
+             ("EBITDA (= CFADS)", "ebitda", 1, FMT_USD, True),
+             ("EBITDA margin", "margin", None, FMT_PCT, False),
+             ("Interest", "int", -1, FMT_USD, False),
+             ("Principal (incl. sweep)", ("prin", "sweep"), -1, FMT_USD, False),
+             ("DSCR", "dscr", None, FMT_X, False),
+             ("Sponsor tax (paid) / benefit", "tax", -1, FMT_USD, False),
+             ("Sponsor equity cash flow", "eq", 1, FMT_USD, True)]
+    r = hdr + 2
+    for lbl, key, k, fmt, bold in lines:
+        ws.cell(row=r, column=1, value=lbl).font = Font(name=FONT, size=9, bold=bold, color=D_NAVY if bold else "1A2233")
+        for j, t in enumerate(yrs):
+            c = _col(t)
+            if key == "margin":
+                f = f"=IF(CashFlow!{c}{cf['rev']}=0,0,CashFlow!{c}{cf['ebitda']}/CashFlow!{c}{cf['rev']})"
+            elif key == "dscr":
+                f = f'=IF(ISNUMBER(CashFlow!{c}{cf["dscr"]}),CashFlow!{c}{cf["dscr"]},"-")'
+            elif key == "pv_px":
+                f = f"=CashFlow!{c}{cf['pv_px']}"
+            else:
+                keys = key if isinstance(key, tuple) else (key,)
+                ssum = "+".join(f"CashFlow!{c}{cf[kk]}" for kk in keys)
+                f = f"=({ssum})/{1000 if k in (1, -1) else k}" + ("*-1" if k == -1 else "")
+            _put(ws, f"{get_column_letter(3 + j)}{r}", f, fmt if key not in ("energy",) else FMT_NUM1,
+                 Font(name=FONT, size=9, bold=bold, color="1A2233"))
+        for j in range(1, 3 + len(yrs)):
+            ws.cell(row=r, column=j).border = top if bold else hair
+            if bold:
+                ws.cell(row=r, column=j).fill = light
+        r += 1
+    ws.freeze_panes = "C4"
+
+    # ---- charts
+    last = _col(life)
+    cats = Reference(bk.wb["CashFlow"], range_string=f"CashFlow!$D$3:${last}$3")
+
+    def ref(sheet, row):
+        return Reference(bk.wb[sheet], range_string=f"{sheet}!$D${row}:${last}${row}")
+
+    def style(ch, title, ytitle, h=7.2, w=15.5):
+        ch.title = title
+        ch.y_axis.title = ytitle
+        ch.height, ch.width = h, w
+        ch.legend.position = "b"
+        ch.y_axis.majorGridlines.spPr = GraphicalProperties(ln=LineProperties(solidFill=D_GRID))
+        ch.y_axis.delete = False
+        ch.x_axis.delete = False
+        ch.x_axis.tickLblSkip = 2
+        if ytitle == "$":
+            ch.y_axis.title = "$M"
+            ch.y_axis.number_format = '#,##0,,'
+        elif ytitle == "x":
+            ch.y_axis.number_format = '0.00"x"'
+        return ch
+
+    def color(series, hexc, line=False):
+        if line:
+            series.graphicalProperties.line.solidFill = hexc
+            series.graphicalProperties.line.width = 22000
+            series.smooth = False
+        else:
+            series.graphicalProperties.solidFill = hexc
+            series.graphicalProperties.line.solidFill = hexc
+
+    anchor_r = r + 2
+    # 1 revenue build
+    c1 = BarChart()
+    c1.type, c1.grouping, c1.overlap, c1.gapWidth = "col", "stacked", 100, 40
+    for key, name, col in (("pv_rev", "PV energy", D_NAVY), ("rec_rev", "RECs", D_SKY),
+                           ("b_toll", "BESS toll", D_TEAL), ("b_arb", "BESS arbitrage", D_AMBER)):
+        c1.add_data(ref("CashFlow", cf[key]), from_rows=True, titles_from_data=False)
+        c1.series[-1].tx = None
+        from openpyxl.chart.series import SeriesLabel
+        c1.series[-1].tx = SeriesLabel(v=name)
+        color(c1.series[-1], col)
+    c1.set_categories(cats)
+    ws.add_chart(style(c1, "Revenue build", "$"), f"A{anchor_r}")
+    # 2 CFADS vs debt service (bar + line)
+    c2 = BarChart()
+    c2.type, c2.gapWidth = "col", 40
+    c2.add_data(ref("CashFlow", cf["ebitda"]), from_rows=True)
+    from openpyxl.chart.series import SeriesLabel
+    c2.series[0].tx = SeriesLabel(v="CFADS")
+    color(c2.series[0], D_SKY)
+    l2 = LineChart()
+    l2.add_data(ref("CashFlow", cf["ds"]), from_rows=True)
+    l2.series[0].tx = SeriesLabel(v="Debt service")
+    color(l2.series[0], D_NAVY, line=True)
+    c2.set_categories(cats)
+    c2 += l2
+    ws.add_chart(style(c2, "CFADS vs. debt service", "$"), f"H{anchor_r}")
+    # 3 DSCR by case (Debt sheet rows)
+    c3 = LineChart()
+    tl = _col(max(1, min(life, int(fi.get("debt_tenor_yrs") or life))))
+    c3.add_data(Reference(bk.wb["Debt"], range_string=f"Debt!$D${dr['dscr']}:${tl}${dr['dscr']}"), from_rows=True)
+    c3.series[-1].tx = SeriesLabel(v="DSCR (selected case, within tenor)")
+    color(c3.series[-1], D_AMBER, line=True)
+    c3.set_categories(Reference(bk.wb["CashFlow"], range_string=f"CashFlow!$D$3:${tl}$3"))
+    ws.add_chart(style(c3, "DSCR", "x"), f"A{anchor_r + 16}")
+    # 4 debt balance
+    c4 = AreaChart()
+    c4.add_data(ref("Debt", dr["close"]), from_rows=True)
+    c4.series[0].tx = SeriesLabel(v="OpCo debt closing balance")
+    color(c4.series[0], "1E3A5F")
+    c4.set_categories(cats)
+    ws.add_chart(style(c4, "Debt balance", "$"), f"H{anchor_r + 16}")
+    # 5 sponsor equity cash flow
+    c5 = BarChart()
+    c5.type, c5.gapWidth = "col", 40
+    c5.add_data(ref("CashFlow", cf["eq"]), from_rows=True)
+    c5.series[0].tx = SeriesLabel(v="Sponsor equity cash flow")
+    color(c5.series[0], D_AMBER)
+    c5.set_categories(cats)
+    ws.add_chart(style(c5, "Sponsor equity cash flow", "$"), f"A{anchor_r + 32}")
+    # 6 opex build
+    c6 = BarChart()
+    c6.type, c6.grouping, c6.overlap, c6.gapWidth = "col", "stacked", 100, 40
+    for key, name, col in (("pv_om", "PV O&M", D_NAVY), ("b_om", "BESS O&M", D_TEAL), ("b_aug", "Augmentation", D_SKY),
+                           ("lease", "Land lease", D_AMBER), ("ptax", "Property tax", D_SLATE)):
+        c6.add_data(ref("CashFlow", cf[key]), from_rows=True)
+        c6.series[-1].tx = SeriesLabel(v=name)
+        color(c6.series[-1], col)
+    c6.set_categories(cats)
+    ws.add_chart(style(c6, "Operating cost build", "$"), f"H{anchor_r + 32}")
+    ws.sheet_view.zoomScale = 90
+    ws.page_setup.orientation = "landscape"
+    ws.page_setup.fitToWidth, ws.page_setup.fitToHeight = 1, 0
+    ws.sheet_properties.pageSetUpPr.fitToPage = True
+
+
 def build_workbook(project: dict, path: str, case: str = "P50") -> str:
     """Write the live-formula project-finance workbook to ``path`` and return the path.
 
@@ -1471,10 +1683,11 @@ def build_workbook(project: dict, path: str, case: str = "P50") -> str:
     _cashflow_sheet(bk, fi)
     _tax_equity_sheet(bk)
     _summary_sheet(bk, case, sens)
+    _dashboard_sheet(bk, fi)
     _assumptions_sheet(bk, project)
     _resolve_tokens(bk)
 
-    order = ["Summary", "Inputs", "Capex", "Construction", "CashFlow", "Debt", "BackLeverage",
+    order = ["Summary", "Dashboard", "Inputs", "Capex", "Construction", "CashFlow", "Debt", "BackLeverage",
              "TaxEquity", "Assumptions"]
     bk.wb._sheets = [bk.wb[n] for n in order]
     bk.wb.active = 0
