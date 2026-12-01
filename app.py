@@ -19,6 +19,8 @@ from folium.plugins import Draw, Fullscreen, Geocoder, MeasureControl
 from PIL import Image
 from streamlit_folium import st_folium
 
+from components import site_editor
+
 import ui_options
 import ui_theme
 from core import environment as env
@@ -483,30 +485,105 @@ MODE_HELP = {
     "Keep-out zone": "Draw areas to avoid (homes, easements, ponds the screens missed, access roads).",
 }
 
+
+# ====================================================================================== interactive editor
+@st.cache_data(show_spinner=False, ttl=24 * 3600)
+def _editor_image_cached(parcel_json: str):
+    from core import imagery
+    poly = json.loads(parcel_json)
+    b = imagery.bounds_for_polygon(poly, pad=0.35)
+    bm = imagery.fetch_basemap(b, px_w=1600, timeout=8)
+    if bm is None:
+        raise RuntimeError("; ".join(imagery.fetch_basemap.last_errors) or "no imagery provider answered")
+    buf = io.BytesIO()
+    bm.img.convert("RGB").save(buf, format="JPEG", quality=82)
+    w, s_ = imagery.unmerc(bm.bounds[0], bm.bounds[1])
+    e, n = imagery.unmerc(bm.bounds[2], bm.bounds[3])
+    return {"url": "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode(),
+            "bounds": [[w, s_], [e, n]], "source": bm.source}
+
+
+def _editor_image(parcel_json: str):
+    """Site satellite image as an offline basemap for the editor (Google key > Esri > Sentinel-2).
+    Failures are not cached, so a later try can succeed."""
+    try:
+        return _editor_image_cached(parcel_json)
+    except Exception as exc:  # noqa: BLE001
+        st.caption(f"Site image unavailable ({str(exc)[:120]}).")
+        return None
+
+
+def render_site_editor():
+    """MapLibre editor: edits come back as parcel / block polygons + headings / keep-outs / BESS yard."""
+    res_ = ss.result
+    lay = res_["layout"] if res_ else None
+    img = None
+    if ss.polygon and ss.get("editor_img_on"):
+        with st.spinner("Fetching site imagery…"):
+            img = _editor_image(json.dumps(ss.polygon))
+    data = site_editor.editor_data(
+        ss.polygon, ss.blocks, ss.keepouts, ss.bess_poly, lay,
+        center=[ss.center[1], ss.center[0]] if not ss.polygon else None, zoom=ss.zoom, image=img,
+        view=ss.get("editor_view"), basemap="image" if img else "esri", tracker=is_tracker,
+        bess_mw=bess_mw if bess_on else 0, bess_mwh=bess_mw * bess_h if bess_on else 0)
+    ev = site_editor.site_editor(data, height=640, key=f"site_editor{ss.map_key}")
+    st.caption("🖱️ **Select** to drag, rotate (orange handle) and reshape · **Block / Rect** to add array blocks · "
+               "**Paint** keep-outs · click a tracker to remove it · **3D** tilts with terrain. Undo: Ctrl+Z.")
+    st.checkbox("Use downloaded site image as the basemap (for networks that block map tiles)",
+                key="editor_img_on")
+    if not ev or (ev.get("nonce"), ev.get("seq")) == ss.get("editor_seen"):
+        return
+    ss.editor_seen = (ev.get("nonce"), ev.get("seq"))
+    if ev.get("view"):
+        ss.editor_view = ev["view"]
+    pr = res_["proj"] if res_ else None
+    d = site_editor.apply_edit(ev, pr)
+    old_parcel = site_editor._ring(ss.polygon)
+    used = {b["name"]: b.get("azimuth_used") for b in ss.blocks}
+    ss.blocks = [dict(b, azimuth_used=used.get(b["name"])) for b in d["blocks"]]
+    ss.keepouts, ss.bess_poly = d["keepouts"], d["bess_poly"]
+    if d["parcel"] and d["parcel"] != old_parcel:
+        ss.polygon = d["parcel"]
+        if res_:
+            st.toast("Parcel changed: click **Re-run full analysis** to re-screen terrain and wetlands.")
+    elif res_:
+        ss.relayout_pending = True
+    st.rerun()
+
 with map_box:
     st.markdown("##### Site map and layout")
     st.caption("Basemaps (Satellite, Terrain topo, Hillshade, Streets) and the slope / exclusion / row layers are "
                "in the box at the top right of the map. Measure with 📏, search with 🔍.")
-    mc = st.columns([2.2, 3], vertical_alignment="center")
-    ss.draw_mode = mc[0].segmented_control("Draw on the map", DRAW_MODES, default=ss.draw_mode,
-                                           key="draw_mode_ctl") or "Parcel boundary"
-    mc[1].caption("✏️ " + MODE_HELP[ss.draw_mode])
+    ss.map_editor = st.segmented_control(
+        "Map", ("Interactive editor", "Classic draw"), default=ss.get("map_editor", "Interactive editor"),
+        key="map_editor_ctl", help="Interactive editor: select, drag, rotate and snap blocks, remove single "
+        "trackers, paint keep-outs, 3D with terrain. Classic draw: the original draw-and-replace map."
+    ) or "Interactive editor"
+    use_editor = ss.map_editor == "Interactive editor"
+    if not use_editor:
+        mc = st.columns([2.2, 3], vertical_alignment="center")
+        ss.draw_mode = mc[0].segmented_control("Draw on the map", DRAW_MODES, default=ss.draw_mode,
+                                               key="draw_mode_ctl") or "Parcel boundary"
+        mc[1].caption("✏️ " + MODE_HELP[ss.draw_mode])
     left, right = st.columns([3, 1])
     with left:
-        m = folium.Map(location=ss.center, zoom_start=ss.zoom, tiles=None, control_scale=True)
-        esri_layers(m)
-        Draw(export=False, draw_options={"polyline": False, "circle": False, "circlemarker": False,
-                                          "polygon": {"allowIntersection": False, "showArea": True},
-                                          "rectangle": True, "marker": True},
-             edit_options={"edit": False, "remove": False}).add_to(m)
-        Geocoder(collapsed=True, add_marker=False).add_to(m)
-        MeasureControl(primary_length_unit="miles", primary_area_unit="acres").add_to(m)
-        Fullscreen().add_to(m)
-        _site_map_layers(m, ss.result)
-        folium.LayerControl(collapsed=False, position="topright").add_to(m)
-        out = st_folium(m, height=620, use_container_width=True, key=f"drawmap{ss.map_key}",
-                        returned_objects=["all_drawings"])
-        extract_drawings(out)
+        if use_editor:
+            render_site_editor()
+        else:
+            m = folium.Map(location=ss.center, zoom_start=ss.zoom, tiles=None, control_scale=True)
+            esri_layers(m)
+            Draw(export=False, draw_options={"polyline": False, "circle": False, "circlemarker": False,
+                                              "polygon": {"allowIntersection": False, "showArea": True},
+                                              "rectangle": True, "marker": True},
+                 edit_options={"edit": False, "remove": False}).add_to(m)
+            Geocoder(collapsed=True, add_marker=False).add_to(m)
+            MeasureControl(primary_length_unit="miles", primary_area_unit="acres").add_to(m)
+            Fullscreen().add_to(m)
+            _site_map_layers(m, ss.result)
+            folium.LayerControl(collapsed=False, position="topright").add_to(m)
+            out = st_folium(m, height=620, use_container_width=True, key=f"drawmap{ss.map_key}",
+                            returned_objects=["all_drawings"])
+            extract_drawings(out)
     with right:
         res_ = ss.result
         if ss.polygon:

@@ -68,6 +68,31 @@ to an offline estimate.
    live; re-run the analysis after changing layout or site inputs.
 5. On the **Exports** tab, build and download the Excel model, CIM PDF and CIM Word file.
 
+### Interactive site editor
+
+The site map defaults to the **Interactive editor** (switch to **Classic draw** above the map for the
+old folium tools). It is a custom Streamlit component on MapLibre GL, bundled in
+`components/site_editor/frontend/`, so it needs no CDN.
+
+- **Select** (V): click a block, keep-out or BESS yard, drag to move, drag the orange handle to
+  rotate (rows rotate with it), drag the white corner handles to reshape, and drag the faint
+  mid-edge handles to add a corner. Arrow keys nudge by 1 m (10 m with Shift).
+- **Snap** (on by default) snaps to other shapes' corners and edges, to 5° steps, and to the
+  parcel's edge bearings when rotating.
+- **Block / Rect** (B / R) add array blocks, **Keep-out** (K) draws a keep-out polygon and
+  **Paint** (P) brushes keep-outs.
+- Click a tracker and use **Remove tracker** to drop it. This adds a small keep-out over it, so
+  the layout engine leaves the spot empty.
+- **3D** (3) tilts the map with AWS terrain, extruded trackers, BESS containers and substation.
+- The inspector shows each block's area, MWdc, rows and heading yield factor, and has a
+  heading slider plus **Auto heading**, **Align to edge**, **Duplicate** and **Delete**.
+- Undo and redo with Ctrl+Z and Ctrl+Shift+Z.
+
+Each finished edit goes back to Python as block polygons, headings, keep-outs and the BESS yard.
+The app re-runs `core.site.layout_rows` from cached terrain and screens and sends the new trackers.
+While you drag, the block's trackers move with it as a preview. If map tiles are blocked on your
+network, tick **Use downloaded site image** to use a single satellite image instead.
+
 ## Data sources
 
 | What | Source | Key? |
@@ -123,6 +148,7 @@ core/interconnect.py   geocoding, Overpass/HIFLD grid search, queue context
 core/finance.py        Python finance model (mirrors the Excel model)
 core/excel_model.py    live-formula Excel workbook builder
 core/cim.py            CIM PDF / Word + site plan image
+components/site_editor interactive MapLibre site editor (Streamlit component, JS bundled)
 tests/                 pytest suite (python -m pytest -q)
 data/queue/            interconnection queue snapshots
 examples/              sample Excel / CIM outputs

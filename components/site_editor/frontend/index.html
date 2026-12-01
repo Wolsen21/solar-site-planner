@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Site editor</title>
+  <!-- MapLibre GL JS is bundled locally (BSD-3, see MAPLIBRE_LICENSE.txt) so the editor works without CDN access -->
+  <link rel="stylesheet" href="maplibre-gl.css" />
+  <link rel="stylesheet" href="editor.css" />
+  <script src="maplibre-gl.js"></script>
+</head>
+<body>
+  <div id="wrap">
+    <div id="map"></div>
+
+    <div id="toolbar" class="panel">
+      <button data-tool="select" class="tool on" title="Select, move (drag), rotate (orange handle), reshape (white handles). V">
+        <span class="ic">⬚</span><span class="lb">Select</span></button>
+      <button data-tool="block" class="tool" title="Draw an array block. Tap points, tap the first point or Finish to close. B">
+        <span class="ic">▦</span><span class="lb">Block</span></button>
+      <button data-tool="rect" class="tool" title="Drag a rectangular array block. R">
+        <span class="ic">▭</span><span class="lb">Rect</span></button>
+      <button data-tool="keepout" class="tool" title="Draw a keep-out polygon. K">
+        <span class="ic">⛔</span><span class="lb">Keep-out</span></button>
+      <button data-tool="paint" class="tool" title="Paint keep-out with a brush. P">
+        <span class="ic">🖌</span><span class="lb">Paint</span></button>
+      <button data-tool="bess" class="tool" title="Draw the BESS + substation yard">
+        <span class="ic">🔋</span><span class="lb">BESS yard</span></button>
+      <button data-tool="parcel" class="tool" title="Redraw the parcel boundary">
+        <span class="ic">⬟</span><span class="lb">Parcel</span></button>
+      <div class="sep"></div>
+      <button id="undo" title="Undo (Ctrl+Z)"><span class="ic">↶</span></button>
+      <button id="redo" title="Redo (Ctrl+Shift+Z)"><span class="ic">↷</span></button>
+    </div>
+
+    <div id="viewbar" class="panel">
+      <button id="btn3d" title="Tilt into 3D with terrain and extruded trackers">3D</button>
+      <button id="btnfit" title="Zoom to the parcel">Fit</button>
+      <button id="btnsnap" class="on" title="Snap to edges, vertices, grid and 5° steps">Snap</button>
+      <select id="basemap" title="Basemap">
+        <option value="esri">Satellite</option>
+        <option value="image">Site image</option>
+        <option value="topo">Topo</option>
+        <option value="osm">Streets</option>
+        <option value="dark">Plain</option>
+      </select>
+      <button id="btnlayers" title="Layers">Layers</button>
+    </div>
+
+    <div id="layers" class="panel hidden"></div>
+
+    <div id="hud" class="panel"></div>
+
+    <div id="inspector" class="panel hidden"></div>
+
+    <div id="drawbar" class="panel hidden">
+      <span id="drawmsg"></span>
+      <label id="brushwrap" class="hidden">Brush <input id="brush" type="range" min="3" max="60" value="12" /> <b id="brushv">12 m</b></label>
+      <button id="drawfinish">Finish</button>
+      <button id="drawcancel">Cancel</button>
+    </div>
+
+    <div id="toast" class="hidden"></div>
+  </div>
+  <script src="editor.js"></script>
+</body>
+</html>
