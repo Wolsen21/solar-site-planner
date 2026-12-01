@@ -11,7 +11,17 @@ from core.schema import DEFAULT_FINANCE, INPUT_RANGES, PROJECT_SPECIFIC, TECHNOL
 # (key, label, step, format, help) — numeric finance inputs shown in Advanced, by group
 FIN_GROUPS = {
     "Capex": [
-        ("tracker_adder_per_wdc", "Tracker adder ($/Wdc)", 0.01, "%.2f", None),
+        ("tracker_adder_per_wdc", "Tracker adder ($/Wdc, $/Wdc method)", 0.01, "%.2f", None),
+        ("module_price_per_wdc", "Build-up: modules ($/Wdc)", 0.01, "%.2f", None),
+        ("racking_tracker_per_wdc", "Build-up: tracker structure ($/Wdc)", 0.01, "%.2f", "Excludes piles."),
+        ("racking_fixed_per_wdc", "Build-up: fixed racking ($/Wdc)", 0.01, "%.2f", "Excludes piles."),
+        ("pile_cost_each", "Build-up: pile installed ($ each)", 10.0, "%.0f", None),
+        ("inverter_per_wac", "Build-up: inverter / MV skid ($/Wac)", 0.005, "%.3f", None),
+        ("dc_cable_per_m", "Build-up: DC collection ($/m)", 0.25, "%.2f", None),
+        ("mv_cable_per_m", "Build-up: MV collection ($/m)", 5.0, "%.0f", None),
+        ("road_per_km", "Build-up: roads ($/km)", 10_000.0, "%.0f", None),
+        ("fence_per_km", "Build-up: fence ($/km)", 5_000.0, "%.0f", None),
+        ("pv_install_other_per_wdc", "Build-up: install, civil, EPC margin ($/Wdc)", 0.01, "%.2f", None),
         ("dc_premium_per_wdc", "Domestic content premium ($/Wdc)", 0.01, "%.2f",
          "Extra module/tracker cost to qualify for the domestic content adder (app-level input)."),
         ("dev_cost_pct", "Development (% of hard costs)", 0.5, "%.1f", None),
@@ -110,6 +120,10 @@ QUICK_SLIDERS = [
     ("debt_rate_pct", "Term debt rate (%)", 3.0, 10.0, 0.05, "%.2f"),
 ]
 
+QUICK_HELP = {"pv_capex_per_wdc": "All-in PV EPC. Used when the PV capex method is $/Wdc, or when the layout has no "
+                                  "engineering quantities; otherwise PV EPC is built up from the layout "
+                                  "(Advanced → Capex)."}
+
 
 def _range_help(key, help_):
     """Append the benchmark range (and a confirm flag for deal terms) to an input's help."""
@@ -155,7 +169,7 @@ def render(context: dict) -> dict:
         for col, (k, lbl, lo, hi, step, fmt) in zip(q[1:], QUICK_SLIDERS):
             with col:
                 fin[k] = st.slider(lbl, lo, hi, float(DEFAULT_FINANCE[k]), step, format=fmt,
-                                   key=f"fin_{k}", help=_range_help(k, None))
+                                   key=f"fin_{k}", help=_range_help(k, QUICK_HELP.get(k)))
         c1, c2, c3, c4 = st.columns(4)
         with c1:
             st.markdown("**Design**")
@@ -264,6 +278,13 @@ def render(context: dict) -> dict:
                                                           format="%.0f", key="gtpm", disabled=o["auto_ic_cost"])
             for g in ("Capex", "Opex"):
                 with st.expander(g):
+                    if g == "Capex":
+                        fin["capex_method"] = st.radio(
+                            "PV capex method", ["Quantity build-up", "$/Wdc all-in"], key="capex_method",
+                            horizontal=True,
+                            help="Quantity build-up prices the engineering layout's piles, inverters, cable, roads "
+                                 "and fence plus $/Wdc modules, racking and install. Falls back to $/Wdc all-in "
+                                 "(the PV EPC slider) when the layout has no quantities.")
                     for k, lbl, step, fmt, h in FIN_GROUPS[g]:
                         fin[k] = _num(k, lbl, step, fmt, h)
         with a3:
@@ -302,6 +323,7 @@ def render(context: dict) -> dict:
     # domestic content premium flows into PV capex
     if fin.get("itc_domestic_content") and fin["incentive_regime"] == "US IRA":
         fin["pv_capex_per_wdc"] = fin["pv_capex_per_wdc"] + fin.get("dc_premium_per_wdc", 0.0)
+        fin["module_price_per_wdc"] = fin["module_price_per_wdc"] + fin.get("dc_premium_per_wdc", 0.0)
     fin.pop("dc_premium_per_wdc", None)
     o["fin"] = fin
     return o

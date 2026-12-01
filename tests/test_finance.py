@@ -130,6 +130,23 @@ def _tenor_tv():
                  decom_cost=4_000_000.0)
 
 
+QTY = {"units": 2400, "unit_label": "trackers", "modules": 201600, "piles": 34800, "power_blocks": 23,
+       "inverter_mwac": 4.0, "road_km": 10.2, "dc_cable_km": 460.0, "mv_cable_km": 21.0, "fence_km": 5.1}
+
+
+def _qty_capex():
+    p = sample_project()
+    p["design"]["quantities"] = dict(QTY)
+    return p
+
+
+def _qty_capex_fixed_te():
+    p = _qty_capex()
+    p["design"]["technology"] = "Fixed tilt"
+    p["finance_inputs"].update(tax_structure=TE)
+    return p
+
+
 VARIANTS = {
     "sample": _sample,
     "no_storage": _no_storage,
@@ -150,6 +167,8 @@ VARIANTS = {
     "backended": _backended,
     "merchant_sweep": _merchant_sweep,
     "tenor_tv": _tenor_tv,
+    "qty_capex": _qty_capex,
+    "qty_capex_fixed_te": _qty_capex_fixed_te,
 }
 
 
@@ -635,7 +654,8 @@ def _named_value(wb, name):
     ("ptc_transfer", "P50"), ("itc_te", "P50"), ("ptc_te", "P90"), ("none_sl", "P50"),
     ("te_need_cap", "P50"), ("bl_te_ptc", "P50"), ("conv_bridge", "P50"),
     ("merchant_sweep", "P50"), ("both", "P90"), ("backended", "P50"), ("tenor_tv", "P50"),
-    ("te_dro_buyout", "P50"), ("te_fixed_ineligible", "P50"),
+    ("te_dro_buyout", "P50"), ("te_fixed_ineligible", "P50"), ("qty_capex", "P50"),
+    ("qty_capex_fixed_te", "P90"),
 ])
 def test_excel_matches_python(tmp_path, variant, case):
     from openpyxl import load_workbook
@@ -673,3 +693,21 @@ def test_excel_matches_python(tmp_path, variant, case):
             continue
         assert isinstance(xl, (int, float)), (key, xl)
         assert xl == pytest.approx(py, rel=1e-3, abs=1e-4), (key, py, xl)
+
+
+def test_quantity_build_up_capex():
+    from core.finance import capex_breakdown, pv_build_up
+    base, q = sample_project(), _qty_capex()
+    assert pv_build_up(base) == {}                     # no quantities -> $/Wdc method
+    bu = pv_build_up(q)
+    cb = capex_breakdown(q)
+    assert cb["pv_epc"] == pytest.approx(sum(bu.values())) and cb["tracker_adder"] == 0
+    w = q["design"]["mwdc"] * 1e6
+    assert bu["Piles"] == pytest.approx(300.0 * QTY["piles"])
+    assert bu["Inverters / MV skids"] == pytest.approx(0.06 * 23 * 4e6)
+    assert 0.85 < cb["pv_epc"] / w < 1.35               # lands in the all-in benchmark range
+    # more piles / roads -> more capex; switching the method off restores $/Wdc pricing
+    q2 = _qty_capex(); q2["design"]["quantities"]["piles"] *= 2
+    assert capex_breakdown(q2)["pv_epc"] > cb["pv_epc"]
+    q3 = _qty_capex(); q3["finance_inputs"]["capex_method"] = "$/Wdc all-in"
+    assert capex_breakdown(q3)["pv_epc"] == pytest.approx(capex_breakdown(base)["pv_epc"])

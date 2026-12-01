@@ -1079,6 +1079,15 @@ with tabs[4]:
             st.markdown("**Capex breakdown**")
             st.dataframe(pd.DataFrame({"Item": [labels.get(k, k) for k in cb], "$M": [v / 1e6 for v in cb.values()]})
                          .style.format({"$M": "{:,.2f}"}), hide_index=True, width="stretch")
+            bu = sm.get("pv_build_up") or {}
+            if bu:
+                w = (res["layout"].stats["mwdc"] or 1) * 1e6
+                st.markdown(f"**PV EPC built from layout quantities** · ${sum(bu.values()) / w:.3f}/Wdc")
+                st.dataframe(pd.DataFrame({"Item": list(bu), "$M": [v / 1e6 for v in bu.values()],
+                                           "$/Wdc": [v / w for v in bu.values()]})
+                             .style.format({"$M": "{:,.2f}", "$/Wdc": "{:.3f}"}), hide_index=True, width="stretch")
+            else:
+                st.caption("PV EPC priced at $/Wdc all-in (no layout quantities, or the method is set to $/Wdc).")
 
         # ---- merchant history -> curve
         st.markdown("### Merchant price history")

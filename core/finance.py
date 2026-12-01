@@ -153,6 +153,34 @@ def _storage(project: dict) -> tuple[bool, float, float]:
     return enabled and (mw > 0 or mwh > 0), mw, mwh
 
 
+QTY_METHOD = "Quantity build-up"
+
+
+def pv_build_up(project: dict) -> dict:
+    """PV EPC line items ($) from layout quantities, or {} when $/Wdc pricing applies.
+
+    Mirrors the Excel Capex sheet "PV EPC build-up" block."""
+    fi = finance_inputs(project)
+    d = project.get("design", {})
+    q = d.get("quantities") or {}
+    if fi.get("capex_method", QTY_METHOD) != QTY_METHOD or not (q.get("units") or 0) > 0:
+        return {}
+    w = float(d.get("mwdc", 0.0)) * 1e6
+    rack = fi["racking_tracker_per_wdc"] if d.get("technology") == TRACKER else fi["racking_fixed_per_wdc"]
+    return {
+        "Modules": fi["module_price_per_wdc"] * w,
+        "Racking / trackers (ex piles)": rack * w,
+        "Piles": fi["pile_cost_each"] * float(q.get("piles") or 0),
+        "Inverters / MV skids": fi["inverter_per_wac"] * float(q.get("power_blocks") or 0)
+                                * float(q.get("inverter_mwac") or 0) * 1e6,
+        "DC collection": fi["dc_cable_per_m"] * float(q.get("dc_cable_km") or 0) * 1000,
+        "MV collection": fi["mv_cable_per_m"] * float(q.get("mv_cable_km") or 0) * 1000,
+        "Roads": fi["road_per_km"] * float(q.get("road_km") or 0),
+        "Fence": fi["fence_per_km"] * float(q.get("fence_km") or 0),
+        "Install, civil, engineering, EPC margin": fi["pv_install_other_per_wdc"] * w,
+    }
+
+
 def capex_breakdown(project: dict) -> dict:
     """Capex line items in $ (construction costs before financing costs)."""
     fi = finance_inputs(project)
@@ -162,8 +190,12 @@ def capex_breakdown(project: dict) -> dict:
     _, _, mwh = _storage(project)
     dist = float((project.get("interconnection") or {}).get("distance_mi") or 0.0)
 
-    pv_modules_bos = fi["pv_capex_per_wdc"] * mwdc * 1e6
-    tracker = (fi["tracker_adder_per_wdc"] * mwdc * 1e6) if is_tracker else 0.0
+    bu = pv_build_up(project)
+    if bu:
+        pv_modules_bos, tracker = sum(bu.values()), 0.0
+    else:
+        pv_modules_bos = fi["pv_capex_per_wdc"] * mwdc * 1e6
+        tracker = (fi["tracker_adder_per_wdc"] * mwdc * 1e6) if is_tracker else 0.0
     bess = fi["bess_capex_per_kwh"] * mwh * 1000.0
     ic_fixed = float(fi["interconnection_fixed"])
     gen_tie = fi["gen_tie_per_mile"] * dist
@@ -910,6 +942,7 @@ def run_finance(project: dict, case: str = "P50") -> dict:
         "currency": fi.get("currency", "USD"),
         "total_capex": capex,
         "capex_breakdown": cb,
+        "pv_build_up": pv_build_up(project),
         "idc": idc,
         "construction_loan_interest": loan_interest,
         "bridge_interest": bridge_interest,

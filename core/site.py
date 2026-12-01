@@ -402,8 +402,10 @@ def layout_rows(poly_ll: Polygon, proj: Projector, params: LayoutParams,
         rows, mods, lines, ud = _fill(area, az)
         road_lines.extend(lines)
         if ud:
-            for u in ud[0]:
+            base = 1 + max((u["belt"] for u in units + dropped_units), default=0)
+            for u in ud[0] + ud[1]:
                 u["block_name"] = name
+                u["belt"] = base + u.get("row", 0)
             units.extend(ud[0])
             dropped_units.extend(ud[1])
         return rows, {"name": name, "azimuth_deg": float(az), "auto": auto,
@@ -605,9 +607,26 @@ def _engineering(params, ep, proj, units, dropped, road_lines, pad, ko, exclusio
         "gentie_mi_straight": gentie_straight / 1609.344 if gentie_straight else None,
     }
     fences = [g for g in getattr(fence, "geoms", [fence]) if isinstance(g, Polygon)] if fence is not None else []
+    # belts: a continuous run of trackers / tables on one row segment (the editor's unit of selection)
+    by_belt: dict = {}
+    for u in units:
+        by_belt.setdefault(u.get("belt"), []).append(u)
+    belts = []
+    for bid, us in sorted(by_belt.items(), key=lambda kv: (kv[0] is None, kv[0] or 0)):
+        pts = [c for u in us for c in (u["geom"].coords[0], u["geom"].coords[-1])]
+        ax = LineString([pts[0], pts[-1]]) if len(us) > 1 else us[0]["geom"]
+        ends = sorted(pts, key=lambda c: (c[0] - pts[0][0]) * (ax.coords[-1][0] - ax.coords[0][0])
+                      + (c[1] - pts[0][1]) * (ax.coords[-1][1] - ax.coords[0][1]))
+        line = LineString([ends[0], ends[-1]])
+        belts.append({"id": bid, "block": us[0].get("block_name"), "units": len(us),
+                      "modules": int(sum(u["modules"] for u in us)),
+                      "mwdc": sum(u["modules"] for u in us) * ep.module_w / 1e6,
+                      "length_m": round(line.length, 1), "line_lonlat": ll(line),
+                      "polygon_lonlat": pl(line.buffer(half_w, cap_style="flat"))})
     # JSON-serialisable, lon/lat everywhere (also the contract for the interactive map editor)
     return {
-        "trackers": [{"id": i + 1, "block": u.get("block_name"),
+        "belts": belts,
+        "trackers": [{"id": i + 1, "block": u.get("block_name"), "belt": u.get("belt"),
                       "power_block": (u["block"] + 1) if u.get("block") is not None else None,
                       "modules": int(u["modules"]), "length_m": round(float(u["length_m"]), 2),
                       "line_lonlat": ll(u["geom"]),

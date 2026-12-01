@@ -114,6 +114,17 @@ FIN_SECTIONS = [
     ("Capex", [
         ("pv_capex_per_wdc", "PV EPC (modules, racking, BOS, labor)", "$/Wdc", "usd2", "Benchmark", "All-in EPC, late-2026 US utility-scale estimate"),
         ("tracker_adder_per_wdc", "Single-axis tracker adder", "$/Wdc", "usd2", "Benchmark", "Applied only if Technology = Single-axis tracker"),
+        ("capex_method", "PV capex method", "list", "text", "Model setting", "Quantity build-up (uses layout quantities; falls back to $/Wdc if none) | $/Wdc all-in"),
+        ("module_price_per_wdc", "Build-up: modules", "$/Wdc", "usd2", "Benchmark", "Quantity build-up only"),
+        ("racking_tracker_per_wdc", "Build-up: tracker structure (ex piles)", "$/Wdc", "usd2", "Benchmark", "Quantity build-up, tracker"),
+        ("racking_fixed_per_wdc", "Build-up: fixed-tilt racking (ex piles)", "$/Wdc", "usd2", "Benchmark", "Quantity build-up, fixed tilt"),
+        ("pile_cost_each", "Build-up: pile, installed", "$/pile", "usd2", "Benchmark", "x pile count from layout"),
+        ("inverter_per_wac", "Build-up: inverter / MV skid", "$/Wac", "usd2", "Benchmark", "x power blocks x MWac per skid"),
+        ("dc_cable_per_m", "Build-up: DC collection", "$/m", "usd2", "Benchmark", "x DC cable length from layout"),
+        ("mv_cable_per_m", "Build-up: MV collection", "$/m", "usd2", "Benchmark", "x MV cable length from layout"),
+        ("road_per_km", "Build-up: access roads", "$/km", "usd", "Benchmark", "x road length from layout"),
+        ("fence_per_km", "Build-up: security fence", "$/km", "usd", "Benchmark", "x fence length from layout"),
+        ("pv_install_other_per_wdc", "Build-up: install, civil, engineering, EPC margin", "$/Wdc", "usd2", "Benchmark", "Quantity build-up only"),
         ("bess_capex_per_kwh", "BESS installed cost", "$/kWh", "usd2", "Benchmark", "AC block, PCS, EPC"),
         ("interconnection_fixed", "Interconnection: substation / network upgrades", "$", "usd", "Project-specific", "Depends on utility study; highly uncertain"),
         ("gen_tie_per_mile", "Gen-tie line cost", "$/mile", "usd", "Benchmark", "x distance to POI"),
@@ -264,6 +275,7 @@ VALIDATION_LISTS = {
     "te_flip_mode": '"Target IRR (yield-based),Fixed year"',
     "depreciation_method": '"5-yr MACRS,Straight-line (years)"',
     "technology": '"Fixed tilt,Single-axis tracker"',
+    "capex_method": '"Quantity build-up,$/Wdc all-in"',
     "case_sel": '"P50,P75,P90,P99"',
 }
 
@@ -391,6 +403,7 @@ def _inputs_sheet(bk: _Book, project: dict, fi: dict) -> None:
 
     loc = project.get("location", {})
     design = project.get("design", {})
+    q_ = design.get("quantities") or {}
     st = project.get("storage") or {}
     site = project.get("site") or {}
     prod = project.get("production") or {}
@@ -417,6 +430,13 @@ def _inputs_sheet(bk: _Book, project: dict, fi: dict) -> None:
         ("poi_name", "Point of interconnection", "text", "text", "Site analysis", f"{src_ic}; capacity NOT checked", ic.get("name", "")),
         ("poi_voltage_kv", "POI voltage", "kV", "num1", "Site analysis", src_ic, ic.get("voltage_kv")),
         ("gen_tie_mi", "Gen-tie distance to POI", "miles", "num1", "Site analysis", f"{(ic.get('distance_basis') or 'straight line').capitalize()}; {src_ic}", float(ic.get("distance_mi") or 0.0)),
+        ("qty_units", "Layout: trackers / tables", "count", "int", "Site analysis", "Engineering layout; 0 = no quantities (capex falls back to $/Wdc)", float(q_.get("units") or 0)),
+        ("qty_piles", "Layout: piles", "count", "int", "Site analysis", "Engineering layout", float(q_.get("piles") or 0)),
+        ("qty_inverter_mwac", "Layout: inverter / MV skid capacity", "MWac", "num1", "Site analysis", "Power blocks x MWac per skid", float(q_.get("power_blocks") or 0) * float(q_.get("inverter_mwac") or 0)),
+        ("qty_dc_cable_km", "Layout: DC collection cable", "km", "num1", "Site analysis", "Engineering layout estimate", float(q_.get("dc_cable_km") or 0)),
+        ("qty_mv_cable_km", "Layout: MV collection cable", "km", "num1", "Site analysis", "Engineering layout estimate", float(q_.get("mv_cable_km") or 0)),
+        ("qty_road_km", "Layout: roads", "km", "num1", "Site analysis", "Engineering layout", float(q_.get("road_km") or 0)),
+        ("qty_fence_km", "Layout: fence", "km", "num1", "Site analysis", "Engineering layout", float(q_.get("fence_km") or 0)),
     ]:
         put_input(*args)
 
@@ -538,9 +558,10 @@ def _capex_sheet(bk: _Book) -> None:
         line(key, label, formula, note, FMT_INT, name=name, pct=False)
 
     _section(ws, r, "Capex (construction costs)", 4); r += 1
-    line("pv", "PV EPC", "=pv_capex_per_wdc*mwdc*1000000", "$/Wdc x MWdc x 1e6")
-    line("trk", "Tracker adder", f'=IF(technology="{TRACKER}",tracker_adder_per_wdc*mwdc*1000000,0)',
-         "Only when Technology = Single-axis tracker")
+    line("pv", "PV EPC", "=IF(capex_qty=1,pv_qty_total,pv_capex_per_wdc*mwdc*1000000)",
+         "Quantity build-up (below) or $/Wdc x MWdc x 1e6")
+    line("trk", "Tracker adder", f'=IF(AND(capex_qty=0,technology="{TRACKER}"),tracker_adder_per_wdc*mwdc*1000000,0)',
+         "$/Wdc method with Technology = Single-axis tracker (in the racking line for the build-up)")
     line("bess", "BESS", "=IF(storage_enabled,bess_capex_per_kwh*bess_mwh*1000,0)", "$/kWh x MWh x 1000")
     line("icf", "Interconnection (substation / upgrades)", "=interconnection_fixed")
     line("tie", "Gen-tie", "=gen_tie_per_mile*gen_tie_mi", "$/mile x miles")
@@ -551,6 +572,24 @@ def _capex_sheet(bk: _Book) -> None:
     line("capex", "Total capex", f"=B{rows['hard']}+SUM(B{rows['dev']}:B{rows['land']})", bold=True,
          name="capex_total")
     line("perw", "Capex per Wdc", "=IF(mwdc=0,0,capex_total/(mwdc*1000000))", "$/Wdc", FMT_USD2, pct=False)
+    r += 1
+
+    _section(ws, r, "PV EPC build-up from layout quantities", 4); r += 1
+    flag("qflag", "Quantity build-up active", '=IF(AND(capex_method="Quantity build-up",qty_units>0),1,0)',
+         "Method = Quantity build-up and the layout supplied quantities", "capex_qty")
+    line("qmod", "Modules", "=module_price_per_wdc*mwdc*1000000", "$/Wdc x MWdc")
+    line("qrack", "Racking / trackers (ex piles)",
+         f'=IF(technology="{TRACKER}",racking_tracker_per_wdc,racking_fixed_per_wdc)*mwdc*1000000', "$/Wdc x MWdc")
+    line("qpile", "Piles", "=pile_cost_each*qty_piles", "$/pile x piles")
+    line("qinv", "Inverters / MV skids", "=inverter_per_wac*qty_inverter_mwac*1000000", "$/Wac x skid MWac")
+    line("qdc", "DC collection", "=dc_cable_per_m*qty_dc_cable_km*1000", "$/m x km x 1000")
+    line("qmv", "MV collection", "=mv_cable_per_m*qty_mv_cable_km*1000", "$/m x km x 1000")
+    line("qroad", "Roads", "=road_per_km*qty_road_km", "$/km x km")
+    line("qfence", "Fence", "=fence_per_km*qty_fence_km", "$/km x km")
+    line("qoth", "Install, civil, engineering, EPC margin", "=pv_install_other_per_wdc*mwdc*1000000", "$/Wdc x MWdc")
+    line("qtot", "PV EPC from quantities", f"=SUM(B{rows['qmod']}:B{rows['qoth']})", bold=True, name="pv_qty_total")
+    line("qperw", "PV EPC from quantities per Wdc", "=IF(mwdc=0,0,pv_qty_total/(mwdc*1000000))", "$/Wdc",
+         FMT_USD2, pct=False)
     r += 1
 
     _section(ws, r, "Structure switches (1 = on)", 4); r += 1

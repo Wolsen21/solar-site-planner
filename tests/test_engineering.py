@@ -100,3 +100,16 @@ def test_fixed_tilt_tables_and_target_cap(tracker):
 def test_simple_mode_has_no_engineering():
     s = _lay(detailed=False)
     assert s.eng is None and not s.stats["detailed"] and s.stats["quantities"] == {}
+
+
+def test_belts_group_trackers_with_counts(tracker):
+    e = tracker.eng
+    belts = e["belts"]
+    assert belts and len(belts) < len(e["trackers"])
+    assert sum(b["units"] for b in belts) == len(e["trackers"])
+    assert sum(b["modules"] for b in belts) == tracker.stats["modules"]
+    assert len({b["id"] for b in belts}) == len(belts)
+    ids = {b["id"] for b in belts}
+    assert all(t["belt"] in ids for t in e["trackers"])
+    b = max(belts, key=lambda x: x["units"])
+    assert b["units"] > 1 and b["length_m"] > 2 * 90 and len(b["polygon_lonlat"]) >= 4
