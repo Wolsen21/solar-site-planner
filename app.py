@@ -249,6 +249,14 @@ def selected_poi(res):
     return t.iloc[idx].to_dict()
 
 
+def _poi_alternatives(res, n: int = 5) -> list:
+    t = res.get("poi_table")
+    if t is None or t.empty:
+        return []
+    keep = ["name", "kind", "voltage_kv", "distance_mi", "total_cost", "fits", "queue_requests", "lat", "lon"]
+    return [{k: r.get(k) for k in keep} for r in t.head(n).to_dict("records")]
+
+
 def build_project(res) -> dict:
     s, terr, prod = res["layout"].stats, res["terrain"], res["production"]
     ro = res["opts"]
@@ -292,7 +300,9 @@ def build_project(res) -> dict:
             "source": res["grid"].get("source", ""), "queue_context": res.get("queue_msg", ""),
             "est_gen_tie_cost": poi.get("gen_tie_cost"), "est_poi_cost": poi.get("poi_cost"),
             "est_upgrade_risk_cost": poi.get("upgrade_risk_cost"),
+            "alternatives": _poi_alternatives(res),
         },
+        "market": res.get("market") or {},
         "incentives": {"energy_community": res.get("ec")},
         "finance_inputs": fin,
         "assumptions": list(ASSUMPTION_NOTES) + [

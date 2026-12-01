@@ -153,9 +153,11 @@ def test_cim_deck_pptx(tmp_path):
     from core.finance import run_finance
     from core.schema import sample_project
     p = sample_project()
-    out = cim_deck.build_cim_pptx(p, run_finance(p), str(tmp_path / "deck.pptx"))
+    out = cim_deck.build_cim_pptx(p, run_finance(p), str(tmp_path / "deck.pptx"), imagery=False)
     prs = Presentation(out)
-    assert len(prs.slides) == 9
+    assert len(prs.slides) == 15
     assert prs.slide_width > prs.slide_height
-    out2 = cim_deck.build_cim_pptx(p, None, str(tmp_path / "deck_nofin.pptx"))
-    assert len(Presentation(out2).slides) == 9
+    text = " ".join(sh.text_frame.text for sl in prs.slides for sh in sl.shapes if sh.has_text_frame)
+    assert "Executive summary" in text and "Returns and sensitivities" in text
+    out2 = cim_deck.build_cim_pptx(p, None, str(tmp_path / "deck_nofin.pptx"), imagery=False)
+    assert len(Presentation(out2).slides) == 15
