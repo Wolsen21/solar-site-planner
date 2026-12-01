@@ -81,9 +81,15 @@ with st.sidebar:
     if ss.place:
         st.caption(f"📍 {ss.place}")
     st.subheader("Keys (optional)")
-    nrel_key = st.text_input("NREL API key", type="password", value=os.environ.get("NREL_API_KEY", ""),
+    nrel_key = st.text_input("NREL API key", type="password", value="",
                              help="Free at developer.nrel.gov/signup. Blank = DEMO_KEY (rate-limited). "
                                   "Outside the US, PVGIS is used and needs no key.")
+    if not nrel_key:   # Streamlit Cloud: Settings -> Secrets (NREL_API_KEY = "..."); else env var
+        try:
+            nrel_key = st.secrets.get("NREL_API_KEY", "")
+        except Exception:  # noqa: BLE001  (no secrets.toml)
+            nrel_key = ""
+        nrel_key = nrel_key or os.environ.get("NREL_API_KEY", "")
     st.divider()
     st.caption("Workflow: draw a site → Run analysis → review tabs → Exports. Basic and Advanced "
                "options are on the main page.")

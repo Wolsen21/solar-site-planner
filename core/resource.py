@@ -16,7 +16,7 @@ import os
 
 import requests
 
-PVWATTS_URL = "https://developer.nrel.gov/api/pvwatts/v8.json"
+PVWATTS_URL = "https://developer.nlr.gov/api/pvwatts/v8.json"
 
 # P-value z-scores (one-tailed, normal)
 Z = {"P50": 0.0, "P75": 0.6745, "P90": 1.2816, "P95": 1.6449, "P99": 2.3263}
