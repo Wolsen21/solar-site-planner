@@ -95,7 +95,8 @@ to an offline estimate.
   2-in-portrait. Pitch = collector width / GCR. A packing factor (default 88%) allows for roads
   and pads. There is a 30 m perimeter setback. Slopes above the limit are excluded, and for
   fixed tilt so are north-facing slopes above a lower limit. Trees are assumed cleared.
-  Wetlands, floodplain and parcel lines are **not** screened.
+  Wetlands (NWI / OSM) and FEMA flood zones are screened when the services respond; parcel
+  lines are **not** screened.
 * **BESS + substation pad.** The pad is ~0.012 ac/MWh plus 1.5 ac. It goes next to the POI,
   or wherever you drop a marker.
 * **Interconnection.** The POI is the nearest mapped substation ≥ the minimum kV, or a line tap
@@ -103,9 +104,10 @@ to an offline estimate.
   upgrade costs are not studied; the upgrade cost is a placeholder input.
 * **Finance.** All $ inputs are placeholder late-2026 market estimates, highlighted yellow
   in Excel. Debt is the lesser of the P50 and P99 DSCR-sculpted amounts and the gearing cap.
-  The ITC is sold at the transfer price at COD, the depreciable basis is reduced by 50% of the
-  ITC, and depreciation is 5-yr MACRS. No DSRA, cash sweep, tax equity partnership flip or
-  terminal value yet.
+  Tax credits (ITC/PTC) can be sold by transfer, used in a tax equity flip, or self-used; the
+  depreciable basis is reduced by 50% of the ITC and depreciation is 5-yr MACRS (straight-line
+  for the "None" regime). Optional OpCo debt and/or HoldCo back-leverage, DSRA and O&M reserves,
+  cash sweep, lock-up test and terminal value are all set under Advanced options.
 
 ## Project layout
 
