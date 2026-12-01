@@ -634,5 +634,13 @@ def _engineering(params, ep, proj, units, dropped, road_lines, pad, ko, exclusio
     }
 
 
+def layout_objects(e: dict | None) -> dict | None:
+    """Compact engineering objects for reports (roads, yard, substation, gen-tie, skids; no trackers)."""
+    if not e:
+        return None
+    return {"roads": e["roads"], "bess": e["bess"], "substation": e["substation"], "gentie": e["gentie"],
+            "skids": [b["inverter_lonlat"] for b in e["power_blocks"]]}
+
+
 def geojson(geom) -> dict | None:
     return mapping(geom) if geom is not None and not geom.is_empty else None

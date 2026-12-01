@@ -781,8 +781,10 @@ def build_cim_pptx(project: dict, fin: dict | None, path: str, site_png: str | N
 
     # ------------------------------------------------------------------ 6 site layout & land use
     sl = D.slide("Site", "Site layout and land use",
-                 f"{_f(_g(d, 'num_rows'), 0)} {'tracker' if 'track' in str(_g(d, 'technology', default='')).lower() else 'fixed-tilt'} "
-                 f"rows at {_f(_g(d, 'gcr'), 2)} GCR deliver {_f(mwdc)} MWdc, "
+                 (f"{_f(_g(d, 'quantities', 'units'), 0)} {_g(d, 'quantities', 'unit_label', default='trackers')}"
+                  if _g(d, "quantities", "units") else
+                  f"{_f(_g(d, 'num_rows'), 0)} {'tracker' if 'track' in str(_g(d, 'technology', default='')).lower() else 'fixed-tilt'} rows")
+                 + f" at {_f(_g(d, 'gcr'), 2)} GCR deliver {_f(mwdc)} MWdc, "
                  f"{_f(_g(d, 'acres_per_mwdc'), 2)} acres per MWdc",
                  source=(img_src + ". " if img_src else "") + "Layout engine (core.site); slope from AWS Terrain Tiles "
                  "(USGS 3DEP in the US)")
@@ -840,7 +842,13 @@ def build_cim_pptx(project: dict, fin: dict | None, path: str, site_png: str | N
     _kv(sl, xr2, y, wr2, c["design_rows"][:8], size=8.5, k_w=1.2)
     y = y + 0.235 * 8 + 0.2
     y = _panel(sl, xr2, y, wr2, "Layout commentary")
+    qt = _g(d, "quantities", default={}) or {}
     _bullets(sl, xr2, y, wr2, BOT - y, [
+        f"{_f(qt.get('units'), 0)} {qt.get('unit_label', 'trackers')} in {_f(qt.get('power_blocks'), 0)} power blocks "
+        f"of {_f(qt.get('inverter_mwac'), 1)} MWac; {_f(qt.get('road_km'), 1)} km of roads, "
+        f"{_f(qt.get('fence_km'), 1)} km of fence"
+        + (f"; gen-tie routed {_f(qt.get('gentie_mi_routed'), 2)} mi" if qt.get("gentie_mi_routed") else "") + "."
+        if qt else
         f"Rows run north-south with {_f(_g(d, 'row_pitch_m'))} m pitch; BESS yard sited toward the POI." if st_on else
         f"Rows laid out at {_f(_g(d, 'row_pitch_m'))} m pitch within setbacks.",
         f"Rule-of-thumb check: ~{_f(_g(d, 'rule_of_thumb_mwdc'), 0)} MWdc at 5 acres/MWac vs. "
@@ -853,7 +861,7 @@ def build_cim_pptx(project: dict, fin: dict | None, path: str, site_png: str | N
     sl = D.slide("Site", "Technical overview and capital cost",
                  f"{_money(capex_total)} capex" + (f" (${capex_total / (mwdc * 1e6):.2f}/Wdc all-in)"
                                                     if capex_total and mwdc else ""),
-                 source="Placeholder unit costs (Assumptions); core.finance capex build")
+                 source="Benchmark unit costs (Assumptions); core.finance capex build")
     y = _panel(sl, M, TOP, 4.0, "Solar PV")
     _kv(sl, M, y, 4.0, [("Technology", str(_g(d, "technology", default=NA))),
                          ("Modules", f"{_f(_g(d, 'modules'), 0)} × {_f(_g(d, 'module_w'), 0)} W"),

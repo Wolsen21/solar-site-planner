@@ -181,8 +181,30 @@ def site_map(bm: Basemap, project: dict, path: str, rows_lonlat=None, width_in: 
         if not layout:
             ax.fill(x, y, color=AMBER, alpha=0.12, lw=0)
         ax.plot(x, y, color=AMBER, lw=2.0, path_effects=[pe.withStroke(linewidth=3.2, foreground=(0, 0, 0, 0.5))])
+    lo = _g(project, "layout_objects") if layout else None
+    if lo:
+        m_per_px = bm.ground_width_m / bm.img.size[0]
+        for r in lo.get("roads") or []:
+            x, y = _xy(bm, r["line_lonlat"])
+            ax.plot(x, y, color="#C8B48A", lw=max(0.6, r.get("width_m", 6) / m_per_px * 72 / fig.dpi),
+                    alpha=0.95, solid_capstyle="butt", zorder=4)
+        for b in lo.get("bess") or []:
+            x, y = _xy(bm, b["polygon_lonlat"])
+            ax.fill(x, y, color=TEAL if b.get("kind") == "container" else WHITE, lw=0, zorder=6)
+        sub = lo.get("substation")
+        if sub and sub.get("polygon_lonlat"):
+            x, y = _xy(bm, sub["polygon_lonlat"])
+            ax.fill(x, y, color="#8E6BD8", alpha=0.9, lw=0.6, edgecolor=WHITE, zorder=6)
+            _label(ax, sum(x) / len(x), sum(y) / len(y), "SUB", fs, dx=8, dy=8)
+        for k in lo.get("skids") or []:
+            x, y = bm.to_px(*k)
+            ax.plot([x], [y], "s", ms=2.4, color=AMBER, mec="none", zorder=7)
+        g = lo.get("gentie")
+        if g and g.get("line_lonlat"):
+            x, y = _xy(bm, g["line_lonlat"])
+            ax.plot(x, y, color="#FF2D95", lw=1.8, ls=(0, (5, 3)), zorder=7)
     bess = _g(project, "storage", "location_lonlat")
-    if layout and bess and _g(project, "storage", "enabled"):
+    if layout and bess and _g(project, "storage", "enabled") and not (lo and lo.get("bess")):
         bx, by = bm.to_px(*bess)
         acres = _num(_g(project, "storage", "acres")) or 3.0
         side_m = math.sqrt(acres * 4046.86)

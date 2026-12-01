@@ -204,8 +204,11 @@ def do_layout(res, poly_ll=None):
         poi_lonlat=(best["lon"], best["lat"]) if best else None,
         azimuth_deg=site.default_azimuth(is_tracker, poly_ll.centroid.y) + o.get("row_rotation", 0.0),
         blocks=[dict(b) for b in ss.blocks] or None, bess_polygon_lonlat=ss.bess_poly,
-        keepouts_lonlat=ss.keepouts or None)
-    lay = site.layout_rows(poly_ll, proj, lp, terr.steep_m if terr.ok else None, res.get("excl_m") or {})
+        keepouts_lonlat=ss.keepouts or None, detailed=o.get("detailed", True),
+        road_width_m=o.get("road_width_m", 6.0), inverter_mwac=o.get("inverter_mwac", 4.0),
+        max_axis_slope_pct=o.get("max_axis_slope_pct", 10.0))
+    lay = site.layout_rows(poly_ll, proj, lp, terr.steep_m if terr.ok else None, res.get("excl_m") or {},
+                           terrain_res=terr if terr.ok else None)
     res["layout"] = lay
     s = lay.stats
     for b in s["blocks"]:        # write back the headings actually used (auto ones resolved)
@@ -330,15 +333,26 @@ def _poi_alternatives(res, n: int = 5) -> list:
     return [{k: r.get(k) for k in keep} for r in t.head(n).to_dict("records")]
 
 
+
 def build_project(res) -> dict:
     s, terr, prod = res["layout"].stats, res["terrain"], res["production"]
     ro = res["opts"]
     poi = selected_poi(res) or {}
     fin = dict(fin_in)
     dist = float(poi.get("distance_mi") or 0.0)
+    gt_cost = poi.get("gen_tie_cost")
     if ro.get("auto_ic_cost", True) and poi:
         fin["interconnection_fixed"] = float(poi["poi_cost"] + poi["upgrade_risk_cost"])
         fin["gen_tie_per_mile"] = float(poi["gen_tie_cost"] / dist) if dist > 0 else 0.0
+    # routed gen-tie from the engineering layout replaces the straight line when it ends at this POI
+    gt = (res["layout"].eng or {}).get("gentie") if res["layout"].eng else None
+    dist_basis = "straight line"
+    if gt and gt.get("miles") and poi.get("lon") is not None and \
+            abs(gt["line_lonlat"][-1][0] - poi["lon"]) < 1e-4 and abs(gt["line_lonlat"][-1][1] - poi["lat"]) < 1e-4:
+        per_mi = fin.get("gen_tie_per_mile") or ((gt_cost / dist) if gt_cost and dist > 0 else 0.0)
+        dist, dist_basis = float(gt["miles"]), "routed around wetlands, steep ground and keep-outs"
+        if gt_cost is not None:
+            gt_cost = per_mi * dist
     mwh = bess_mw * bess_h if bess_on else 0.0
     env_ac = s.get("excluded_env_acres", {})
     return {
@@ -361,6 +375,7 @@ def build_project(res) -> dict:
             "orientation_factor": s.get("orientation_factor", 1.0),
             "blocks": [{k: b[k] for k in ("name", "azimuth_deg", "auto", "usable_acres", "rows", "mwdc")}
                        for b in s.get("blocks", [])],
+            "quantities": s.get("quantities") or {},
         },
         "storage": {
             "enabled": bess_on, "mw": bess_mw if bess_on else 0.0, "mwh": mwh,
@@ -371,13 +386,14 @@ def build_project(res) -> dict:
         "production": prod,
         "interconnection": {
             "name": poi.get("name", "Not found"), "kind": poi.get("kind", ""),
-            "voltage_kv": poi.get("voltage_kv"), "distance_mi": dist,
+            "voltage_kv": poi.get("voltage_kv"), "distance_mi": dist, "distance_basis": dist_basis,
             "lat": poi.get("lat"), "lon": poi.get("lon"),
             "source": res["grid"].get("source", ""), "queue_context": res.get("queue_msg", ""),
-            "est_gen_tie_cost": poi.get("gen_tie_cost"), "est_poi_cost": poi.get("poi_cost"),
+            "est_gen_tie_cost": gt_cost, "est_poi_cost": poi.get("poi_cost"),
             "est_upgrade_risk_cost": poi.get("upgrade_risk_cost"),
             "alternatives": _poi_alternatives(res),
         },
+        "layout_objects": site.layout_objects(res["layout"].eng),
         "market": res.get("market") or {},
         "incentives": {"energy_community": res.get("ec")},
         "finance_inputs": fin,
@@ -434,6 +450,101 @@ warn_box = st.container()
 BLOCK_COLORS = ("#3D8BFD", "#A06CFF", "#2EC4B6", "#FF7A59", "#E0C341", "#5AD17A")
 
 
+def _fc(features):
+    return {"type": "FeatureCollection", "features": features}
+
+
+def _feat(gtype, coords, **props):
+    geom = {"type": "Polygon", "coordinates": [coords]} if gtype == "poly" else {"type": "LineString", "coordinates": coords}
+    return {"type": "Feature", "geometry": geom, "properties": props}
+
+
+def _eng_layers(m, e):
+    """Engineering objects from the detailed layout: trackers, power blocks, roads, yard, gen-tie, fence."""
+    q = e.get("quantities", {})
+    unit = q.get("unit_label", "trackers")
+    if e.get("fence"):
+        folium.GeoJson(_fc([_feat("line", r) for r in e["fence"]["polygons_lonlat"]]),
+                       name=f"Fence ({q.get('fence_km', 0):.1f} km)",
+                       style_function=lambda f: {"color": "#C9CED6", "weight": 1.2, "dashArray": "3 4"}).add_to(m)
+    if e.get("power_blocks"):
+        folium.GeoJson(_fc([_feat("poly", b["polygon_lonlat"], label=f"Power block {b['id']}: {b['mwdc']:.1f} MWdc, "
+                                  f"{b['units']} {unit}") for b in e["power_blocks"] if b["polygon_lonlat"]]),
+                       name=f"Power blocks ({len(e['power_blocks'])})", show=False,
+                       style_function=lambda f: {"color": "#FFB21E", "weight": 1, "fillOpacity": 0.04},
+                       tooltip=folium.GeoJsonTooltip(["label"], labels=False)).add_to(m)
+    if e.get("roads"):
+        folium.GeoJson(_fc([_feat("line", r["line_lonlat"], label=f"{r['kind'].title()} road, {r['width_m']:.0f} m")
+                            for r in e["roads"]]),
+                       name=f"Roads ({q.get('road_km', 0):.1f} km)",
+                       style_function=lambda f: {"color": "#B8A27A", "weight": 4, "opacity": 0.9},
+                       tooltip=folium.GeoJsonTooltip(["label"], labels=False)).add_to(m)
+    if e.get("trackers"):
+        folium.GeoJson(_fc([_feat("poly", t["polygon_lonlat"]) for t in e["trackers"] if t["polygon_lonlat"]]),
+                       name=f"PV {unit} ({len(e['trackers']):,})",
+                       style_function=lambda f: {"color": "#4C8DFF", "weight": 0.6, "fillColor": "#2A5DB0",
+                                                 "fillOpacity": 0.85}).add_to(m)
+    if e.get("dropped"):
+        folium.GeoJson(_fc([_feat("line", d["line_lonlat"]) for d in e["dropped"]]),
+                       name=f"Dropped {unit}: too steep ({len(e['dropped'])})",
+                       style_function=lambda f: {"color": "#FF3B30", "weight": 2, "dashArray": "2 3"}).add_to(m)
+    if e.get("power_blocks"):
+        skids = folium.FeatureGroup(name="Inverter / MV skids")
+        for b in e["power_blocks"]:
+            folium.CircleMarker([b["inverter_lonlat"][1], b["inverter_lonlat"][0]], radius=4, color="#FFB21E",
+                                fill=True, fill_opacity=1, weight=1,
+                                tooltip=f"Skid PB{b['id']}: {b['mwac']:.1f} MWac / {b['mwdc']:.1f} MWdc").add_to(skids)
+        skids.add_to(m)
+    if e.get("bess"):
+        folium.GeoJson(_fc([_feat("poly", b["polygon_lonlat"], kind=b["kind"]) for b in e["bess"]]),
+                       name=f"BESS containers ({q.get('bess_containers', 0)}) + PCS",
+                       style_function=lambda f: {"color": "#00E5A0" if f["properties"]["kind"] == "container"
+                                                 else "#FFFFFF", "weight": 0.8, "fillOpacity": 0.8}).add_to(m)
+    if e.get("substation"):
+        folium.GeoJson(_feat("poly", e["substation"]["polygon_lonlat"]), name="Project substation",
+                       style_function=lambda f: {"color": "#B388FF", "weight": 2, "fillOpacity": 0.45},
+                       tooltip="Project substation").add_to(m)
+    if e.get("gentie"):
+        g = e["gentie"]
+        folium.GeoJson(_feat("line", g["line_lonlat"]), name=f"Gen-tie ({g['miles']:.2f} mi routed)",
+                       style_function=lambda f: {"color": "#FF2D95", "weight": 3.5, "dashArray": "10 6"},
+                       tooltip=f"Gen-tie {g['miles']:.2f} mi routed vs {g['straight_miles'] or 0:.2f} mi straight").add_to(m)
+
+
+def _quantity_rows(q: dict) -> dict:
+    u = q.get("unit_label", "trackers")
+    items = [(f"PV {u}", f"{q['units']:,}"), ("Modules", f"{q['modules']:,}"), ("Piles", f"{q['piles']:,}"),
+             (f"{u.title()} dropped (axis grade)", f"{q['dropped_units_slope']:,}"),
+             ("Power blocks / inverter skids", f"{q['power_blocks']} × {q['inverter_mwac']:.1f} MWac"),
+             ("Roads", f"{q['road_km']:.2f} km ({q['road_acres']:.1f} ac)"), ("Fence", f"{q['fence_km']:.2f} km"),
+             ("DC collection (est.)", f"{q['dc_cable_km']:.1f} km"), ("MV collection (est.)", f"{q['mv_cable_km']:.1f} km"),
+             ("BESS containers / PCS", f"{q['bess_containers']} / {q['bess_pcs']}")]
+    if q.get("gentie_mi_routed"):
+        items.append(("Gen-tie routed / straight", f"{q['gentie_mi_routed']:.2f} / {q['gentie_mi_straight'] or 0:.2f} mi"))
+    return {"Item": [a for a, _ in items], "Quantity": [b for _, b in items]}
+
+
+def _eng_geojson(e) -> list:
+    """Engineering objects as GeoJSON features (Layout GeoJSON export)."""
+    if not e:
+        return []
+    out = [_feat("poly", t["polygon_lonlat"], layer="pv_unit", id=t["id"], block=t["block"],
+                 power_block=t["power_block"], modules=t["modules"]) for t in e["trackers"] if t["polygon_lonlat"]]
+    out += [_feat("poly", b["polygon_lonlat"], layer="power_block", id=b["id"], mwdc=round(b["mwdc"], 3))
+            for b in e["power_blocks"] if b["polygon_lonlat"]]
+    out += [{"type": "Feature", "properties": {"layer": "inverter_skid", "power_block": b["id"]},
+             "geometry": {"type": "Point", "coordinates": b["inverter_lonlat"]}} for b in e["power_blocks"]]
+    out += [_feat("line", r["line_lonlat"], layer="road", kind=r["kind"], width_m=r["width_m"]) for r in e["roads"]]
+    out += [_feat("poly", b["polygon_lonlat"], layer=f"bess_{b['kind']}") for b in e["bess"]]
+    if e.get("substation"):
+        out.append(_feat("poly", e["substation"]["polygon_lonlat"], layer="substation"))
+    if e.get("gentie"):
+        out.append(_feat("line", e["gentie"]["line_lonlat"], layer="gentie", miles=round(e["gentie"]["miles"], 3)))
+    if e.get("fence"):
+        out += [_feat("line", r, layer="fence") for r in e["fence"]["polygons_lonlat"]]
+    return out
+
+
 def _site_map_layers(m, res):
     """Stored parcel / blocks / BESS yard / keep-outs, plus the last layout if analysed."""
     if ss.polygon:
@@ -462,7 +573,9 @@ def _site_map_layers(m, res):
     if ss.bess_poly:
         folium.Polygon(lonlat_to_latlon(ss.bess_poly), color="#00E5A0", weight=2, dash_array="4",
                        fill=False, tooltip="BESS yard (drawn)").add_to(m)
-    if lay is not None:
+    if lay is not None and lay.eng:
+        _eng_layers(m, lay.eng)
+    elif lay is not None:
         rows_fg = folium.FeatureGroup(name=f"PV rows ({lay.stats['num_rows']})")
         if lay.rows_ll:
             folium.GeoJson({"type": "MultiLineString", "coordinates": lay.rows_ll},
@@ -594,6 +707,11 @@ with map_box:
                 st_ = res_["layout"].stats
                 st.metric("Layout capacity", f"{st_['mwdc']:,.1f} MWdc", f"{st_['mwac']:,.1f} MWac",
                           delta_color="off")
+                qt = st_.get("quantities") or {}
+                if qt:
+                    st.caption(f"{qt['units']:,} {qt['unit_label']} · {qt['power_blocks']} power blocks · "
+                               f"{qt['road_km']:.1f} km roads" + (f" · gen-tie {qt['gentie_mi_routed']:.2f} mi"
+                                                                  if qt.get("gentie_mi_routed") else ""))
                 st.caption(f"{st_['num_rows']:,} rows on {st_['buildable_acres']:,.0f} buildable of "
                            f"{ac:,.0f} ac · {st_['acres_per_mwac']:,.1f} ac/MWac "
                            f"(rule of thumb would say ~{ac / 5:,.0f} MWac)")
@@ -774,12 +892,15 @@ with tabs[0]:
         if lay.excluded_ll is not None:
             folium.GeoJson(site.geojson(lay.excluded_ll), name="All exclusions",
                            style_function=lambda f: {"color": "#ff3b30", "weight": 1, "fillOpacity": 0.2}).add_to(m2)
-        rows_fg = folium.FeatureGroup(name=f"PV rows ({s['num_rows']})")
-        if lay.rows_ll:
-            folium.GeoJson({"type": "MultiLineString", "coordinates": lay.rows_ll},
-                           style_function=lambda f: {"color": "#2b6cff", "weight": 2, "opacity": 0.9}).add_to(rows_fg)
-        rows_fg.add_to(m2)
-        if lay.bess_ll is not None:
+        if lay.eng:
+            _eng_layers(m2, lay.eng)
+        else:
+            rows_fg = folium.FeatureGroup(name=f"PV rows ({s['num_rows']})")
+            if lay.rows_ll:
+                folium.GeoJson({"type": "MultiLineString", "coordinates": lay.rows_ll},
+                               style_function=lambda f: {"color": "#2b6cff", "weight": 2, "opacity": 0.9}).add_to(rows_fg)
+            rows_fg.add_to(m2)
+        if lay.bess_ll is not None and not lay.eng:
             folium.GeoJson(site.geojson(lay.bess_ll), name="BESS + substation pad",
                            style_function=lambda f: {"color": "#00c853", "weight": 2, "fillOpacity": 0.6},
                            tooltip=f"BESS + project substation ({s['bess_pad_acres']:.1f} ac)").add_to(m2)
@@ -787,9 +908,10 @@ with tabs[0]:
         if poi and lay.bess_center:
             folium.Marker([poi["lat"], poi["lon"]], tooltip=f"POI: {poi['name']}",
                           icon=folium.Icon(color="red", icon="bolt", prefix="fa")).add_to(m2)
-            folium.PolyLine([[lay.bess_center[1], lay.bess_center[0]], [poi["lat"], poi["lon"]]],
-                            color="#ff9500", dash_array="8", weight=3,
-                            tooltip=f"Gen-tie ~{poi['route_mi']:.1f} mi routed").add_to(m2)
+            if not (lay.eng and lay.eng.get("gentie")):
+                folium.PolyLine([[lay.bess_center[1], lay.bess_center[0]], [poi["lat"], poi["lon"]]],
+                                color="#ff9500", dash_array="8", weight=3,
+                                tooltip=f"Gen-tie ~{poi['route_mi']:.1f} mi routed").add_to(m2)
         folium.LayerControl(collapsed=False).add_to(m2)
         st_folium(m2, height=540, use_container_width=True, key="layoutmap", returned_objects=[])
 
@@ -810,6 +932,13 @@ with tabs[0]:
                           f"{s['array_acres']:.1f}", f"{s['bess_pad_acres']:.1f}"]}),
                 hide_index=True, width="stretch")
             st.caption("Environmental screens run: " + (", ".join(e.get("ran", [])) or "none"))
+            qt = s.get("quantities") or {}
+            if qt:
+                st.markdown("**Engineering quantities** (screening-grade)")
+                st.dataframe(pd.DataFrame(_quantity_rows(qt)), hide_index=True, width="stretch")
+                st.caption("Whole trackers / tables placed inside the buildable blocks after internal roads; "
+                           "power blocks grouped around inverter skids; cable lengths are Manhattan estimates. "
+                           "Not a substitute for civil or electrical design.")
         with c2:
             st.markdown("**Terrain**")
             if terr.ok:
@@ -886,7 +1015,7 @@ with tabs[3]:
             labels = [f"{r['name']} · {('%.0f kV' % r['voltage_kv']) if r['voltage_kv'] == r['voltage_kv'] and r['voltage_kv'] else 'kV n/a'}"
                       f" · {r['route_mi']:.1f} mi · {fmt_m(r['total_cost'])}" for _, r in t.iterrows()]
             st.selectbox("Point of interconnection (ranked by estimated cost)", range(len(labels)),
-                         format_func=lambda i: labels[i], key="poi_idx")
+                         format_func=lambda i, _l=labels: _l[i], key="poi_idx")
             poi = selected_poi(res)
             k = st.columns(5)
             k[0].metric("Routed gen-tie", f"{poi['route_mi']:.1f} mi")
@@ -1164,6 +1293,7 @@ with tabs[5]:
             if res["layout"].bess_ll is not None:
                 gj["features"].append({"type": "Feature", "properties": {"layer": "bess_pad"},
                                        "geometry": site.geojson(res["layout"].bess_ll)})
+            gj["features"] += _eng_geojson(res["layout"].eng)
             st.download_button("⬇️ Layout GeoJSON", json.dumps(gj), file_name=f"{slug}_layout.geojson",
                                width="stretch")
         st.divider()
