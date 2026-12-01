@@ -66,7 +66,7 @@ def _geom_rings(g):
 def row_belts(trackers: list, collector_w: float = 2.4, module_w: float = 600, gap_m: float = 8.0) -> list[dict]:
     """Group engineered trackers into continuous row "belts": trackers end to end on one axis line.
 
-    Uses the engine's ``row`` index when trackers carry one (with ``block``), otherwise groups by axis
+    Fallback for engines without ``eng["belts"]``. Uses the ``belt`` / ``row`` index when trackers carry one (with ``block``), otherwise groups by axis
     bearing + perpendicular offset. Contiguous trackers (gap <= ``gap_m``) form one belt; each belt keeps
     its counts: trackers, modules, MWdc, length and the tracker ids it covers.
     """
@@ -87,7 +87,9 @@ def row_belts(trackers: list, collector_w: float = 2.4, module_w: float = 600, g
         ux, uy = math.sin(ang), math.cos(ang)                          # unit along axis
         off = a[0] * uy - a[1] * ux                                    # perpendicular offset
         s0, s1 = sorted((a[0] * ux + a[1] * uy, b[0] * ux + b[1] * uy))
-        if t.get("row") is not None:
+        if t.get("belt") is not None:
+            key = ("belt", t.get("belt"))
+        elif t.get("row") is not None:
             key = (t.get("block"), t.get("row"))
         else:
             key = (t.get("block"), round(math.degrees(ang) / 0.5), round(off / 1.0))
@@ -135,8 +137,25 @@ def engineering_features(lay) -> tuple[dict, dict]:
     e = getattr(lay, "eng", None) or {}
     module_w = (lay.stats or {}).get("module_w", 600)
     collector_w = (lay.stats or {}).get("collector_width_m", 2.4)
+    if e.get("belts"):                       # engine-native belts (continuous row runs between roads)
+        pb: dict = {}
+        for t in e.get("trackers") or []:
+            if t.get("belt") is not None:
+                pb.setdefault(t["belt"], []).append(t)
+        belts = []
+        for b in e["belts"]:
+            if not b.get("polygon_lonlat"):
+                continue
+            ts = pb.get(b.get("id"), [])
+            belts.append({"id": b.get("id"), "trackers": b.get("units", len(ts)), "modules": b.get("modules"),
+                          "mwdc": b.get("mwdc"), "length_m": b.get("length_m"), "block_name": b.get("block"),
+                          "power_blocks": sorted({t.get("power_block") for t in ts
+                                                  if t.get("power_block") is not None}, key=str),
+                          "tracker_ids": [t.get("id") for t in ts], "polygon_lonlat": b["polygon_lonlat"]})
+    else:
+        belts = row_belts(e.get("trackers") or [], collector_w, module_w)
     trackers = [_feat(_poly(b["polygon_lonlat"]), **{k: v for k, v in b.items() if k != "polygon_lonlat"})
-                for b in row_belts(e.get("trackers") or [], collector_w, module_w)]
+                for b in belts]
     for r in e.get("roads") or []:
         if r.get("line_lonlat"):
             eng.append(_feat(_line(r["line_lonlat"]), kind="road", width_m=r.get("width_m"), road=r.get("kind")))
