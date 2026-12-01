@@ -11,9 +11,7 @@ from core.schema import DEFAULT_FINANCE, INPUT_RANGES, PROJECT_SPECIFIC, TECHNOL
 # (key, label, step, format, help) — numeric finance inputs shown in Advanced, by group
 FIN_GROUPS = {
     "Capex": [
-        ("pv_capex_per_wdc", "PV EPC ($/Wdc)", 0.01, "%.2f", None),
         ("tracker_adder_per_wdc", "Tracker adder ($/Wdc)", 0.01, "%.2f", None),
-        ("bess_capex_per_kwh", "BESS installed ($/kWh)", 5.0, "%.0f", None),
         ("dc_premium_per_wdc", "Domestic content premium ($/Wdc)", 0.01, "%.2f",
          "Extra module/tracker cost to qualify for the domestic content adder (app-level input)."),
         ("dev_cost_pct", "Development (% of hard costs)", 0.5, "%.1f", None),
@@ -31,8 +29,6 @@ FIN_GROUPS = {
     ],
     "Revenue detail": [
         ("ppa_escalator_pct", "PPA escalator (%/yr)", 0.25, "%.2f", None),
-        ("merchant_price_mwh", "Merchant capture price yr 1 ($/MWh)", 1.0, "%.1f",
-         "Used when no merchant curve is set. The Finance tab can build a curve from historical prices."),
         ("merchant_escalator_pct", "Merchant escalator (%/yr)", 0.25, "%.2f", None),
         ("rec_price_mwh", "REC value in merchant years ($/MWh)", 0.5, "%.1f", None),
         ("bess_toll_per_kw_month", "BESS toll / RA ($/kW-month)", 0.5, "%.2f", None),
@@ -67,7 +63,6 @@ FIN_GROUPS = {
         ("construction_loan_pct", "Construction loan (% of costs)", 1.0, "%.0f", None),
         ("construction_loan_rate_pct", "Construction loan rate (%)", 0.25, "%.2f", None),
         ("construction_fee_pct", "Construction loan fee (%)", 0.25, "%.2f", None),
-        ("debt_rate_pct", "Term debt rate (%)", 0.25, "%.2f", None),
         ("debt_tenor_yrs", "Term debt tenor (yrs)", 1, "%d", None),
         ("dscr_target_p50", "Target DSCR on P50", 0.05, "%.2f", None),
         ("dscr_target_p99", "Target DSCR on P99", 0.05, "%.2f", None),
@@ -105,6 +100,16 @@ FIN_GROUPS = {
 }
 EXTRA_DEFAULTS = {"dc_premium_per_wdc": 0.05}
 
+REGIONS = ("Auto-detect", "United States", "Outside US")
+
+# (key, label, min, max, step, format) — the quick-start sliders on the Basic tab
+QUICK_SLIDERS = [
+    ("pv_capex_per_wdc", "PV EPC ($/Wdc)", 0.60, 1.80, 0.01, "%.2f"),
+    ("bess_capex_per_kwh", "BESS installed ($/kWh)", 120.0, 500.0, 5.0, "%.0f"),
+    ("merchant_price_mwh", "Merchant price yr 1 ($/MWh)", 10.0, 120.0, 1.0, "%.0f"),
+    ("debt_rate_pct", "Term debt rate (%)", 3.0, 10.0, 0.05, "%.2f"),
+]
+
 
 def _range_help(key, help_):
     """Append the benchmark range (and a confirm flag for deal terms) to an input's help."""
@@ -137,6 +142,20 @@ def render(context: dict) -> dict:
 
     basic, adv = st.tabs(["⚙️ Basic options", "🛠️ Advanced options"])
     with basic:
+        q = st.columns([1.25, 1, 1, 1, 1])
+        with q[0]:
+            o["region"] = st.radio("Project region", REGIONS, horizontal=True, key="region",
+                                   help="Auto-detect uses the site location after Run analysis. Outside US "
+                                        "turns off US tax credits (ITC/PTC), uses straight-line depreciation and "
+                                        "PVGIS production, and skips US-only screens (FEMA, queue, energy community).")
+        if o["region"] != "Auto-detect":
+            us = o["region"] == "United States"
+        o["us"] = us
+        o["us_override"] = None if o["region"] == "Auto-detect" else us
+        for col, (k, lbl, lo, hi, step, fmt) in zip(q[1:], QUICK_SLIDERS):
+            with col:
+                fin[k] = st.slider(lbl, lo, hi, float(DEFAULT_FINANCE[k]), step, format=fmt,
+                                   key=f"fin_{k}", help=_range_help(k, None))
         c1, c2, c3, c4 = st.columns(4)
         with c1:
             st.markdown("**Design**")
@@ -156,7 +175,8 @@ def render(context: dict) -> dict:
             st.markdown("**Revenue**")
             fin["revenue_mode"] = st.selectbox("PV revenue", ["PPA then merchant", "Merchant only"], key="rev_mode")
             ppa = fin["revenue_mode"] != "Merchant only"
-            fin["ppa_price_mwh"] = st.number_input("PPA price ($/MWh)", 0.0, 500.0, 55.0, 1.0, key="ppa", disabled=not ppa)
+            fin["ppa_price_mwh"] = st.slider("PPA price ($/MWh)", 20.0, 150.0, 55.0, 0.5, key="ppa", disabled=not ppa,
+                                             help=_range_help("ppa_price_mwh", None))
             fin["ppa_term_yrs"] = int(st.number_input("PPA term (yrs)", 1, 40, 20, 1, key="ppa_term", disabled=not ppa))
             o["case"] = st.selectbox("Energy case", ["P50", "P75", "P90", "P99"], key="case")
         with c4:

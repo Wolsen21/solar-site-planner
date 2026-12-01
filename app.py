@@ -120,6 +120,10 @@ else:
     bar = st.empty()
 ctx_us = res["us"] if res else True
 opts = ui_options.render({"us": ctx_us, "ec": res.get("ec") if res else None})
+if res and opts.get("us_override") is not None and opts["us_override"] != res["us"]:
+    st.caption("Region changed since the last analysis: finance inputs use the new region now; "
+               "**Run analysis** again to refresh production and screening.")
+gen_box = st.container()          # one-click generate strip, filled once the model has run
 fin_in = opts["fin"]
 tech, is_tracker = opts["tech"], opts["tech"].startswith("Single")
 bess_on, bess_mw, bess_h = opts["bess_on"], opts["bess_mw"], opts["bess_h"]
@@ -174,6 +178,8 @@ def run_analysis():
         st.write("Locating site…")
         loc = ic.reverse_geocode(lat, lon)
         us = (loc.get("country_code") == "US") if loc.get("country_code") else env.is_us(lat, lon)
+        if o.get("us_override") is not None:      # region set on the Basic tab
+            us = bool(o["us_override"])
         res["us"] = us
         res["location"] = {"lat": lat, "lon": lon, "address": ss.place or loc["label"],
                            "state": loc["state"], "county": loc["county"],
@@ -342,6 +348,28 @@ def _run_fin_cached(project_json: str, case: str):
     return finance.run_finance(json.loads(project_json), case=case)
 
 
+def _slug():
+    return "".join(ch if ch.isalnum() else "_" for ch in project_name).strip("_") or "project"
+
+
+def gen_excel(project):
+    from core import excel_model
+    path = os.path.join(OUT_DIR, f"{_slug()}_finance_model.xlsx")
+    excel_model.build_workbook(project, path, case=case)
+    ss.xlsx = path
+    return path
+
+
+def gen_deck(project, fin, res):
+    from core import cim, cim_deck
+    png = cim.render_site_png(project, os.path.join(OUT_DIR, f"{_slug()}_site.png"),
+                              rows_lonlat=res["layout"].rows_ll)
+    path = os.path.join(OUT_DIR, f"{_slug()}_CIM.pptx")
+    cim_deck.build_cim_pptx(project, fin, path, site_png=png, rows_lonlat=res["layout"].rows_ll)
+    ss.pptx = path
+    return path
+
+
 def run_fin(project):
     try:
         return _run_fin_cached(json.dumps(project, default=str), case), None
@@ -432,6 +460,35 @@ if res and bar is not None:
     _chips.append(("Sponsor IRR", fmt_pct(_sm.get("equity_irr")) if _sm else "n/a"))
     with bar.container():
         ui_theme.project_bar(project_name, ss.place or res["location"].get("address", ""), _chips)
+
+with gen_box:
+    g = st.columns([1.4, 1, 1, 2.2])
+    if res and project:
+        go = g[0].button("⚡ Generate model + CIM", type="primary", width="stretch", key="gen_all",
+                         disabled=fin is None)
+        if go or ss.pop("gen_pending", False):
+            with st.spinner("Building the Excel model and CIM deck…"):
+                for fn, args, what in ((gen_excel, (project,), "Excel"), (gen_deck, (project, fin, res), "CIM deck")):
+                    try:
+                        fn(*args)
+                    except Exception as exc:  # noqa: BLE001
+                        st.error(f"{what} build failed: {exc}")
+        if ss.get("xlsx") and os.path.exists(ss.xlsx):
+            g[1].download_button("⬇️ Excel model", open(ss.xlsx, "rb").read(), key="dl_x_top",
+                                 file_name=os.path.basename(ss.xlsx), width="stretch")
+        if ss.get("pptx") and os.path.exists(ss.pptx):
+            g[2].download_button("⬇️ CIM deck", open(ss.pptx, "rb").read(), key="dl_p_top",
+                                 file_name=os.path.basename(ss.pptx), width="stretch")
+        g[3].caption("Uses the inputs above. Change a slider and generate again; more formats under **Exports**.")
+    elif ss.get("polygon"):
+        if g[0].button("▶️ Run analysis + generate", type="primary", width="stretch", key="gen_run"):
+            run_analysis()
+            ss.gen_pending = True
+            st.rerun()
+        g[3].caption("Analyzes the drawn site, then builds the Excel model and CIM deck.")
+    else:
+        g[0].button("⚡ Generate model + CIM", width="stretch", key="gen_off", disabled=True)
+        g[3].caption("Load the demo or draw a site on the map first.")
 
 if res and res["warnings"]:
     with warn_box:
@@ -802,10 +859,7 @@ with tabs[6]:
             st.caption("Live formulas; blue cells are inputs.")
             if st.button("Generate Excel", width="stretch", type="primary"):
                 try:
-                    from core import excel_model
-                    path = os.path.join(OUT_DIR, f"{slug}_finance_model.xlsx")
-                    excel_model.build_workbook(project, path, case=case)
-                    ss.xlsx = path
+                    gen_excel(project)
                 except Exception as exc:  # noqa: BLE001
                     st.error(f"Excel build failed: {exc}")
             if ss.get("xlsx") and os.path.exists(ss.xlsx):
@@ -816,12 +870,7 @@ with tabs[6]:
             st.caption("Landscape 16:9 deck with editable charts. PDF of the old one-pager is below.")
             if st.button("Generate CIM deck", width="stretch"):
                 try:
-                    from core import cim, cim_deck
-                    png = cim.render_site_png(project, os.path.join(OUT_DIR, f"{slug}_site.png"),
-                                              rows_lonlat=res["layout"].rows_ll)
-                    path = os.path.join(OUT_DIR, f"{slug}_CIM.pptx")
-                    cim_deck.build_cim_pptx(project, fin, path, site_png=png, rows_lonlat=res["layout"].rows_ll)
-                    ss.pptx = path
+                    gen_deck(project, fin, res)
                 except Exception as exc:  # noqa: BLE001
                     st.error(f"CIM deck build failed: {exc}")
             if ss.get("pptx") and os.path.exists(ss.pptx):
