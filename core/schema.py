@@ -21,6 +21,19 @@ DEFAULT_FINANCE = {
     # Capex
     "pv_capex_per_wdc": 1.05,         # $/Wdc all-in EPC (modules, racking, BOS, labor)
     "tracker_adder_per_wdc": 0.08,    # $/Wdc added when single-axis tracker selected
+    # PV EPC from layout quantities (used when capex_method = "Quantity build-up" and the
+    # engineering layout supplied quantities; otherwise pv_capex_per_wdc + tracker adder)
+    "capex_method": "Quantity build-up",
+    "module_price_per_wdc": 0.30,     # $/Wdc delivered modules
+    "racking_tracker_per_wdc": 0.16,  # $/Wdc tracker structure, motors, controls (ex piles)
+    "racking_fixed_per_wdc": 0.10,    # $/Wdc fixed-tilt table structure (ex piles)
+    "pile_cost_each": 300.0,          # $ per driven pile, installed
+    "inverter_per_wac": 0.06,         # $/Wac inverter / MV skid
+    "dc_cable_per_m": 4.0,            # $/m DC collection (strings, harnesses, combiners)
+    "mv_cable_per_m": 60.0,           # $/m 34.5 kV collection, trenched
+    "road_per_km": 200_000.0,         # $/km gravel access road (~6 m)
+    "fence_per_km": 60_000.0,         # $/km 2.1 m chain-link security fence
+    "pv_install_other_per_wdc": 0.45, # $/Wdc install labor, civil, engineering, EPC overhead + margin
     "bess_capex_per_kwh": 280.0,      # $/kWh installed (AC block, PCS, EPC)
     "interconnection_fixed": 3_000_000.0,   # $ substation / network upgrades (screening estimate)
     "gen_tie_per_mile": 1_500_000.0,  # $/mile of gen-tie line
@@ -157,6 +170,16 @@ INPUT_RANGES = {
     "construction_months": (9, 18, "Typical 50-200 MW build"),
     "pv_capex_per_wdc": (0.95, 1.30, SRC_LBNL + "; tariff / FEOC sensitive"),
     "tracker_adder_per_wdc": (0.05, 0.12, SRC_LBNL),
+    "module_price_per_wdc": (0.22, 0.38, "PV module price indices, US delivered; tariff / FEOC sensitive"),
+    "racking_tracker_per_wdc": (0.12, 0.22, "Tracker OEM pricing, ex foundations"),
+    "racking_fixed_per_wdc": (0.07, 0.14, "Fixed-tilt racking pricing, ex foundations"),
+    "pile_cost_each": (200, 450, "Driven W6 steel pile, supply + install; pre-drill / refusal costs more"),
+    "inverter_per_wac": (0.04, 0.09, "Central / string inverter + MV skid"),
+    "dc_cable_per_m": (2.5, 6.0, "DC harness + homerun, installed"),
+    "mv_cable_per_m": (40, 90, "34.5 kV direct-burial, trenched"),
+    "road_per_km": (120_000, 300_000, "Gravel road on compacted subgrade"),
+    "fence_per_km": (40_000, 90_000, "Chain-link with barbed wire, installed"),
+    "pv_install_other_per_wdc": (0.35, 0.60, "Install labor, civil, engineering, EPC overhead + margin"),
     "bess_capex_per_kwh": (200, 350, "NREL ATB / BNEF, 4-h AC block installed"),
     "interconnection_fixed": (1_000_000, 15_000_000, "Utility study; network upgrades dominate"),
     "gen_tie_per_mile": (1_000_000, 3_000_000, "69-230 kV overhead line"),
@@ -228,6 +251,8 @@ ASSUMPTION_NOTES = [
     "Capacity availability at that POI is NOT checked; see queue context table.",
     "ITC monetized via transferability at the transfer price at COD; ITC basis reduces "
     "depreciable basis by 50% of the credit. 5-yr MACRS. Tax losses assumed usable by sponsor.",
+    "PV EPC is built up from the engineering layout quantities (modules, racking, piles, inverters, "
+    "DC/MV cable, roads, fence, install and EPC margin) when available; otherwise $/Wdc all-in.",
     "Term debt sculpted to a target DSCR on P50 and P99 CFADS during the PPA/contract years; "
     "debt sized as the lesser of the two, capped at max gearing.",
 ]

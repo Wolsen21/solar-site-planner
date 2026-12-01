@@ -98,14 +98,14 @@ def place_units(rows: list, p: EngParams) -> list[dict]:
     """Chop row centre-lines into whole trackers / tables."""
     sizes = _unit_lengths(p)
     out = []
-    for row in rows:
+    for ri, row in enumerate(rows):
         L, pos = row.length, 0.0
         while True:
             placed = False
             for ln, mods in sizes:
                 if pos + ln <= L + 1e-6:
                     seg = substring(row, pos, pos + ln)
-                    out.append({"geom": seg, "modules": mods, "length_m": ln})
+                    out.append({"geom": seg, "modules": mods, "length_m": ln, "row": ri})
                     pos += ln + p.unit_gap_m
                     placed = True
                     break
