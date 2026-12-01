@@ -21,7 +21,11 @@ def test_editor_data_has_engineering_layers():
     lay, _ = _layout([dict(BLOCK)])
     d = se.editor_data(POLY, [dict(BLOCK)], [], None, lay, bess_mw=50, bess_mwh=200)
     json.dumps(d)                                     # must be JSON-serialisable for the component
-    assert d["trackers"]["features"], "engineered trackers are sent as footprints"
+    belts = d["trackers"]["features"]
+    assert belts, "engineered trackers are sent as row belts"
+    assert sum(f["properties"]["trackers"] for f in belts) == len(lay.eng["trackers"])
+    assert sum(f["properties"]["modules"] for f in belts) == sum(t["modules"] for t in lay.eng["trackers"])
+    assert len(belts) < len(lay.eng["trackers"])
     kinds = {f["properties"]["kind"] for f in d["eng"]["features"]}
     assert {"road", "substation", "bess"} <= kinds
     assert d["blocks"][0]["stats"]["mwdc"] > 0

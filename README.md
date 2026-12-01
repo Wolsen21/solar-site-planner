@@ -81,8 +81,10 @@ old folium tools). It is a custom Streamlit component on MapLibre GL, bundled in
   parcel's edge bearings when rotating.
 - **Block / Rect** (B / R) add array blocks, **Keep-out** (K) draws a keep-out polygon and
   **Paint** (P) brushes keep-outs.
-- Click a tracker and use **Remove tracker** to drop it. This adds a small keep-out over it, so
-  the layout engine leaves the spot empty.
+- Trackers are shown as continuous row "belts" (trackers end to end on one axis), not single
+  objects. Click a row to see its tracker and module counts, kWdc, length and power block. Use
+  **Remove row** to drop it, which adds a keep-out over the row so the layout engine leaves it empty.
+  Rows move and rotate with their block.
 - **3D** (3) tilts the map with AWS terrain, extruded trackers, BESS containers and substation.
 - The inspector shows each block's area, MWdc, rows and heading yield factor, and has a
   heading slider plus **Auto heading**, **Align to edge**, **Duplicate** and **Delete**.

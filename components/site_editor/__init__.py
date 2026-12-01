@@ -63,6 +63,67 @@ def _geom_rings(g):
     return [[list(p) for p in pp.exterior.coords] for pp in polys if pp.geom_type == "Polygon"]
 
 
+def row_belts(trackers: list, collector_w: float = 2.4, module_w: float = 600, gap_m: float = 8.0) -> list[dict]:
+    """Group engineered trackers into continuous row "belts": trackers end to end on one axis line.
+
+    Uses the engine's ``row`` index when trackers carry one (with ``block``), otherwise groups by axis
+    bearing + perpendicular offset. Contiguous trackers (gap <= ``gap_m``) form one belt; each belt keeps
+    its counts: trackers, modules, MWdc, length and the tracker ids it covers.
+    """
+    pts = [(t, t.get("line_lonlat")) for t in trackers if t.get("line_lonlat") and len(t["line_lonlat"]) >= 2]
+    if not pts:
+        return []
+    lon0 = sum(l[0][0] for _, l in pts) / len(pts)
+    lat0 = sum(l[0][1] for _, l in pts) / len(pts)
+    kx, ky = 111320 * math.cos(math.radians(lat0)), 110574.0
+
+    def m(p):
+        return ((p[0] - lon0) * kx, (p[1] - lat0) * ky)
+
+    groups: dict = {}
+    for t, line in pts:
+        a, b = m(line[0]), m(line[-1])
+        ang = math.atan2(b[0] - a[0], b[1] - a[1]) % math.pi          # axis direction, 0..pi
+        ux, uy = math.sin(ang), math.cos(ang)                          # unit along axis
+        off = a[0] * uy - a[1] * ux                                    # perpendicular offset
+        s0, s1 = sorted((a[0] * ux + a[1] * uy, b[0] * ux + b[1] * uy))
+        if t.get("row") is not None:
+            key = (t.get("block"), t.get("row"))
+        else:
+            key = (t.get("block"), round(math.degrees(ang) / 0.5), round(off / 1.0))
+        groups.setdefault(key, []).append((s0, s1, off, ux, uy, t))
+    belts = []
+    for key, items in groups.items():
+        items.sort(key=lambda x: x[0])
+        runs, cur = [], [items[0]]
+        for it in items[1:]:
+            if it[0] - max(c[1] for c in cur) <= gap_m:
+                cur.append(it)
+            else:
+                runs.append(cur)
+                cur = [it]
+        runs.append(cur)
+        for run in runs:
+            s0, s1 = run[0][0], max(r[1] for r in run)
+            off = sum(r[2] for r in run) / len(run)
+            ux, uy = run[0][3], run[0][4]
+            px, py = uy, -ux                                           # unit perpendicular (off = x*py... )
+            # point on axis at along-coordinate s: s*u + off*(uy, -ux)
+            ends = [(s * ux + off * uy, s * uy - off * ux) for s in (s0, s1)]
+            h = collector_w / 2
+            ring_m = [(ends[0][0] + px * h, ends[0][1] + py * h), (ends[1][0] + px * h, ends[1][1] + py * h),
+                      (ends[1][0] - px * h, ends[1][1] - py * h), (ends[0][0] - px * h, ends[0][1] - py * h)]
+            ring = [[x / kx + lon0, y / ky + lat0] for x, y in ring_m]
+            mods = sum(int(r[5].get("modules") or 0) for r in run)
+            belts.append({"id": len(belts), "trackers": len(run), "modules": mods,
+                          "mwdc": round(mods * module_w / 1e6, 4), "length_m": round(s1 - s0, 1),
+                          "block_name": run[0][5].get("block"),
+                          "power_blocks": sorted({r[5].get("power_block") for r in run
+                                                  if r[5].get("power_block") is not None}, key=str),
+                          "tracker_ids": [r[5].get("id") for r in run], "polygon_lonlat": ring})
+    return belts
+
+
 def engineering_features(lay) -> tuple[dict, dict]:
     """(trackers FeatureCollection, other engineering objects FeatureCollection) from a LayoutResult.
 
@@ -72,15 +133,10 @@ def engineering_features(lay) -> tuple[dict, dict]:
     if lay is None:
         return {"type": "FeatureCollection", "features": []}, {"type": "FeatureCollection", "features": []}
     e = getattr(lay, "eng", None) or {}
-    for i, t in enumerate(e.get("trackers") or []):
-        if t.get("polygon_lonlat"):
-            g = _poly(t["polygon_lonlat"])
-        elif t.get("line_lonlat"):
-            g = _line(t["line_lonlat"])
-        else:
-            continue
-        trackers.append(_feat(g, id=t.get("id", i), block_name=t.get("block"), power_block=t.get("power_block"),
-                              modules=t.get("modules"), length_m=t.get("length_m")))
+    module_w = (lay.stats or {}).get("module_w", 600)
+    collector_w = (lay.stats or {}).get("collector_width_m", 2.4)
+    trackers = [_feat(_poly(b["polygon_lonlat"]), **{k: v for k, v in b.items() if k != "polygon_lonlat"})
+                for b in row_belts(e.get("trackers") or [], collector_w, module_w)]
     for r in e.get("roads") or []:
         if r.get("line_lonlat"):
             eng.append(_feat(_line(r["line_lonlat"]), kind="road", width_m=r.get("width_m"), road=r.get("kind")))
@@ -130,7 +186,8 @@ def editor_data(parcel, blocks, keepouts, bess_poly, layout=None, *, center=None
     hud = {}
     if layout is not None:
         hud = {"mwdc": stats.get("mwdc"), "mwac": stats.get("mwac"),
-               "rows": len(trackers["features"]) or stats.get("num_rows"),
+               "rows": sum(f["properties"]["trackers"] for f in trackers["features"]) or stats.get("num_rows"),
+               "belts": len(trackers["features"]),
                "buildable_acres": stats.get("buildable_acres"), "gross_acres": stats.get("gross_acres"),
                "bess_mw": bess_mw, "bess_mwh": bess_mwh}
     data = dict(design, center=center or [0, 0], zoom=zoom, view=view, basemap=basemap, tracker=bool(tracker),

@@ -641,7 +641,7 @@ def render_site_editor():
         bess_mw=bess_mw if bess_on else 0, bess_mwh=bess_mw * bess_h if bess_on else 0)
     ev = site_editor.site_editor(data, height=640, key=f"site_editor{ss.map_key}")
     st.caption("🖱️ **Select** to drag, rotate (orange handle) and reshape · **Block / Rect** to add array blocks · "
-               "**Paint** keep-outs · click a tracker to remove it · **3D** tilts with terrain. Undo: Ctrl+Z.")
+               "**Paint** keep-outs · click a row for its tracker / module counts · **3D** tilts with terrain. Undo: Ctrl+Z.")
     st.checkbox("Use downloaded site image as the basemap (for networks that block map tiles)",
                 key="editor_img_on")
     if not ev or (ev.get("nonce"), ev.get("seq")) == ss.get("editor_seen"):
@@ -669,8 +669,8 @@ with map_box:
                "in the box at the top right of the map. Measure with 📏, search with 🔍.")
     ss.map_editor = st.segmented_control(
         "Map", ("Interactive editor", "Classic draw"), default=ss.get("map_editor", "Interactive editor"),
-        key="map_editor_ctl", help="Interactive editor: select, drag, rotate and snap blocks, remove single "
-        "trackers, paint keep-outs, 3D with terrain. Classic draw: the original draw-and-replace map."
+        key="map_editor_ctl", help="Interactive editor: select, drag, rotate and snap blocks, remove rows "
+        "(with counts), paint keep-outs, 3D with terrain. Classic draw: the original draw-and-replace map."
     ) or "Interactive editor"
     use_editor = ss.map_editor == "Interactive editor"
     if not use_editor:

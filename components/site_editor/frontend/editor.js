@@ -460,7 +460,7 @@
     let h = "";
     if (s.mwdc !== undefined) {
       h += '<div class="big">' + f1(s.mwdc) + " MWdc · " + f1(s.mwac) + " MWac</div>";
-      h += '<div class="mut">' + f0(s.rows) + " " + (D.tracker ? "trackers" : "rows") + " · " + f0(s.buildable_acres) + " buildable of " + f0(s.gross_acres) + " ac"
+      h += '<div class="mut">' + f0(s.rows) + " " + (D.tracker ? "trackers" : "tables") + (s.belts ? " in " + f0(s.belts) + " rows" : "") + " · " + f0(s.buildable_acres) + " buildable of " + f0(s.gross_acres) + " ac"
         + (s.bess_mwh ? " · BESS " + f0(s.bess_mw) + " MW / " + f0(s.bess_mwh) + " MWh" : "") + "</div>";
     } else if (S.parcel) {
       const ac = areaM2(S.parcel.map(toM)) / 4046.86;
@@ -493,13 +493,16 @@
     } else if (sel.type === "tracker") {
       const t = trackerBase.find((x) => x.id === sel.id);
       if (!t) { el.classList.add("hidden"); return; }
-      const len = Math.max(dist(t.ringM[0], t.ringM[1]), dist(t.ringM[1], t.ringM[2]));
-      h += "<h4>" + (D && D.tracker ? "Tracker" : "Row") + " #" + t.id + "</h4>";
+      const P = t.props || {};
+      const len = P.length_m || Math.max(dist(t.ringM[0], t.ringM[1]), dist(t.ringM[1], t.ringM[2]));
+      h += "<h4>Row" + (P.block_name ? " · " + P.block_name : "") + "</h4>";
+      if (P.trackers) h += '<div class="row">' + (D && D.tracker ? "Trackers" : "Tables") + "<b>" + f0(P.trackers) + "</b></div>";
+      if (P.modules) h += '<div class="row">Modules<b>' + f0(P.modules) + "</b></div>";
+      if (P.mwdc) h += '<div class="row">Capacity<b>' + (P.mwdc * 1000).toFixed(0) + " kWdc</b></div>";
       h += '<div class="row">Length<b>' + f0(len) + " m</b></div>";
-      if (t.props.modules) h += '<div class="row">Modules<b>' + f0(t.props.modules) + "</b></div>";
-      if (t.props.block_name) h += '<div class="row">Block<b>' + t.props.block_name + "</b></div>";
-      h += '<div class="acts"><button id="deltr" class="danger">Remove tracker</button></div>';
-      h += '<div class="hint">Removing adds a small keep-out over this tracker, so the layout engine leaves that spot empty.</div>';
+      if (P.power_blocks && P.power_blocks.length) h += '<div class="row">Power block<b>' + P.power_blocks.join(", ") + "</b></div>";
+      h += '<div class="acts"><button id="deltr" class="danger">Remove row</button></div>';
+      h += '<div class="hint">Rows are laid out by the engine and move with their block. Removing a row adds a keep-out over it, so the engine leaves that strip empty.</div>';
     } else {
       const r = selRing(), lbl = { keepout: "Keep-out", bess: "BESS + substation yard", parcel: "Parcel boundary" }[sel.type];
       h += "<h4>" + lbl + "</h4>";
@@ -588,13 +591,13 @@
       const t = trackerBase.find((x) => x.id === sel.id);
       if (t) {
         const c = centroidM(t.ringM);
-        S.keepouts.push(t.ringM.map((p) => toLL([c[0] + (p[0] - c[0]) * 1.04, c[1] + (p[1] - c[1]) * 1.15])));
+        S.keepouts.push(t.ringM.map((p) => toLL([c[0] + (p[0] - c[0]) * 1.02, c[1] + (p[1] - c[1]) * 1.02])));
         trackerBase = trackerBase.filter((x) => x !== t);
       }
     } else return;
     const was = sel.type;
     sel = null;
-    commit(was === "tracker" ? "remove_tracker" : "delete");
+    commit(was === "tracker" ? "remove_row" : "delete");
     redraw();
   }
 
