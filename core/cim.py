@@ -333,7 +333,7 @@ def _risks(project: dict, s: dict) -> list[tuple[str, str]]:
 
     qc = _g(ic, "queue_context")
     out.append(("Interconnection not studied: POI capacity, upgrade costs and queue timing unknown",
-                f"{_money(_g(fi, 'interconnection_fixed'))} upgrade placeholder in capex; request "
+                f"{_money(_g(fi, 'interconnection_fixed'))} upgrade allowance in capex; request "
                 "pre-application report and feasibility study early."
                 + (f" Queue: {qc}." if qc else "")))
 
@@ -538,7 +538,7 @@ def _content(project: dict, fin: dict | None) -> dict:
 
     disclaimer = (
         "This document is a screening-level draft generated automatically by site-planning "
-        "software from public data sources and placeholder market assumptions. It has not been "
+        "software from public data sources and benchmark market assumptions. It has not been "
         "reviewed by engineers, lenders, tax advisors or counsel, and figures may differ "
         "materially from final project terms. It is provided for discussion purposes only and "
         "does not constitute an offer to sell, or a solicitation of an offer to buy, any "

@@ -101,9 +101,11 @@ to an offline estimate.
   or wherever you drop a marker.
 * **Interconnection.** The POI is the nearest mapped substation ≥ the minimum kV, or a line tap
   if a line is less than half the distance. Distance is straight-line. Hosting capacity and
-  upgrade costs are not studied; the upgrade cost is a placeholder input.
-* **Finance.** All $ inputs are placeholder late-2026 market estimates, highlighted yellow
-  in Excel. Debt is the lesser of the P50 and P99 DSCR-sculpted amounts and the gearing cap.
+  upgrade costs are not studied; the upgrade cost is a screening estimate to confirm.
+* **Finance.** Inputs are 2025-26 US utility-scale benchmarks, each with a typical range and
+  source on the Excel Inputs sheet (and in the app's input help). Deal terms (PPA, toll, land,
+  interconnection, tax-equity flip year / DRO, construction start) are flagged yellow as
+  project-specific. Debt is the lesser of the P50 and P99 DSCR-sculpted amounts and the gearing cap.
   Tax credits (ITC/PTC) can be sold by transfer, used in a tax equity flip, or self-used; the
   depreciable basis is reduced by 50% of the ITC and depreciation is 5-yr MACRS (straight-line
   for the "None" regime). Optional OpCo debt and/or HoldCo back-leverage, DSRA and O&M reserves,
@@ -133,8 +135,13 @@ examples/              sample Excel / CIM outputs
   the Ground setting to "Elevation mesh".
 * Row layout is a scan-line fill with no road network, inverter blocks or string sizing.
 * Slope screening is 10–20 m DEM based. Get a survey before design.
-* The tax equity flip is a screening model. It is sized as the NPV of the investor's benefits at a
-  target IRR, capped at a % of cost, with fixed pre- and post-flip allocations. There are no
-  capital accounts, DRO or buyout.
+* Tax equity flip: yield-based (or fixed-year) flip, 704(b) capital accounts with book = tax,
+  50% ITC capital-account reduction, DRO plus the TE's share of minimum gain from OpCo debt,
+  loss reallocation / QIO with chargeback, optional buyout at the flip. Sizing re-runs the
+  pre-flip stream with the capital-account limits (no circular references). Not modelled:
+  separate tax vs book capital accounts, outside basis, Section 704(c) and the ITC recapture
+  schedule; post-flip minimum-gain chargeback is approximated by the QIO floor.
+* PV credit eligibility follows a simple OBBBA (2025) test (construction started by 7/4/2026, or
+  in service by end-2027). Confirm with tax counsel.
 * Interconnection costs are voltage-class rules of thumb, not study results.
 * Flood screening is US-only. Wetland screening outside the US relies on OSM and is incomplete.

@@ -99,6 +99,15 @@ def _bl_te_ptc():
     return _with(pv_credit_type="PTC", tax_structure=TE, debt_structure="HoldCo back-leverage")
 
 
+def _te_dro_buyout():
+    return _with(tax_structure=TE, debt_structure="HoldCo back-leverage", te_buyout=True)
+
+
+def _te_fixed_ineligible():
+    return _with(tax_structure=TE, te_flip_mode="Fixed year", te_flip_year=7,
+                 solar_construction_started=False, cod_year=2029)
+
+
 def _both():
     return _with(debt_structure=BOTH)
 
@@ -134,6 +143,8 @@ VARIANTS = {
     "ptc_te": _ptc_te,
     "none_sl": _none_sl,
     "bl_te_ptc": _bl_te_ptc,
+    "te_dro_buyout": _te_dro_buyout,
+    "te_fixed_ineligible": _te_fixed_ineligible,
     "both": _both,
     "conv_bridge": _conv_bridge,
     "backended": _backended,
@@ -279,8 +290,13 @@ def test_itc_tax_equity():
     s, df = out["summary"], out["annual"]
     _check_invariants(out)
     assert s["tax_structure"] == TE and s["itc_proceeds"] == 0
-    assert s["te_flip_year"] == 6
-    assert s["te_irr"] == pytest.approx(0.07, abs=1e-6)
+    # yield-based flip at the target year, at exactly the target IRR; life IRR above it
+    assert s["te_flip_target_year"] == 6 and s["te_flip_year"] == 6
+    assert s["te_flip_irr"] == pytest.approx(0.07, abs=1e-6)
+    # OpCo debt: the TE's deficit is backed by minimum gain, which is charged back to it as
+    # income after the flip as the debt amortizes (phantom income) -> life IRR below the flip IRR
+    assert s["te_irr"] < s["te_flip_irr"]
+    assert any("minimum-gain chargeback" in w for w in s["warnings"])
     assert s["te_investment"] > 0.99 * s["itc_amount"] / 1.07   # at least the ITC
     assert s["sponsor_equity"] == pytest.approx(
         s["total_project_cost"] - s["term_debt"] - s["te_investment"])
@@ -288,29 +304,94 @@ def test_itc_tax_equity():
     assert df["te_tax_alloc"].iloc[6] == pytest.approx(0.05)
     assert df["te_cash_alloc"].iloc[0] == pytest.approx(0.10)
     assert s["sponsor_equity_irr"] == s["equity_irr"]
+    # capital account roll-forward: opening investment - cash - 50% ITC + allocated income
+    ca = df["te_capital_account"]
+    assert ca.iloc[0] == pytest.approx(s["te_investment"] - df["te_cash"].iloc[0]
+                                       - 0.5 * 0.99 * s["itc_amount"] + df["te_income"].iloc[0])
+    for i in range(1, 8):
+        assert ca.iloc[i] == pytest.approx(ca.iloc[i - 1] - df["te_cash"].iloc[i]
+                                           - df["te_itc_adjustment"].iloc[i] + df["te_income"].iloc[i])
+    # with OpCo debt the deficit is covered by minimum gain: no loss reallocation
+    assert s["te_losses_reallocated"] == pytest.approx(0.0)
+    assert (ca.iloc[:6] + df["minimum_gain"].iloc[:6] * 0.99 + s["te_dro_limit"] >= -1e-3).all()
+    # sponsor pays tax on what the TE is not allocated
+    assert df["sponsor_tax_pre_bl"].iloc[2] == pytest.approx(
+        0.25 * (df["taxable_income"].iloc[2] - df["te_income"].iloc[2])
+        - 0.01 * df["credits_used"].iloc[2])
 
 
 def test_ptc_tax_equity():
     out = run_finance(_ptc_te())
     s, df = out["summary"], out["annual"]
     _check_invariants(out)
-    assert s["te_flip_year"] == 11
+    assert s["te_flip_year"] == 10                  # auto target = PTC term
     assert df["te_credits"].iloc[1] == pytest.approx(0.99 * df["ptc"].iloc[1])
     # sample: TE sized at its target IRR
     assert s["te_binding_constraint"] == "Target-IRR NPV"
-    assert s["te_irr"] == pytest.approx(0.07, abs=1e-6)
-    # a tighter cap binds -> TE earns more than its target and a warning is raised
+    assert s["te_flip_irr"] == pytest.approx(0.07, abs=1e-6)
+    # a tighter cap binds -> TE reaches its target early; flips at the target year above target
     p = _ptc_te()
     p["finance_inputs"]["te_max_pct_of_cost"] = 30.0
     s2 = run_finance(p)["summary"]
     assert s2["te_binding_constraint"] == "Max % of project cost"
     assert s2["te_investment"] == pytest.approx(0.30 * s2["uses_before_bl_fee"])
-    assert s2["te_irr"] > 0.07
+    assert s2["te_flip_year"] == 10 and s2["te_flip_irr"] > 0.07
     assert any("Tax equity investment limited" in w for w in s2["warnings"])
-    # explicit flip year overrides the auto default
+    # fixed-year mode: explicit flip year is used as is
     p = _ptc_te()
-    p["finance_inputs"]["te_flip_year"] = 8
-    assert run_finance(p)["summary"]["te_flip_year"] == 8
+    p["finance_inputs"].update(te_flip_year=8, te_flip_mode="Fixed year")
+    s3 = run_finance(p)["summary"]
+    assert s3["te_flip_year"] == 8 and s3["te_flip_irr"] == pytest.approx(0.07, abs=1e-6)
+
+
+def test_tax_equity_dro_reallocation_and_chargeback():
+    # no OpCo debt -> no minimum gain: losses beyond capital + DRO go to the sponsor
+    p = _with(tax_structure=TE, debt_structure="HoldCo back-leverage")
+    out = run_finance(p)
+    s, df = out["summary"], out["annual"]
+    assert s["te_losses_reallocated"] > 0 and s["te_dro_binding_years"] > 0
+    assert s["te_dro_peak_used"] <= s["te_dro_limit"] + 1e-3
+    assert any("reallocated to the sponsor" in w for w in s["warnings"])
+    # sizing accounts for the limit: the TE still flips on time at its target
+    assert s["te_flip_year"] == 6 and s["te_flip_irr"] == pytest.approx(0.07, abs=2e-4)
+    # reallocated losses are charged back out of later income first
+    assert df["te_chargeback"].sum() > 0
+    bal = df["te_realloc_balance"]
+    assert bal.iloc[-1] == pytest.approx(df["te_loss_reallocated"].sum() - df["te_chargeback"].sum())
+    # a larger DRO absorbs more losses and supports a larger investment
+    p2 = _with(tax_structure=TE, debt_structure="HoldCo back-leverage", te_dro_pct=60.0)
+    s2 = run_finance(p2)["summary"]
+    assert s2["te_losses_reallocated"] < s["te_losses_reallocated"]
+    assert s2["te_investment"] > s["te_investment"]
+
+
+def test_tax_equity_buyout():
+    base = run_finance(_itc_te())
+    p = _itc_te()
+    p["finance_inputs"]["te_buyout"] = True
+    out = run_finance(p)
+    s, df = out["summary"], out["annual"]
+    assert s["te_buyout_price"] > 0
+    assert df["te_buyout"].iloc[6] == pytest.approx(s["te_buyout_price"])   # first post-flip year
+    assert (df["te_tax_alloc"].iloc[6:] == 0).all() and (df["te_cash_alloc"].iloc[6:] == 0).all()
+    assert df["equity_cf"].iloc[6] < base["annual"]["equity_cf"].iloc[6]
+    # no allocations after the TE exits, so no post-flip minimum-gain chargeback to it
+    assert (df["te_income"].iloc[6:] == 0).all()
+    assert s["te_irr"] > base["summary"]["te_irr"]
+
+
+def test_solar_credit_eligibility_obbba():
+    p = _with(solar_construction_started=False, cod_year=2029)
+    s = run_finance(p)["summary"]
+    assert s["pv_credits_eligible"] is False and s["credit_type"] == "ITC (BESS only)"
+    assert s["itc_amount"] == pytest.approx(0.30 * 0.95 * 280 * 120_000 * 1.09)
+    assert any("OBBBA" in w for w in s["warnings"])
+    # placed in service by end-2027 (COD 2028) keeps the PV credit
+    assert run_finance(_with(solar_construction_started=False, cod_year=2028))["summary"][
+        "pv_credits_eligible"] is True
+    s = run_finance(_with(solar_construction_started=False, cod_year=2030,
+                          pv_credit_type="PTC"))["summary"]
+    assert s["ptc_total_nominal"] == 0
 
 
 def test_tax_equity_senior_debt_and_equity_floor():
@@ -514,6 +595,10 @@ XL_NAMES = {
     "min_dscr": "min_dscr", "avg_dscr": "avg_dscr", "lcoe_mwh": "lcoe_mwh",
     "year1_revenue": "year1_revenue", "year1_ebitda": "year1_ebitda",
     "ptc_total_nominal": "ptc_total", "te_investment": "te_investment", "te_irr": "te_irr",
+    "te_flip_year": "te_flip_actual", "te_flip_irr": "te_flip_irr", "te_npv_at_target": "te_npv_target",
+    "te_dro_peak_used": "te_dro_peak", "te_losses_reallocated": "te_loss_realloc",
+    "te_dro_binding_years": "te_dro_years", "te_buyout_price": "te_buyout_price",
+    "te_capital_deficit_peak": "te_deficit_peak",
     "te_binding_constraint": "te_binding", "credit_type": "credit_type",
     "bridge_interest": "bridge_interest", "equity_lc_fee": "lc_fee", "term_debt_fee": "debt_fee",
     "dsra_amount": "dsra_amt", "om_reserve_amount": "om_reserve_amt",
@@ -550,6 +635,7 @@ def _named_value(wb, name):
     ("ptc_transfer", "P50"), ("itc_te", "P50"), ("ptc_te", "P90"), ("none_sl", "P50"),
     ("te_need_cap", "P50"), ("bl_te_ptc", "P50"), ("conv_bridge", "P50"),
     ("merchant_sweep", "P50"), ("both", "P90"), ("backended", "P50"), ("tenor_tv", "P50"),
+    ("te_dro_buyout", "P50"), ("te_fixed_ineligible", "P50"),
 ])
 def test_excel_matches_python(tmp_path, variant, case):
     from openpyxl import load_workbook

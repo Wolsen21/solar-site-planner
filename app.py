@@ -113,7 +113,7 @@ if res is None:
         load_demo()
         st.rerun()
     cta[1].caption("Or search an address in the sidebar and draw your site on the map below. Screening-level "
-                   "tool: placeholder assumptions are flagged ⚠️ and every input is editable under Basic and "
+                   "tool: benchmark assumptions with typical ranges; every input is editable under Basic and "
                    "Advanced options.")
     bar = None
 else:

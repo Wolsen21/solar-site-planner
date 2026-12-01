@@ -107,6 +107,10 @@ def main():
     cim_deck.build_cim_pptx(proj, fin, os.path.join(a.out, "demo_CIM.pptx"), site_png=png, rows_lonlat=lay.rows_ll)
     excel_model.build_workbook(proj, os.path.join(a.out, "demo_finance_model.xlsx"))
     cim.build_cim_docx(proj, fin, os.path.join(a.out, "demo_CIM.docx"), site_png=png)
+    # tax equity variant: partnership flip with HoldCo back-leverage (TaxEquity sheet populated)
+    te = dict(proj, finance_inputs=dict(proj["finance_inputs"], tax_structure="Tax equity partnership flip",
+                                        debt_structure="HoldCo back-leverage"))
+    excel_model.build_workbook(te, os.path.join(a.out, "demo_TE_finance_model.xlsx"))
     # PDF of the deck for quick viewing (needs LibreOffice on PATH; skipped otherwise)
     import shutil
     import subprocess

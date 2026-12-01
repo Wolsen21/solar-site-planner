@@ -92,24 +92,25 @@ def npv0(rate: float, cashflows: Sequence[float]) -> float:
     return sum(cf / (1.0 + rate) ** i for i, cf in enumerate(cashflows))
 
 
-def irr(cashflows: Sequence[float], lo: float = -0.99, hi: float = 10.0,
-        tol: float = 1e-10, max_iter: int = 500) -> float | None:
-    """IRR by bisection. Returns None when the cash flows never change sign or no root
-    is bracketed in [lo, hi]."""
+IRR_GRID = (-0.99, -0.9, -0.75, -0.5, -0.3, -0.2, -0.1, -0.05, 0.0, 0.025, 0.05, 0.075, 0.1,
+            0.15, 0.2, 0.3, 0.5, 1.0, 2.0, 5.0, 10.0)
+
+
+def irr(cashflows: Sequence[float], guess: float = 0.1, tol: float = 1e-10,
+        max_iter: int = 500) -> float | None:
+    """IRR by bisection. Returns None when the cash flows never change sign or no root is
+    bracketed in [-99%, 1000%]. With several roots (cash flows that change sign more than
+    once), returns the one nearest ``guess``, like Excel's IRR started from its 10% guess."""
     cfs = list(cashflows)
     if not any(c > 0 for c in cfs) or not any(c < 0 for c in cfs):
         return None
-    f_lo, f_hi = npv0(lo, cfs), npv0(hi, cfs)
-    if f_lo * f_hi > 0:
-        # try to bracket from a common starting point (most PF cash flows: one root)
-        grid = [-0.9, -0.5, -0.2, 0.0, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0, 5.0, 10.0]
-        vals = [npv0(g, cfs) for g in grid]
-        for (a, fa), (b, fb) in zip(zip(grid, vals), zip(grid[1:], vals[1:])):
-            if fa * fb <= 0:
-                lo, hi, f_lo = a, b, fa
-                break
-        else:
-            return None
+    vals = [npv0(g, cfs) for g in IRR_GRID]
+    brackets = [(a, b, fa) for (a, fa), (b, fb) in zip(zip(IRR_GRID, vals),
+                                                         zip(IRR_GRID[1:], vals[1:]))
+                if fa * fb <= 0]
+    if not brackets:
+        return None
+    lo, hi, f_lo = min(brackets, key=lambda x: abs(0.5 * (x[0] + x[1]) - guess))
     for _ in range(max_iter):
         mid = 0.5 * (lo + hi)
         f_mid = npv0(mid, cfs)
@@ -244,6 +245,11 @@ TS_TRANSFER = "Transfer"
 TS_SELF = "Self-use"
 TS_TE = "Tax equity partnership flip"
 TAX_STRUCTURES = (TS_TRANSFER, TS_TE, TS_SELF)
+FLIP_YIELD = "Target IRR (yield-based)"
+FLIP_FIXED = "Fixed year"
+FLIP_MODES = (FLIP_YIELD, FLIP_FIXED)
+FLIP_TOL = 1e-4            # flip once the TE IRR is within 0.01% of target (Excel IRR precision)
+PV_PIS_DEADLINE = 2027     # OBBBA: solar must begin construction by 7/4/2026 or be in service by end-2027
 DEP_MACRS = "5-yr MACRS"
 DEP_SL = "Straight-line (years)"
 
@@ -265,10 +271,11 @@ def tax_structure(project: dict) -> str:
 
 
 def te_flip_year(fi: dict, pv_ptc: bool) -> int:
-    """Last pre-flip operating year; blank/None = 11 for PTC projects, 6 otherwise."""
+    """Target flip year (last pre-flip year); blank/None = the PTC term for PV PTC projects
+    (10), else 6 (ITC: five-year recapture period plus one)."""
     v = fi.get("te_flip_year")
     if v is None or v == "":
-        return 11 if pv_ptc else 6
+        return int(fi["ptc_term_yrs"]) if pv_ptc else 6
     return int(v)
 
 
@@ -291,6 +298,196 @@ def _min_key(caps: dict) -> tuple[float, str]:
     """Smallest cap and its label (first label wins ties, like the Excel IF chain)."""
     key = min(caps, key=caps.get)
     return caps[key], key
+
+
+TE_SIZING_PASSES = 2        # fixed-point passes, then an Aitken step (exact within a regime)
+
+
+def _ca_step(ca: float, bal: float, raw: float, dist: float, itc_adj: float, room: float):
+    """One year of the TE 704(b) capital account.
+
+    room = DRO + TE share of partnership minimum gain (how far the account may go negative).
+    Income first charges back earlier reallocations (allocated to the sponsor up to ``bal``).
+    The TE's allocation is then floored so the account never ends below -room: losses beyond
+    it go to the sponsor, and if cash / ITC adjustments alone would breach it, income is
+    allocated to the TE (qualified income offset). Both shifts add to ``bal``.
+    Returns (ca_close, bal_close, allocated income, reallocation, chargeback).
+    """
+    cb = min(raw, bal) if raw > 0 else 0.0
+    base = raw - cb
+    inc = max(base, -(ca - dist - itc_adj + room))
+    realloc = inc - base
+    return ca - dist - itc_adj + inc, bal - cb + realloc, inc, realloc, cb
+
+
+def _tax_equity(df: pd.DataFrame, fi: dict, is_te: bool, pv_ptc: bool, tax_rate: float,
+                cap_pct: float, cap_need: float, dep_basis: float, land: float) -> dict:
+    """Partnership flip: sizing, yield-based flip, 704(b) capital accounts with DRO and
+    minimum-gain limits, loss reallocation / chargeback and optional buyout. Adds ``te_*``
+    columns to df.
+
+    Capital account  CA_t = CA_t-1 - cash distributed - 50% x allocated ITC + allocated income.
+                     Allocated losses may take CA down to -(DRO + TE share of minimum gain),
+                     DRO = te_dro_pct x investment, minimum gain = MAX(0, OpCo debt balance -
+                     book value of the assets), TE share = its pre-flip tax allocation. Losses
+                     beyond that go to the sponsor (income goes to the TE if distributions alone
+                     breach it: QIO) and are charged back first out of later income.
+    Sizing           pass 0: NPV(target, pre-flip allocations of credits - tax on income + cash
+                     share of CAD, through the target flip year), capped. Passes 1..3 re-run the
+                     same stream with the capital-account limits at the previous pass's
+                     investment (converges; the yield-based flip absorbs any residual).
+    Flip             yield-based: pre_t = 1 until the TE's cumulative IRR reaches the target on
+                     or after the target flip year (fixed mode: t <= flip year).
+    TE cash flow     -tax rate x allocated income + allocated credits + cash + buyout.
+    Buyout           optional: the sponsor buys the TE's post-flip interest in the first
+                     post-flip year at NPV(target) of the TE's post-flip share of
+                     (credits - tax + CAD); post-flip allocations are then zero.
+    """
+    pct = lambda k: float(fi[k]) / 100.0  # noqa: E731
+    n = len(df)
+    tgt = pct("te_target_irr_pct")
+    flip_tgt = te_flip_year(fi, pv_ptc)
+    mode = fi.get("te_flip_mode") or FLIP_YIELD
+    if mode not in FLIP_MODES:
+        raise ValueError(f"te_flip_mode must be one of {FLIP_MODES}, got {mode!r}")
+    buyout_on = bool(fi.get("te_buyout")) and is_te
+    dro_pct = pct("te_dro_pct")
+    pre_a, pre_c, post = (pct("te_pre_flip_alloc_pct"), pct("te_pre_flip_cash_pct"),
+                          pct("te_post_flip_pct"))
+    on = 1.0 if is_te else 0.0
+    ti = df["taxable_income"].tolist()
+    tax_pre = df["tax_before_credits"].tolist()
+    itc = df["itc_face"].tolist()
+    cred = (df["itc_face"] + df["ptc"]).tolist()
+    cad = df["cad"].tolist()
+    t_arr = df["op_year"].tolist()
+    book = (dep_basis + land - df["depreciation"].cumsum()).tolist()
+    mg = [max(0.0, d - b) for d, b in zip(df["debt_balance"].tolist(), book)]
+    df["book_value"] = book
+    df["minimum_gain"] = mg
+
+    # ---- sizing ----
+    flag = [on * float(t <= flip_tgt) for t in t_arr]
+    caps = {"Max % of project cost": cap_pct, "Remaining funding need": cap_need}
+
+    def _size(npv_val):
+        val, key = _min_key({"Target-IRR NPV": npv_val, **caps})
+        return (max(0.0, val) if is_te else 0.0), key
+
+    sizing = [flag[i] * (pre_a * (-tax_pre[i] + cred[i]) + pre_c * cad[i]) for i in range(n)]
+    te_npv = npv(tgt, sizing) if is_te else 0.0
+    inv, key = _size(te_npv)
+    mg_room = [on * pre_a * m for m in mg]      # TE share of minimum gain (pre-flip share)
+
+    def _pass(x):
+        ca, bal, stream = x, 0.0, []
+        for i in range(n):
+            dist, itc_adj, raw = (flag[i] * pre_c * cad[i], flag[i] * 0.5 * pre_a * itc[i],
+                                  flag[i] * pre_a * ti[i])
+            if flag[i]:
+                ca, bal, inc, _, _ = _ca_step(ca, bal, raw, dist, itc_adj, dro_pct * x + mg_room[i])
+            else:
+                inc = 0.0
+            stream.append(-tax_rate * inc + flag[i] * pre_a * cred[i] + dist)
+        return stream
+    passes = [inv]
+    for _ in range(TE_SIZING_PASSES):
+        sizing = _pass(inv)
+        te_npv = npv(tgt, sizing) if is_te else 0.0
+        inv, key = _size(te_npv)
+        passes.append(inv)
+    # Aitken step: NPV is linear in the investment while the same years are DRO-limited,
+    # so x* = x1 + (x2 - x1) / (1 - slope) with slope = (x2 - x1) / (x1 - x0).
+    x0, x1, x2 = passes
+    d1, d2 = x1 - x0, x2 - x1
+    if is_te and abs(d1) > 1e-6 and abs(1 - d2 / d1) > 1e-9:
+        inv = max(0.0, min(x2, x1 + d2 / (1 - d2 / d1)))
+        if key != "Target-IRR NPV":
+            inv = x2
+        passes.append(inv)
+    binding = (key if inv > 0 else "None") if is_te else "n/a"
+    dro = dro_pct * inv
+
+    # ---- operations: flip, capital account, buyout ----
+    asif = [on * post * (-tax_pre[i] + cred[i] + cad[i]) for i in range(n)]
+    cols = {k: [] for k in ("te_pre_flip", "te_tax_alloc", "te_cash_alloc", "te_cash",
+                            "te_itc_adjustment", "te_income_raw", "te_income",
+                            "te_loss_reallocated", "te_chargeback", "te_realloc_balance",
+                            "te_capital_account", "te_dro_used", "te_buyout", "te_tax_benefit",
+                            "te_credits", "te_cf", "te_cum_irr")}
+    ca, bal, prev_pre, prev_irr = inv, 0.0, 1, -1.0
+    cfs = [-inv]
+    for i in range(n):
+        t = t_arr[i]
+        if mode == FLIP_YIELD:
+            pre = int(prev_pre == 1 and not (t - 1 >= flip_tgt and prev_irr >= tgt - FLIP_TOL))
+        else:
+            pre = int(t <= flip_tgt)
+        post_share = 0.0 if buyout_on else post
+        a_tax = on * (pre_a if pre else post_share)
+        a_cash = on * (pre_c if pre else post_share)
+        dist = a_cash * cad[i]
+        itc_adj = 0.5 * a_tax * itc[i]
+        raw = a_tax * ti[i]
+        if buyout_on and not pre:            # TE has exited: no further allocations
+            inc = realloc = cb = 0.0
+        else:
+            ca, bal, inc, realloc, cb = _ca_step(ca, bal, raw, dist, itc_adj, dro + mg_room[i])
+        buy = (npv(tgt, asif[i:]) * (1 + tgt)
+               if (buyout_on and prev_pre == 1 and pre == 0) else 0.0)
+        benefit = -tax_rate * inc
+        credits = a_tax * cred[i]
+        cf = benefit + credits + dist + buy
+        cfs.append(cf)
+        r = irr(cfs) if is_te else None
+        r = -1.0 if r is None else r
+        for k, v in (("te_pre_flip", pre), ("te_tax_alloc", a_tax), ("te_cash_alloc", a_cash),
+                     ("te_cash", dist), ("te_itc_adjustment", itc_adj), ("te_income_raw", raw),
+                     ("te_income", inc), ("te_loss_reallocated", realloc),
+                     ("te_chargeback", cb), ("te_realloc_balance", bal),
+                     ("te_capital_account", ca),
+                     ("te_dro_used", max(0.0, -ca - mg_room[i])),
+                     ("te_buyout", buy), ("te_tax_benefit", benefit), ("te_credits", credits),
+                     ("te_cf", cf), ("te_cum_irr", r)):
+            cols[k].append(v)
+        prev_pre, prev_irr = pre, r
+    for k, v in cols.items():
+        df[k] = v
+    df["te_sizing_stream"] = sizing
+    df["te_asif_post"] = asif
+
+    pre_s = df["te_pre_flip"]
+    flipped = is_te and n > 0 and int(pre_s.iloc[-1]) == 0
+    flip_year = int(pre_s.sum()) if flipped else None
+    flip_irr = (float(df["te_cum_irr"].iloc[flip_year - 1]) if flip_year
+                else (irr(cfs) if is_te else None))
+    pre_mask = pre_s == 1
+    return {
+        "investment": inv, "binding": binding, "npv": te_npv, "cap_pct": cap_pct,
+        "sizing_passes": passes,
+        "mode": mode, "flip_target": flip_tgt, "flip_year": flip_year, "flip_irr": flip_irr,
+        "dro_limit": dro,
+        "dro_peak": float(df.loc[pre_mask, "te_dro_used"].max()) if pre_mask.any() else 0.0,
+        "deficit_peak": (float((-df.loc[pre_mask, "te_capital_account"]).clip(lower=0).max())
+                         if pre_mask.any() else 0.0),
+        "dro_years": int(((df["te_loss_reallocated"] > 1e-6) & pre_mask).sum()),
+        "loss_realloc": float(df.loc[pre_mask, "te_loss_reallocated"].sum()),
+        "buyout_price": float(df["te_buyout"].sum()),
+        "post_flip_qio": float(df.loc[~pre_mask, "te_loss_reallocated"].sum()) if is_te else 0.0,
+        "pre_flip_cash": float(df.loc[pre_mask, "te_cash"].sum()) if is_te else 0.0,
+        "pre_flip_tax": float((df.loc[pre_mask, "te_tax_benefit"]
+                               + df.loc[pre_mask, "te_credits"]).sum()) if is_te else 0.0,
+    }
+
+
+def _sponsor_capital_account(df: pd.DataFrame, opening: float) -> list:
+    """Memo 704(b) capital account of the sponsor (Class B) member."""
+    out, ca = [], opening
+    for _, r in df.iterrows():
+        ca = (ca - (r["cad"] - r["te_cash"]) - 0.5 * (1 - r["te_tax_alloc"]) * r["itc_face"]
+              + (r["taxable_income"] - r["te_income"]))
+        out.append(ca)
+    return out
 
 
 def run_finance(project: dict, case: str = "P50") -> dict:
@@ -349,16 +546,22 @@ def run_finance(project: dict, case: str = "P50") -> dict:
     cb = capex_breakdown(project)
     capex = cb["total_capex"]
     ira = fi.get("incentive_regime", "US IRA") == "US IRA"
-    pv_ptc = ira and fi.get("pv_credit_type", "ITC") == "PTC"
+    # OBBBA (2025): wind/solar credits need construction begun by 7/4/2026 or placed in service
+    # by 12/31/2027. COD year = first full operating year, so in service by Dec 31 of the prior year.
+    pv_ok = ira and (bool(fi.get("solar_construction_started", True))
+                     or int(fi["cod_year"]) - 1 <= PV_PIS_DEADLINE)
+    pv_ptc = pv_ok and fi.get("pv_credit_type", "ITC") == "PTC"
     n_adders = int(bool(fi["itc_energy_community"])) + int(bool(fi["itc_domestic_content"]))
     itc_rate = pct("itc_pct") + 0.10 * n_adders
     ptc_mult = 1.0 + 0.10 * n_adders
     itc_basis = pct("itc_eligible_pct") * (
-        cb["bess_allocated"] if pv_ptc else capex - cb["land_purchase"])
+        cb["bess_allocated"] if (pv_ptc or not pv_ok) else capex - cb["land_purchase"])
     itc_amount = itc_rate * itc_basis if ira else 0.0
     itc_proceeds = itc_amount * float(fi["itc_transfer_price"]) if is_transfer else 0.0
     if not ira:
         credit_type = "None"
+    elif not pv_ok:
+        credit_type = "ITC (BESS only)" if st_on else "None"
     elif pv_ptc:
         credit_type = "PTC + ITC (BESS)" if st_on else "PTC"
     else:
@@ -475,18 +678,6 @@ def run_finance(project: dict, case: str = "P50") -> dict:
     df = pd.DataFrame(rows)
     t_arr = df["op_year"]
 
-    # ---------------- Tax-equity allocations (inputs only) ----------------
-    flip = te_flip_year(fi, pv_ptc)
-    pre = t_arr <= flip
-    if is_te:
-        df["te_tax_alloc"] = [pct("te_pre_flip_alloc_pct") if p else pct("te_post_flip_pct")
-                              for p in pre]
-        df["te_cash_alloc"] = [pct("te_pre_flip_cash_pct") if p else pct("te_post_flip_pct")
-                               for p in pre]
-    else:
-        df["te_tax_alloc"] = 0.0
-        df["te_cash_alloc"] = 0.0
-
     # ---------------- OpCo senior debt: sculpted sizing ----------------
     r = pct("debt_rate_pct")
     debt_flag = (t_arr <= tenor).astype(float) * float(opco_on)
@@ -560,17 +751,11 @@ def run_finance(project: dict, case: str = "P50") -> dict:
     # ---------------- Cash available for distribution & tax equity ----------------
     df["cad"] = (df["cfads"] - df["debt_service"] - df["cash_sweep"]
                  + df["reserve_interest"] + df["reserve_release"])
-    df["te_tax_benefit"] = df["te_tax_alloc"] * -df["tax_before_credits"]
-    df["te_credits"] = df["te_tax_alloc"] * (df["itc_face"] + df["ptc"])
-    df["te_cash"] = df["te_cash_alloc"] * df["cad"]
-    df["te_cf"] = df["te_tax_benefit"] + df["te_credits"] + df["te_cash"]
-    te_npv = npv(pct("te_target_irr_pct"), df["te_cf"]) if is_te else 0.0
-    te_caps = {"Target-IRR NPV": te_npv,
-               "Max % of project cost": pct("te_max_pct_of_cost") * uses_pre_bl,
-               "Remaining funding need": uses_pre_bl - term_debt - itc_proceeds}
-    te_val, te_key = _min_key(te_caps)
-    te_investment = max(0.0, te_val) if is_te else 0.0
-    te_binding = (te_key if te_investment > 0 else "None") if is_te else "n/a"
+    te = _tax_equity(df, fi, is_te, pv_ptc, tax_rate,
+                     cap_pct=pct("te_max_pct_of_cost") * uses_pre_bl,
+                     cap_need=uses_pre_bl - term_debt - itc_proceeds,
+                     dep_basis=dep_basis, land=cb["land_purchase"])
+    te_investment, te_binding = te["investment"], te["binding"]
     df["sponsor_distributions"] = df["cad"] - df["te_cash"]
 
     # ---------------- HoldCo back-leverage ----------------
@@ -606,15 +791,17 @@ def run_finance(project: dict, case: str = "P50") -> dict:
     # ---------------- Sponsor ----------------
     sponsor_equity = total_uses - term_debt - itc_proceeds - te_investment - bl_amount
     sponsor_equity_pre_bl = uses_pre_bl - term_debt - itc_proceeds - te_investment
-    df["sponsor_tax_pre_bl"] = (1 - df["te_tax_alloc"]) * (df["tax_before_credits"]
-                                                           - df["credits_used"])
+    df["sponsor_tax_pre_bl"] = (tax_rate * (df["taxable_income"] - df["te_income"])
+                                - (1 - df["te_tax_alloc"]) * df["credits_used"])
+    df["sponsor_capital_account"] = _sponsor_capital_account(df, sponsor_equity_pre_bl)
     df["bl_tax_shield"] = tax_rate * df["bl_interest"]
     df["tax"] = df["sponsor_tax_pre_bl"] - df["bl_tax_shield"]
     df["sponsor_cash"] = df["sponsor_distributions"] - df["bl_debt_service"]
     df["equity_cf"] = (df["sponsor_cash"] + df["ptc_proceeds"] - df["tax"]
-                       + df["terminal_value"])
+                       + df["terminal_value"] - df["te_buyout"])
     df["equity_cf_pre_bl"] = (df["sponsor_distributions"] + df["ptc_proceeds"]
-                              - df["sponsor_tax_pre_bl"] + df["terminal_value"])
+                              - df["sponsor_tax_pre_bl"] + df["terminal_value"]
+                              - df["te_buyout"])
 
     # ---------------- Unlevered & valuation ----------------
     df["ptc_value"] = df["ptc_proceeds"] if is_transfer else df["ptc"]
@@ -680,8 +867,31 @@ def run_finance(project: dict, case: str = "P50") -> dict:
         warnings.append(f"Sponsor equity IRR of {equity_irr:.1%} is above 30%: check the "
                         "capital structure (debt + tax equity vs project cost).")
     if is_te and te_binding != "Target-IRR NPV":
-        warnings.append(f"Tax equity investment limited by '{te_binding}'; TE IRR "
-                        f"({'n/a' if te_irr is None else f'{te_irr:.2%}'}) differs from target.")
+        warnings.append(f"Tax equity investment limited by '{te_binding}'; the TE reaches its "
+                        "target sooner and the flip may come earlier than the target year.")
+    if is_te and te_investment > 0:
+        if te["flip_year"] is None:
+            warnings.append("Tax equity never reaches its target IRR (no flip within the project "
+                            "life): raise the pre-flip cash share or DRO, or lower the investment.")
+        elif te["flip_year"] > te["flip_target"]:
+            warnings.append(f"Flip delayed to year {te['flip_year']} (target year "
+                            f"{te['flip_target']}): losses beyond the TE capital account + DRO "
+                            "were reallocated to the sponsor, slowing the TE's return.")
+    if is_te and te["loss_realloc"] > 1:
+        warnings.append(f"{te['loss_realloc'] / 1e6:,.1f}M of pre-flip tax items were reallocated to "
+                        f"the sponsor in {te['dro_years']} year(s): the TE capital account hit its DRO + "
+                        "minimum-gain limit (charged back from later income). Consider a higher DRO.")
+    if is_te and te["post_flip_qio"] > 0.05 * te_investment:
+        warnings.append(f"After the flip, {te['post_flip_qio'] / 1e6:,.1f}M of income is allocated to "
+                        "the TE to keep its capital account within DRO + minimum gain (QIO / "
+                        "minimum-gain chargeback: phantom income); TE life IRR "
+                        f"{'n/a' if te_irr is None else f'{te_irr:.1%}'}."
+                        + (" Tax equity is usually paired with HoldCo back-leverage rather than "
+                           "OpCo debt for this reason." if term_debt > 0 else ""))
+    if ira and not pv_ok:
+        warnings.append("PV tax credits excluded: solar construction not started by 7/4/2026 and "
+                        f"placed in service after {PV_PIS_DEADLINE} (OBBBA). BESS keeps the ITC. "
+                        "Confirm with tax counsel.")
     if min_dscr is not None and min_dscr < 1.0:
         warnings.append(f"Minimum DSCR {min_dscr:.2f}x is below 1.00x in the {case.upper()} case.")
     if lockup_years:
@@ -748,12 +958,25 @@ def run_finance(project: dict, case: str = "P50") -> dict:
         "ptc_proceeds_total_nominal": float(df["ptc_proceeds"].sum()),
         "depreciation_method": DEP_MACRS if macrs_dep else DEP_SL,
         "depreciable_basis": dep_basis,
+        "pv_credits_eligible": bool(pv_ok),
         "te_investment": te_investment,
-        "te_flip_year": flip if is_te else None,
+        "te_flip_mode": te["mode"] if is_te else None,
+        "te_flip_target_year": te["flip_target"] if is_te else None,
+        "te_flip_year": te["flip_year"] if is_te else None,
+        "te_flip_irr": te["flip_irr"] if is_te else None,
         "te_irr": te_irr,
-        "te_npv_at_target": te_npv,
-        "te_max_by_pct_of_cost": te_caps["Max % of project cost"],
+        "te_npv_at_target": te["npv"],
+        "te_sizing_passes": te["sizing_passes"],
+        "te_max_by_pct_of_cost": te["cap_pct"],
         "te_binding_constraint": te_binding,
+        "te_dro_limit": te["dro_limit"],
+        "te_dro_peak_used": te["dro_peak"],
+        "te_capital_deficit_peak": te["deficit_peak"],
+        "te_dro_binding_years": te["dro_years"],
+        "te_losses_reallocated": te["loss_realloc"],
+        "te_buyout_price": te["buyout_price"],
+        "te_pre_flip_cash": te["pre_flip_cash"],
+        "te_pre_flip_tax_benefits": te["pre_flip_tax"],
         "dscr_basis": "Project CFADS (OpCo senior); HoldCo DSCR on sponsor distributions",
         "sponsor_equity_pct": 100.0 * eq_pct,
         "capital_structure": {k: {"amount": v, "pct": _pct_of(v)} for k, v in cap_struct.items()},

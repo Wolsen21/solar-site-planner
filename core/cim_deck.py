@@ -377,7 +377,7 @@ class _Deck:
         # footer
         _line(sl, M, 7.12, W - M, 7.12, GRID, 0.5)
         _text(sl, M, 7.17, 9, 0.18, f"Confidential  |  {self.name}  |  Screening-level draft prepared from public data "
-              "and placeholder assumptions; not an offer to sell or a solicitation", size=7, color=MUTED)
+              "and benchmark assumptions; not an offer to sell or a solicitation", size=7, color=MUTED)
         _text(sl, W - M - 0.6, 7.17, 0.6, 0.18, str(n), size=7.5, bold=True, color=NAVY, align=PP_ALIGN.RIGHT)
         if source:
             _text(sl, M, 6.93, W - 2 * M, 0.17, "Source: " + source, size=7, color=MUTED, italic=True)
@@ -555,7 +555,7 @@ def build_cim_pptx(project: dict, fin: dict | None, path: str, site_png: str | N
     location = c["snapshot"][0][1]
     cod = int(_num(_g(fi, "cod_year")) or 0) or None
     merchant_only = "merchant only" in str(_g(fi, "revenue_mode", default="")).lower()
-    tax_src = "Model outputs (core.finance); placeholder market assumptions flagged in Assumptions"
+    tax_src = "Model outputs (core.finance); benchmark assumptions with ranges on Inputs"
 
     # ------------------------------------------------------------------ 1 cover
     sl = D.prs.slides.add_slide(D.blank)
@@ -590,7 +590,7 @@ def build_cim_pptx(project: dict, fin: dict | None, path: str, site_png: str | N
     notice = [
         c["disclaimer"],
         "Energy estimates, costs, revenues and returns are screening estimates produced by an automated "
-        "model from public data (terrain, solar resource, grid and market data) and placeholder market "
+        "model from public data (terrain, solar resource, grid and market data) and benchmark market "
         "assumptions. They are not engineering, legal, tax or accounting advice and have not been verified.",
         "Satellite imagery is shown for orientation only and may not reflect current conditions. "
         "Points of interconnection, capacity and costs are unverified and subject to utility studies.",
@@ -1271,13 +1271,28 @@ def build_cim_pptx(project: dict, fin: dict | None, path: str, site_png: str | N
                col_w=[wr - 3 * 1.0] + [1.0] * 3, size=9, row_h=0.32, fills=fills,
                align=["l", "c", "c", "c"], bold_rows=())
         y = y + 0.32 * 4 + 0.25
-    y = _panel(sl, xr, y, wr, "Returns by structure")
-    _kv(sl, xr, y, wr, [("Tax structure", str(s.get("tax_structure", NA))),
-                        ("Credit", f"{s.get('credit_type', NA)} · {_money(s.get('itc_amount') or s.get('ptc_total_nominal'))}"),
-                        ("Tax equity investment", _money(s.get("te_investment")) if _num(s.get("te_investment")) else "—"),
-                        ("Back-leverage", _money(s.get("bl_amount")) if _num(s.get("bl_amount")) else "—"),
-                        ("Contracted / merchant NPV", f"{_money(s.get('npv_contracted'))} / {_money(s.get('npv_merchant'))}")],
-        size=8.5, k_w=1.9)
+    te_on = bool(_num(s.get("te_investment")))
+    y = _panel(sl, xr, y, wr, "Tax equity terms" if te_on else "Returns by structure")
+    kv = [("Tax structure", str(s.get("tax_structure", NA))),
+          ("Credit", f"{s.get('credit_type', NA)} · {_money(s.get('itc_amount') or s.get('ptc_total_nominal'))}")]
+    if te_on:
+        tpc = _num(s.get("total_project_cost")) or 0
+        inv = _num(s.get("te_investment")) or 0
+        flip = s.get("te_flip_year")
+        kv += [("TE investment", f"{_money(inv)} · {inv / tpc:.0%} of cost" if tpc else _money(inv)),
+               ("Flip: target / actual", f"yr {s.get('te_flip_target_year', NA)} / "
+                                         f"{'yr ' + str(flip) if flip else 'no flip'} · {s.get('te_binding_constraint', '')}"),
+               ("TE IRR: at flip / life", f"{_pct(s.get('te_flip_irr'))} / {_pct(s.get('te_irr'))} "
+                                          f"(target {_f(_g(fi, 'te_target_irr_pct'))}%)"),
+               ("DRO: limit / peak used", f"{_money(s.get('te_dro_limit'))} / {_money(s.get('te_dro_peak_used'))}"
+                + (f" · {_money(s.get('te_losses_reallocated'))} to sponsor"
+                   if (_num(s.get('te_losses_reallocated')) or 0) > 1 else "")),
+               ("Buyout at flip", _money(s.get("te_buyout_price")) if (_num(s.get("te_buyout_price")) or 0) > 0
+                else "None (5% residual)" if _num(_g(fi, "te_post_flip_pct")) == 5 else "None")]
+    else:
+        kv += [("Back-leverage", _money(s.get("bl_amount")) if _num(s.get("bl_amount")) else "—"),
+               ("Contracted / merchant NPV", f"{_money(s.get('npv_contracted'))} / {_money(s.get('npv_merchant'))}")]
+    _kv(sl, xr, y, wr, kv, size=8.5 if not te_on else 8, k_w=1.9)
 
     # ------------------------------------------------------------------ 14 risks
     sl = D.slide("Risks", "Key risks and mitigants",

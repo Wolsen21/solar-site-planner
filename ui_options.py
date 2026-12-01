@@ -6,7 +6,7 @@ import copy
 
 import streamlit as st
 
-from core.schema import DEFAULT_FINANCE, TECHNOLOGIES
+from core.schema import DEFAULT_FINANCE, INPUT_RANGES, PROJECT_SPECIFIC, TECHNOLOGIES
 
 # (key, label, step, format, help) — numeric finance inputs shown in Advanced, by group
 FIN_GROUPS = {
@@ -58,6 +58,9 @@ FIN_GROUPS = {
         ("te_pre_flip_cash_pct", "TE pre-flip cash allocation (%)", 1.0, "%.0f", None),
         ("te_post_flip_pct", "TE post-flip allocation (%)", 1.0, "%.0f", None),
         ("te_max_pct_of_cost", "TE max (% of project cost)", 1.0, "%.0f", None),
+        ("te_dro_pct", "TE deficit restoration obligation (% of investment)", 5.0, "%.0f",
+         "How far the TE capital account may go negative (plus its share of minimum gain from "
+         "OpCo debt). Losses beyond it are reallocated to the sponsor."),
     ],
     "Debt & timing": [
         ("construction_months", "Construction period (months)", 1, "%d", None),
@@ -103,7 +106,20 @@ FIN_GROUPS = {
 EXTRA_DEFAULTS = {"dc_premium_per_wdc": 0.05}
 
 
+def _range_help(key, help_):
+    """Append the benchmark range (and a confirm flag for deal terms) to an input's help."""
+    rng = INPUT_RANGES.get(key)
+    parts = [help_] if help_ else []
+    if rng:
+        lo, hi, src = rng
+        parts.append(f"Typical: {lo:,g}" + ("" if lo == hi else f" to {hi:,g}") + f" ({src}).")
+    if key in PROJECT_SPECIFIC:
+        parts.append("Project-specific: confirm for this deal.")
+    return " ".join(parts) or None
+
+
 def _num(key, label, step, fmt, help_):
+    help_ = _range_help(key, help_)
     default = DEFAULT_FINANCE.get(key, EXTRA_DEFAULTS.get(key))
     if default is None:
         default = 0
@@ -159,6 +175,10 @@ def render(context: dict) -> dict:
             ec_help = f"Lookup: {ec.get('status', 'not run')} — {ec.get('notes', '')}"[:300]
             fin["itc_energy_community"] = st.checkbox("Energy community adder (+10)", value=ec_auto,
                                                       key=f"ec_{ec.get('status', 'na')}", help=ec_help, disabled=not on)
+            fin["solar_construction_started"] = st.checkbox(
+                "PV construction started by 7/4/2026", True, key="bc_started", disabled=not on,
+                help="OBBBA (2025): otherwise PV credits need the project in service by end-2027. "
+                     "Storage keeps the ITC. Confirm with tax counsel.")
             fin["itc_domestic_content"] = st.checkbox("Domestic content adder (+10)", False, key="dc",
                                                       help="Adds the domestic content cost premium (Advanced → Capex).",
                                                       disabled=not on)
@@ -228,8 +248,13 @@ def render(context: dict) -> dict:
                         fin["depreciation_method"] = st.selectbox(
                             "Depreciation", ["5-yr MACRS", "Straight-line (years)"],
                             index=0 if us else 1, key=f"dep_{int(us)}")
-                        flip = st.number_input("Tax equity flip year (0 = auto: ITC 6 / PTC 11)", 0, 30, 0, 1, key="flip")
+                        fin["te_flip_mode"] = st.selectbox(
+                            "Tax equity flip trigger", ["Target IRR (yield-based)", "Fixed year"], key="flip_mode",
+                            help="Yield-based: flips once the TE reaches its target IRR, no earlier than the target year.")
+                        flip = st.number_input("Target flip year (0 = auto: ITC 6 / PTC term)", 0, 30, 0, 1, key="flip")
                         fin["te_flip_year"] = int(flip) or None
+                        fin["te_buyout"] = st.checkbox("Sponsor buys out tax equity at the flip", False, key="te_buyout",
+                                                       help="Price = NPV at the TE target IRR of its post-flip share.")
                         fin["currency"] = st.text_input("Currency label", "USD" if us else "USD", key="ccy")
                     for k, lbl, step, fmt, h in FIN_GROUPS[g]:
                         fin[k] = _num(k, lbl, step, fmt, h)
