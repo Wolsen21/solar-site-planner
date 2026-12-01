@@ -35,7 +35,8 @@ try:
 except Exception:  # noqa: BLE001
     merchant = None
 
-st.set_page_config(page_title="Solar Site Planner", page_icon="☀️", layout="wide")
+st.set_page_config(page_title="Solar Site Planner", page_icon="☀️", layout="wide",
+                   initial_sidebar_state="collapsed")
 ui_theme.inject_css()
 
 OUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "outputs")
@@ -47,8 +48,9 @@ DEMO_POLY = [[-119.8691, 36.1892], [-119.8553, 36.1892], [-119.8553, 36.1680],
 DEMO_CENTER = [36.1786, -119.8622]
 
 ss = st.session_state
-for k, v in {"center": [36.30, -119.80], "zoom": 14, "polygon": None, "marker": None,
-             "result": None, "place": "", "map_key": 0}.items():
+# the demo parcel is loaded and selected on first open
+for k, v in {"center": list(DEMO_CENTER), "zoom": 15, "polygon": DEMO_POLY, "marker": None,
+             "result": None, "place": "Demo: Kings County, CA", "map_key": 0}.items():
     ss.setdefault(k, v)
 
 
@@ -66,16 +68,23 @@ def fmt_pct(x):
     return f"{x * 100:.1f}%" if isinstance(x, (int, float)) and x == x else "n/a"
 
 
-# ====================================================================================== sidebar
-with st.sidebar:
-    st.title("☀️ Site Planner")
-    st.caption("Parcel → layout → energy → finance → CIM")
-    project_name = st.text_input("Project name", "Project Sunrise")
-    st.subheader("Location")
-    q = st.text_input("Address, place, or 'lat, lon' (worldwide)",
-                      placeholder="e.g. Hanford, CA · Seville, Spain · 36.30, -119.80")
-    c1, c2 = st.columns(2)
-    if c1.button("Search", width="stretch") and q:
+# ====================================================================================== landing
+res = ss.result
+if res is None:
+    ui_theme.hero()
+    bar = None
+else:
+    bar = st.empty()
+
+# ---- start box: project, address search, keys (was the sidebar)
+with st.container(border=True, key="start_box"):
+    st.markdown("##### Start here: enter your site's address")
+    st.caption("The demo parcel (farmland in Kings County, CA) is loaded and selected below so you can explore "
+               "right away. Search an address or 'lat, lon' to move the map, then draw your own parcel.")
+    sc = st.columns([3.2, 0.9, 0.9, 1.7, 1.6], vertical_alignment="bottom")
+    q = sc[0].text_input("Address, place, or 'lat, lon' (worldwide)", key="addr",
+                         placeholder="e.g. Hanford, CA · Seville, Spain · 36.30, -119.80")
+    if sc[1].button("Search", width="stretch", type="primary", key="addr_go") and q:
         try:
             g = ic.geocode(q)
             if g:
@@ -85,39 +94,22 @@ with st.sidebar:
                 st.warning("Not found. Try 'lat, lon'.")
         except Exception as exc:  # noqa: BLE001
             st.error(f"Geocoder unavailable ({exc}). Enter coordinates as 'lat, lon'.")
-    if c2.button("Demo", width="stretch", help="Load the demo site"):
+    if sc[2].button("Demo", width="stretch", help="Reload the demo parcel", key="demo_btn"):
         load_demo()
-    if ss.place:
-        st.caption(f"📍 {ss.place}")
-    st.subheader("Keys (optional)")
-    nrel_key = st.text_input("NREL API key", type="password", value="",
-                             help="Free at developer.nrel.gov/signup. Blank = DEMO_KEY (rate-limited). "
-                                  "Outside the US, PVGIS is used and needs no key.")
+    project_name = sc[3].text_input("Project name", "Project Sunrise", key="pname")
+    nrel_key = sc[4].text_input("NREL API key (optional)", type="password", value="", key="nrel",
+                                help="Free at developer.nrel.gov/signup. Blank = DEMO_KEY (rate-limited). "
+                                     "Outside the US, PVGIS is used and needs no key.")
     if not nrel_key:   # Streamlit Cloud: Settings -> Secrets (NREL_API_KEY = "..."); else env var
         try:
             nrel_key = st.secrets.get("NREL_API_KEY", "")
         except Exception:  # noqa: BLE001  (no secrets.toml)
             nrel_key = ""
         nrel_key = nrel_key or os.environ.get("NREL_API_KEY", "")
-    st.divider()
-    st.caption("Workflow: draw a site → Run analysis → review tabs → Exports. Basic and Advanced "
-               "options are on the main page.")
+    if ss.place:
+        st.caption(f"📍 {ss.place}")
 
-
-# ====================================================================================== main
-res = ss.result
-if res is None:
-    ui_theme.hero(project_name)
-    cta = st.columns([1.1, 4])
-    if cta[0].button("Load demo site", type="primary", width="stretch", key="hero_demo"):
-        load_demo()
-        st.rerun()
-    cta[1].caption("Or search an address in the sidebar and draw your site on the map below. Screening-level "
-                   "tool: benchmark assumptions with typical ranges; every input is editable under Basic and "
-                   "Advanced options.")
-    bar = None
-else:
-    bar = st.empty()
+map_box = st.container()          # satellite / topo map + parcel tools, filled below
 ctx_us = res["us"] if res else True
 opts = ui_options.render({"us": ctx_us, "ec": res.get("ec") if res else None})
 if res and opts.get("us_override") is not None and opts["us_override"] != res["us"]:
@@ -379,10 +371,10 @@ def run_fin(project):
 
 # ====================================================================================== tabs
 warn_box = st.container()
-tabs = st.tabs(["🗺️ Site", "📐 Layout", "🧊 3D view", "⚡ Production", "🔌 Interconnection",
-                "💵 Finance", "📦 Exports"])
-
-with tabs[0]:
+with map_box:
+    st.markdown("##### Site map")
+    st.caption("Switch basemaps (Satellite, Terrain topo, Hillshade, Streets) with the layer box at the top right "
+               "of the map. Draw with ⬟ / ▭, measure with 📏, search with 🔍.")
     left, right = st.columns([3, 1])
     with left:
         m = folium.Map(location=ss.center, zoom_start=ss.zoom, tiles=None, control_scale=True)
@@ -400,13 +392,13 @@ with tabs[0]:
         if ss.marker:
             folium.Marker([ss.marker[1], ss.marker[0]], tooltip="BESS / substation pad",
                           icon=folium.Icon(color="green", icon="flash")).add_to(m)
-        folium.LayerControl(collapsed=True).add_to(m)
+        folium.LayerControl(collapsed=False, position="topright").add_to(m)
         out = st_folium(m, height=600, use_container_width=True, key=f"drawmap{ss.map_key}",
                         returned_objects=["all_drawings"])
         extract_drawings(out)
     with right:
         st.markdown("**How to use**")
-        st.markdown("1. Search a location (sidebar or 🔍 on the map).\n"
+        st.markdown("1. Enter an address above (or 🔍 on the map).\n"
                     "2. Draw a polygon ⬟ or rectangle ▭ around the site.\n"
                     "3. Optional: drop a marker 📍 for the BESS/substation pad.\n"
                     "4. Set Basic / Advanced options above, then **Run analysis**.")
@@ -435,8 +427,7 @@ with tabs[0]:
             st.metric("Drawn area", f"{ac:,.1f} acres", f"{ac * 0.404686:,.1f} ha", delta_color="off")
             st.caption(f"Rule of thumb (5 ac/MWac): **~{ac / 5:,.0f} MWac**")
             if st.button("▶️ Run analysis", type="primary", width="stretch"):
-                run_analysis()
-                st.rerun()
+                ss.run_pending = True      # runs once the options below are read
             if st.button("Clear site", width="stretch"):
                 ss.polygon, ss.marker, ss.result = None, None, None
                 ss.map_key += 1
@@ -444,6 +435,11 @@ with tabs[0]:
         else:
             st.info("No site drawn yet.")
 
+if ss.pop("run_pending", False):
+    run_analysis()
+    st.rerun()
+
+tabs = st.tabs(["📐 Layout", "🧊 3D view", "⚡ Production", "🔌 Interconnection", "💵 Finance", "📦 Exports"])
 res = ss.result
 project = build_project(res) if res else None
 fin, fin_err = run_fin(project) if project else (None, None)
@@ -496,7 +492,7 @@ if res and res["warnings"]:
             st.warning("⚠️ " + w)
 
 # ------------------------------------------------------------------ Layout tab
-with tabs[1]:
+with tabs[0]:
     if not res:
         st.info("Draw a site and run the analysis first.")
     else:
@@ -581,7 +577,7 @@ with tabs[1]:
                 st.warning(terr.message)
 
 # ------------------------------------------------------------------ 3D tab
-with tabs[2]:
+with tabs[1]:
     if not res:
         st.info("Run the analysis first.")
     else:
@@ -601,7 +597,7 @@ with tabs[2]:
         st.pydeck_chart(deck, height=650, width="stretch")
 
 # ------------------------------------------------------------------ Production tab
-with tabs[3]:
+with tabs[2]:
     if not res:
         st.info("Run the analysis first.")
     else:
@@ -632,7 +628,7 @@ with tabs[3]:
                        f"{p['sigma_model_pct']:.1f}%²). Pxx = P50·(1 − z·σ).")
 
 # ------------------------------------------------------------------ Interconnection tab
-with tabs[4]:
+with tabs[3]:
     if not res:
         st.info("Run the analysis first.")
     else:
@@ -680,7 +676,7 @@ with tabs[4]:
                 st.dataframe(qdf, hide_index=True, width="stretch")
 
 # ------------------------------------------------------------------ Finance tab
-with tabs[5]:
+with tabs[4]:
     if not res:
         st.info("Run the analysis first.")
     elif fin is None:
@@ -839,7 +835,7 @@ with tabs[5]:
             st.dataframe(an.style.format(precision=0, thousands=","), width="stretch")
 
 # ------------------------------------------------------------------ Exports tab
-with tabs[6]:
+with tabs[5]:
     if not res:
         st.info("Run the analysis first.")
     else:

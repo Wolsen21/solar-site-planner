@@ -44,6 +44,10 @@ h1, h2, h3, h4 { font-family: 'Space Grotesk', 'Inter', sans-serif !important; l
 [data-testid="stHeader"] { background: rgba(7,9,12,0.6); backdrop-filter: blur(8px); }
 .block-container { padding-top: 1.2rem; max-width: 1500px; }
 
+/* start box (address search) */
+.st-key-start_box { background: linear-gradient(180deg, rgba(255,178,30,.07), rgba(255,178,30,.015));
+  border: 1px solid rgba(255,178,30,.35) !important; border-radius: 4px; padding: 6px 4px; }
+.st-key-start_box h5 { color: var(--amber, #FFB21E); letter-spacing: .02em; }
 /* sidebar */
 section[data-testid="stSidebar"] { background: #0A0D12; border-right: 1px solid var(--line); }
 section[data-testid="stSidebar"] h1 { font-size: 1.05rem; text-transform: uppercase; letter-spacing: .18em; }
@@ -154,7 +158,7 @@ STEPS = [
 ]
 
 
-def hero(project_name: str) -> None:
+def hero(project_name: str = "") -> None:
     """Landing hero, shown until a site has been analysed."""
     st.markdown(f"""
 <div class="ssp-hero"><div class="ssp-inner">
