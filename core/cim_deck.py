@@ -490,10 +490,10 @@ def _maps(project: dict, rows_lonlat, tmp: str, imagery) -> dict:
         if bm is None:
             return {}
         out["source"] = bm.attribution + (f" ({bm.note})" if bm.note else "")
-        out["site_layout"] = deck_maps.site_map(bm, project, os.path.join(tmp, "site_layout.png"), rows_lonlat, 5.6)
+        out["site_layout"] = deck_maps.site_map(bm, project, os.path.join(tmp, "site_layout.jpg"), rows_lonlat, 5.6)
         bw = im.fetch_basemap(im.bounds_for_polygon(poly, pad=0.18, aspect=1.5), 1300, providers)
         if bw:
-            out["site_wide"] = deck_maps.site_map(bw, project, os.path.join(tmp, "site_wide.png"), None, 4.4,
+            out["site_wide"] = deck_maps.site_map(bw, project, os.path.join(tmp, "site_wide.jpg"), None, 4.4,
                                                   layout=False)
         # regional context: fit site + POI candidates
         ic = _g(project, "interconnection", default={})
@@ -508,12 +508,12 @@ def _maps(project: dict, rows_lonlat, tmp: str, imagery) -> dict:
             half = max(half, 1.25 * max(dx, dy))
         bm2 = im.fetch_basemap(im.view_bounds(clon, clat, min(half, 40_000), 7.55 / 5.3), 1700, providers)
         if bm2:
-            out["context"] = deck_maps.context_map(bm2, project, os.path.join(tmp, "context.png"), 7.55)
+            out["context"] = deck_maps.context_map(bm2, project, os.path.join(tmp, "context.jpg"), 7.55)
         cw = max(4500.0, 3.2 * max(site_w_m, site_h_m))
         bm3 = im.fetch_basemap(im.view_bounds(clon - cw / 111_320 / math.cos(math.radians(clat)) * 0.45, clat,
                                               cw, W / H), 2200, providers)
         if bm3:
-            out["cover"] = deck_maps.cover_image(bm3, project, os.path.join(tmp, "cover.png"))
+            out["cover"] = deck_maps.cover_image(bm3, project, os.path.join(tmp, "cover.jpg"))
     except Exception:  # noqa: BLE001
         pass
     return out

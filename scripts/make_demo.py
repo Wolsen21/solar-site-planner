@@ -106,6 +106,13 @@ def main():
     png = cim.render_site_png(proj, os.path.join(a.out, "demo_site.png"), rows_lonlat=lay.rows_ll)
     cim_deck.build_cim_pptx(proj, fin, os.path.join(a.out, "demo_CIM.pptx"), site_png=png, rows_lonlat=lay.rows_ll)
     excel_model.build_workbook(proj, os.path.join(a.out, "demo_finance_model.xlsx"))
+    cim.build_cim_docx(proj, fin, os.path.join(a.out, "demo_CIM.docx"), site_png=png)
+    # PDF of the deck for quick viewing (needs LibreOffice on PATH; skipped otherwise)
+    import shutil
+    import subprocess
+    if shutil.which("soffice"):
+        subprocess.run(["soffice", "--headless", "--convert-to", "pdf", "--outdir", a.out,
+                        os.path.join(a.out, "demo_CIM.pptx")], capture_output=True, timeout=300)
     print("ok", {k: round(v, 1) for k, v in proj["design"].items() if isinstance(v, float)})
 
 

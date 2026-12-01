@@ -20,6 +20,7 @@ from PIL import Image
 from streamlit_folium import st_folium
 
 import ui_options
+import ui_theme
 from core import environment as env
 from core import interconnect as ic
 from core import resource, site
@@ -35,17 +36,26 @@ except Exception:  # noqa: BLE001
     merchant = None
 
 st.set_page_config(page_title="Solar Site Planner", page_icon="☀️", layout="wide")
+ui_theme.inject_css()
 
 OUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "outputs")
 os.makedirs(OUT_DIR, exist_ok=True)
 
-DEMO_POLY = [[-119.812, 36.293], [-119.789, 36.292], [-119.786, 36.304],
-             [-119.798, 36.309], [-119.813, 36.305], [-119.812, 36.293]]
+# Farmland west of the Kings River, Kings County CA (same site as scripts/make_demo.py)
+DEMO_POLY = [[-119.8691, 36.1892], [-119.8553, 36.1892], [-119.8553, 36.1680],
+             [-119.8640, 36.1680], [-119.8691, 36.1730], [-119.8691, 36.1892]]
+DEMO_CENTER = [36.1786, -119.8622]
 
 ss = st.session_state
 for k, v in {"center": [36.30, -119.80], "zoom": 14, "polygon": None, "marker": None,
              "result": None, "place": "", "map_key": 0}.items():
     ss.setdefault(k, v)
+
+
+def load_demo():
+    ss.polygon, ss.center, ss.zoom, ss.result = DEMO_POLY, list(DEMO_CENTER), 15, None
+    ss.place, ss.marker = "Demo: Kings County, CA", None
+    ss.map_key += 1
 
 
 def fmt_m(x):
@@ -59,6 +69,7 @@ def fmt_pct(x):
 # ====================================================================================== sidebar
 with st.sidebar:
     st.title("☀️ Site Planner")
+    st.caption("Parcel → layout → energy → finance → CIM")
     project_name = st.text_input("Project name", "Project Sunrise")
     st.subheader("Location")
     q = st.text_input("Address, place, or 'lat, lon' (worldwide)",
@@ -74,10 +85,8 @@ with st.sidebar:
                 st.warning("Not found. Try 'lat, lon'.")
         except Exception as exc:  # noqa: BLE001
             st.error(f"Geocoder unavailable ({exc}). Enter coordinates as 'lat, lon'.")
-    if c2.button("Load demo site", width="stretch"):
-        ss.polygon, ss.center, ss.zoom, ss.result = DEMO_POLY, [36.30, -119.80], 15, None
-        ss.place, ss.marker = "Demo: Kings County, CA", None
-        ss.map_key += 1
+    if c2.button("Demo", width="stretch", help="Load the demo site"):
+        load_demo()
     if ss.place:
         st.caption(f"📍 {ss.place}")
     st.subheader("Keys (optional)")
@@ -96,10 +105,19 @@ with st.sidebar:
 
 
 # ====================================================================================== main
-st.title(project_name)
-st.caption("Screening-level solar + storage site planner. Placeholder assumptions are flagged ⚠️.")
-
 res = ss.result
+if res is None:
+    ui_theme.hero(project_name)
+    cta = st.columns([1.1, 4])
+    if cta[0].button("Load demo site", type="primary", width="stretch", key="hero_demo"):
+        load_demo()
+        st.rerun()
+    cta[1].caption("Or search an address in the sidebar and draw your site on the map below. Screening-level "
+                   "tool: placeholder assumptions are flagged ⚠️ and every input is editable under Basic and "
+                   "Advanced options.")
+    bar = None
+else:
+    bar = st.empty()
 ctx_us = res["us"] if res else True
 opts = ui_options.render({"us": ctx_us, "ec": res.get("ec") if res else None})
 fin_in = opts["fin"]
@@ -401,6 +419,19 @@ with tabs[0]:
 res = ss.result
 project = build_project(res) if res else None
 fin, fin_err = run_fin(project) if project else (None, None)
+
+if res and bar is not None:
+    _s, _p = res["layout"].stats, res["production"]
+    _sm = (fin or {}).get("summary", {}) if fin else {}
+    _chips = [("MWdc", f"{_s['mwdc']:,.0f}"), ("MWac", f"{_s['mwac']:,.0f}"),
+              ("P50 yr-1", f"{_p.get('p50_mwh', 0) / 1000:,.0f} GWh")]
+    if bess_on:
+        _chips.append(("Storage", f"{bess_mw * bess_h:,.0f} MWh"))
+    if _sm.get("total_capex"):
+        _chips.append(("Capex", fmt_m(_sm["total_capex"])))
+    _chips.append(("Sponsor IRR", fmt_pct(_sm.get("equity_irr")) if _sm else "n/a"))
+    with bar.container():
+        ui_theme.project_bar(project_name, ss.place or res["location"].get("address", ""), _chips)
 
 if res and res["warnings"]:
     with warn_box:

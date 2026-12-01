@@ -113,7 +113,7 @@ def cover_image(bm: Basemap, project: dict, path: str, width_in: float = 13.333)
         ax.fill(x, y, color=AMBER, alpha=0.18, lw=0)
         ax.plot(x, y, color=AMBER, lw=2.0)
     _attrib(ax, bm2, 6)
-    fig.savefig(path, dpi=fig.dpi)
+    fig.savefig(path, dpi=fig.dpi, **({"pil_kwargs": {"quality": 86}} if path.endswith(".jpg") else {}))
     plt.close(fig)
     return path
 
@@ -154,7 +154,7 @@ def context_map(bm: Basemap, project: dict, path: str, width_in: float = 7.0) ->
     _scale_bar(ax, bm, fs - 1)
     _north(ax, bm, fs - 1)
     _attrib(ax, bm, 5.5)
-    fig.savefig(path, dpi=fig.dpi)
+    fig.savefig(path, dpi=fig.dpi, **({"pil_kwargs": {"quality": 86}} if path.endswith(".jpg") else {}))
     plt.close(fig)
     return path
 
@@ -193,7 +193,7 @@ def site_map(bm: Basemap, project: dict, path: str, rows_lonlat=None, width_in: 
     _scale_bar(ax, bm, fs - 1)
     _north(ax, bm, fs - 1)
     _attrib(ax, bm, 5.5)
-    fig.savefig(path, dpi=fig.dpi)
+    fig.savefig(path, dpi=fig.dpi, **({"pil_kwargs": {"quality": 86}} if path.endswith(".jpg") else {}))
     plt.close(fig)
     return path
 
