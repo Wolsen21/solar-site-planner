@@ -21,8 +21,21 @@ DEFAULT_FINANCE = {
     # Capex
     "pv_capex_per_wdc": 1.05,         # $/Wdc all-in EPC (modules, racking, BOS, labor)
     "tracker_adder_per_wdc": 0.08,    # $/Wdc added when single-axis tracker selected
+    # PV EPC from layout quantities (used when capex_method = "Quantity build-up" and the
+    # engineering layout supplied quantities; otherwise pv_capex_per_wdc + tracker adder)
+    "capex_method": "Quantity build-up",
+    "module_price_per_wdc": 0.30,     # $/Wdc delivered modules
+    "racking_tracker_per_wdc": 0.16,  # $/Wdc tracker structure, motors, controls (ex piles)
+    "racking_fixed_per_wdc": 0.10,    # $/Wdc fixed-tilt table structure (ex piles)
+    "pile_cost_each": 300.0,          # $ per driven pile, installed
+    "inverter_per_wac": 0.06,         # $/Wac inverter / MV skid
+    "dc_cable_per_m": 4.0,            # $/m DC collection (strings, harnesses, combiners)
+    "mv_cable_per_m": 60.0,           # $/m 34.5 kV collection, trenched
+    "road_per_km": 200_000.0,         # $/km gravel access road (~6 m)
+    "fence_per_km": 60_000.0,         # $/km 2.1 m chain-link security fence
+    "pv_install_other_per_wdc": 0.45, # $/Wdc install labor, civil, engineering, EPC overhead + margin
     "bess_capex_per_kwh": 280.0,      # $/kWh installed (AC block, PCS, EPC)
-    "interconnection_fixed": 3_000_000.0,   # $ substation / network upgrades (placeholder)
+    "interconnection_fixed": 3_000_000.0,   # $ substation / network upgrades (screening estimate)
     "gen_tie_per_mile": 1_500_000.0,  # $/mile of gen-tie line
     "dev_cost_pct": 4.0,              # % of hard costs: development, legal, permitting
     "contingency_pct": 5.0,           # % of hard costs
@@ -65,6 +78,7 @@ DEFAULT_FINANCE = {
     "itc_transfer_price": 0.92,       # $ received per $1 of credit
     "tax_rate_pct": 25.0,             # combined federal + state
     "macrs_bonus_pct": 0.0,           # bonus depreciation % (2025 law phase-down; default 0)
+    "solar_construction_started": True,  # OBBBA: PV began construction by 7/4/2026 (else PIS by 2027)
     "incentive_regime": "US IRA",     # "US IRA" | "None" (no ITC/PTC, e.g. non-US projects)
     "pv_credit_type": "ITC",          # "ITC" | "PTC" for the PV portion (BESS always ITC)
     "ptc_rate_mwh": 27.5,             # PTC $/MWh year 1 (prevailing wage, inflation-adjusted)
@@ -79,6 +93,9 @@ DEFAULT_FINANCE = {
     "te_pre_flip_cash_pct": 10.0,     # tax-equity share of cash after debt service pre-flip
     "te_post_flip_pct": 5.0,          # tax-equity share of tax items and cash after the flip
     "te_max_pct_of_cost": 45.0,       # cap on TE investment as % of total project cost
+    "te_flip_mode": "Target IRR (yield-based)",  # "Target IRR (yield-based)" | "Fixed year"
+    "te_dro_pct": 15.0,               # TE deficit restoration obligation, % of TE investment
+    "te_buyout": False,               # sponsor buys out the TE's post-flip interest at the flip
     "equity_warning_pct": 10.0,       # flag when sponsor equity < this % of total project cost
     "depreciation_method": "5-yr MACRS",   # "5-yr MACRS" | "Straight-line (years)"
     "depreciation_years": 20,         # used when depreciation_method is straight-line
@@ -138,12 +155,90 @@ DEFAULT_FINANCE = {
     "discount_rate_merchant_pct": 10.0,    # valuation of merchant cash flows (+ terminal value)
 }
 
+# Inputs that are genuinely deal-specific (yellow: confirm before relying on the model).
+# Every other former placeholder is a market benchmark with a typical range.
+PROJECT_SPECIFIC = {
+    "interconnection_fixed", "land_purchase", "land_lease_per_acre_yr", "ppa_price_mwh",
+    "ppa_escalator_pct", "ppa_term_yrs", "bess_toll_per_kw_month", "bess_toll_term_yrs",
+    "solar_construction_started", "te_flip_year", "te_dro_pct", "decom_cost",
+}
+
+SRC_LBNL = "LBNL Utility-Scale Solar / NREL ATB"
+SRC_MKT = "Market terms 2025-26"
+# key: (low, high, source). Percent inputs in percent points, like DEFAULT_FINANCE.
+INPUT_RANGES = {
+    "construction_months": (9, 18, "Typical 50-200 MW build"),
+    "pv_capex_per_wdc": (0.95, 1.30, SRC_LBNL + "; tariff / FEOC sensitive"),
+    "tracker_adder_per_wdc": (0.05, 0.12, SRC_LBNL),
+    "module_price_per_wdc": (0.22, 0.38, "PV module price indices, US delivered; tariff / FEOC sensitive"),
+    "racking_tracker_per_wdc": (0.12, 0.22, "Tracker OEM pricing, ex foundations"),
+    "racking_fixed_per_wdc": (0.07, 0.14, "Fixed-tilt racking pricing, ex foundations"),
+    "pile_cost_each": (200, 450, "Driven W6 steel pile, supply + install; pre-drill / refusal costs more"),
+    "inverter_per_wac": (0.04, 0.09, "Central / string inverter + MV skid"),
+    "dc_cable_per_m": (2.5, 6.0, "DC harness + homerun, installed"),
+    "mv_cable_per_m": (40, 90, "34.5 kV direct-burial, trenched"),
+    "road_per_km": (120_000, 300_000, "Gravel road on compacted subgrade"),
+    "fence_per_km": (40_000, 90_000, "Chain-link with barbed wire, installed"),
+    "pv_install_other_per_wdc": (0.35, 0.60, "Install labor, civil, engineering, EPC overhead + margin"),
+    "bess_capex_per_kwh": (200, 350, "NREL ATB / BNEF, 4-h AC block installed"),
+    "interconnection_fixed": (1_000_000, 15_000_000, "Utility study; network upgrades dominate"),
+    "gen_tie_per_mile": (1_000_000, 3_000_000, "69-230 kV overhead line"),
+    "dev_cost_pct": (3, 8, SRC_MKT),
+    "contingency_pct": (3, 10, SRC_MKT),
+    "pv_opex_per_kwdc_yr": (12, 22, SRC_LBNL + "; O&M + AM + insurance"),
+    "bess_opex_per_kwh_yr": (5, 10, "NREL ATB (~2.5% of capex)"),
+    "bess_augmentation_per_kwh_yr": (2, 5, "Augmentation reserve"),
+    "land_lease_per_acre_yr": (500, 2_000, "Ag land solar leases; site-specific"),
+    "property_tax_pct_capex": (0.0, 1.0, "State-specific; some states exempt solar"),
+    "opex_escalator_pct": (2.0, 3.0, "CPI-linked"),
+    "degradation_pct": (0.4, 0.7, "Mono-PERC / TOPCon warranties"),
+    "ppa_price_mwh": (45, 75, "LevelTen / LBNL PPA indices; market-specific"),
+    "ppa_escalator_pct": (0.0, 2.5, SRC_MKT),
+    "ppa_term_yrs": (10, 25, SRC_MKT),
+    "merchant_price_mwh": (25, 55, "Solar capture price; use an ISO forward curve"),
+    "merchant_escalator_pct": (0.0, 2.5, "Forward-curve dependent"),
+    "rec_price_mwh": (1, 10, "Voluntary / compliance REC markets"),
+    "bess_toll_per_kw_month": (6, 16, "RA / tolling; CAISO high, ERCOT low"),
+    "bess_toll_term_yrs": (10, 20, SRC_MKT),
+    "bess_merchant_spread_mwh": (30, 80, "ISO day-ahead spreads"),
+    "bess_cycles_per_yr": (250, 365, "Warranty limits"),
+    "bess_rte_pct": (83, 88, "LFP AC round trip"),
+    "bess_revenue_escalator_pct": (0.0, 2.0, SRC_MKT),
+    "itc_eligible_pct": (90, 98, "Cost segregation"),
+    "itc_transfer_price": (0.90, 0.95, "Credit transfer market, ITC"),
+    "ptc_rate_mwh": (27.5, 30.0, "IRS inflation-adjusted PTC"),
+    "ptc_escalator_pct": (1.5, 2.5, "Inflation adjustment"),
+    "ptc_transfer_price": (0.93, 0.96, "Credit transfer market, PTC"),
+    "macrs_bonus_pct": (0, 100, "OBBBA restored 100% bonus (post 1/19/2025); TE deals often elect out"),
+    "te_target_irr_pct": (6.5, 9.0, "After-tax flip yield, 2025-26"),
+    "te_flip_year": (5, 10, "ITC ~6; PTC ~10"),
+    "te_pre_flip_alloc_pct": (99, 99, "Standard"),
+    "te_pre_flip_cash_pct": (10, 40, "Higher for PTC deals"),
+    "te_post_flip_pct": (5, 10, "Standard"),
+    "te_max_pct_of_cost": (30, 50, "ITC ~35-45%; PTC ~40-50%"),
+    "te_dro_pct": (0, 50, "Negotiated; often capped"),
+    "construction_loan_rate_pct": (6.0, 8.0, "SOFR + 175-250 bp"),
+    "construction_fee_pct": (0.75, 1.5, SRC_MKT),
+    "equity_lc_fee_pct": (1.0, 2.5, SRC_MKT),
+    "bridge_rate_pct": (6.0, 8.0, "SOFR + 150-225 bp"),
+    "conversion_fee_pct": (0.25, 0.75, SRC_MKT),
+    "debt_rate_pct": (5.5, 7.0, "Swapped SOFR + 150-200 bp"),
+    "debt_fee_pct": (1.0, 2.5, SRC_MKT),
+    "bl_rate_pct": (6.5, 9.0, "Back-leverage, swapped"),
+    "bl_fee_pct": (1.5, 3.0, SRC_MKT),
+    "reserve_interest_pct": (2.0, 4.5, "Money-market yield"),
+    "terminal_value_multiple": (0, 8, "0 = no residual value"),
+    "decom_cost": (0, 5_000_000, "~$20-40k/MW net of salvage"),
+}
+
+
 # Technology choices for layout
 TECHNOLOGIES = ("Fixed tilt", "Single-axis tracker")
 
 ASSUMPTION_NOTES = [
-    "Capex, opex, PPA, merchant and BESS revenue values are placeholder market estimates "
-    "(late-2026 US utility-scale), not quotes. Replace with project-specific numbers.",
+    "Capex, opex, revenue and financing inputs are US utility-scale benchmarks (2025-26) with "
+    "typical ranges on the Excel Inputs sheet; deal terms (PPA, toll, land, interconnection, "
+    "tax-equity DRO / flip) are flagged project-specific and should be confirmed.",
     "Interannual variability of solar resource sigma defaults to 5% (typical NSRDB range "
     "4-6%); combined with 3% model/measurement uncertainty in quadrature.",
     "P-values use a normal distribution: Pxx = P50 x (1 - z * sigma_total); "
@@ -156,6 +251,8 @@ ASSUMPTION_NOTES = [
     "Capacity availability at that POI is NOT checked; see queue context table.",
     "ITC monetized via transferability at the transfer price at COD; ITC basis reduces "
     "depreciable basis by 50% of the credit. 5-yr MACRS. Tax losses assumed usable by sponsor.",
+    "PV EPC is built up from the engineering layout quantities (modules, racking, piles, inverters, "
+    "DC/MV cable, roads, fence, install and EPC margin) when available; otherwise $/Wdc all-in.",
     "Term debt sculpted to a target DSCR on P50 and P99 CFADS during the PPA/contract years; "
     "debt sized as the lesser of the two, capped at max gearing.",
 ]

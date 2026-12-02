@@ -19,7 +19,10 @@ from folium.plugins import Draw, Fullscreen, Geocoder, MeasureControl
 from PIL import Image
 from streamlit_folium import st_folium
 
+from components import site_editor
+
 import ui_options
+import ui_theme
 from core import environment as env
 from core import interconnect as ic
 from core import resource, site
@@ -34,18 +37,32 @@ try:
 except Exception:  # noqa: BLE001
     merchant = None
 
-st.set_page_config(page_title="Solar Site Planner", page_icon="☀️", layout="wide")
+st.set_page_config(page_title="Solar Site Planner", page_icon="☀️", layout="wide",
+                   initial_sidebar_state="collapsed")
+ui_theme.inject_css()
 
 OUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "outputs")
 os.makedirs(OUT_DIR, exist_ok=True)
 
-DEMO_POLY = [[-119.812, 36.293], [-119.789, 36.292], [-119.786, 36.304],
-             [-119.798, 36.309], [-119.813, 36.305], [-119.812, 36.293]]
+# Farmland west of the Kings River, Kings County CA (same site as scripts/make_demo.py)
+DEMO_POLY = [[-119.8691, 36.1892], [-119.8553, 36.1892], [-119.8553, 36.1680],
+             [-119.8640, 36.1680], [-119.8691, 36.1730], [-119.8691, 36.1892]]
+DEMO_CENTER = [36.1786, -119.8622]
 
 ss = st.session_state
-for k, v in {"center": [36.30, -119.80], "zoom": 14, "polygon": None, "marker": None,
-             "result": None, "place": "", "map_key": 0}.items():
+# the demo parcel is loaded and selected on first open
+for k, v in {"center": list(DEMO_CENTER), "zoom": 15, "polygon": DEMO_POLY, "marker": None,
+             "result": None, "place": "Demo: Kings County, CA", "map_key": 0,
+             "blocks": [], "bess_poly": None, "keepouts": [], "last_sig": "",
+             "draw_mode": "Parcel boundary"}.items():
     ss.setdefault(k, v)
+
+
+def load_demo():
+    ss.polygon, ss.center, ss.zoom, ss.result = DEMO_POLY, list(DEMO_CENTER), 15, None
+    ss.place, ss.marker = "Demo: Kings County, CA", None
+    ss.blocks, ss.bess_poly, ss.keepouts = [], None, []
+    ss.map_key += 1
 
 
 def fmt_m(x):
@@ -56,15 +73,23 @@ def fmt_pct(x):
     return f"{x * 100:.1f}%" if isinstance(x, (int, float)) and x == x else "n/a"
 
 
-# ====================================================================================== sidebar
-with st.sidebar:
-    st.title("☀️ Site Planner")
-    project_name = st.text_input("Project name", "Project Sunrise")
-    st.subheader("Location")
-    q = st.text_input("Address, place, or 'lat, lon' (worldwide)",
-                      placeholder="e.g. Hanford, CA · Seville, Spain · 36.30, -119.80")
-    c1, c2 = st.columns(2)
-    if c1.button("Search", width="stretch") and q:
+# ====================================================================================== landing
+res = ss.result
+if res is None:
+    ui_theme.hero()
+    bar = None
+else:
+    bar = st.empty()
+
+# ---- start box: project, address search, keys (was the sidebar)
+with st.container(border=True, key="start_box"):
+    st.markdown("##### Start here: enter your site's address")
+    st.caption("The demo parcel (farmland in Kings County, CA) is loaded and selected below so you can explore "
+               "right away. Search an address or 'lat, lon' to move the map, then draw your own parcel.")
+    sc = st.columns([3.2, 0.9, 0.9, 1.7, 1.6], vertical_alignment="bottom")
+    q = sc[0].text_input("Address, place, or 'lat, lon' (worldwide)", key="addr",
+                         placeholder="e.g. Hanford, CA · Seville, Spain · 36.30, -119.80")
+    if sc[1].button("Search", width="stretch", type="primary", key="addr_go") and q:
         try:
             g = ic.geocode(q)
             if g:
@@ -74,30 +99,28 @@ with st.sidebar:
                 st.warning("Not found. Try 'lat, lon'.")
         except Exception as exc:  # noqa: BLE001
             st.error(f"Geocoder unavailable ({exc}). Enter coordinates as 'lat, lon'.")
-    if c2.button("Load demo site", width="stretch"):
-        ss.polygon, ss.center, ss.zoom, ss.result = DEMO_POLY, [36.30, -119.80], 15, None
-        ss.place, ss.marker = "Demo: Kings County, CA", None
-        ss.map_key += 1
+    if sc[2].button("Demo", width="stretch", help="Reload the demo parcel", key="demo_btn"):
+        load_demo()
+    project_name = sc[3].text_input("Project name", "Project Sunrise", key="pname")
+    nrel_key = sc[4].text_input("NREL API key (optional)", type="password", value="", key="nrel",  # never prefill: a hosted deploy would expose the key
+                                help="Free at developer.nlr.gov/signup. Blank = server key if set, else DEMO_KEY (rate-limited). "
+                                     "Outside the US, PVGIS is used and needs no key.")
+    if not nrel_key:   # Streamlit Cloud: Settings -> Secrets (NREL_API_KEY = "..."); else env var
+        try:
+            nrel_key = st.secrets.get("NREL_API_KEY", "")
+        except Exception:  # noqa: BLE001  (no secrets.toml)
+            nrel_key = ""
+        nrel_key = nrel_key or os.environ.get("NREL_API_KEY", "")
     if ss.place:
         st.caption(f"📍 {ss.place}")
-    st.subheader("Keys (optional)")
-    # Never prefill from the environment: on a hosted deploy that would expose the key to every viewer.
-    # A server-side NREL_API_KEY (env var or Streamlit secret) is still used when this box is blank.
-    nrel_key = st.text_input("NREL API key", type="password", value="",
-                             help="Free at developer.nlr.gov/signup. Blank = server key if set, else DEMO_KEY (rate-limited). "
-                                  "Outside the US, PVGIS is used and needs no key.")
-    st.divider()
-    st.caption("Workflow: draw a site → Run analysis → review tabs → Exports. Basic and Advanced "
-               "options are on the main page.")
 
-
-# ====================================================================================== main
-st.title(project_name)
-st.caption("Screening-level solar + storage site planner. Placeholder assumptions are flagged ⚠️.")
-
-res = ss.result
+map_box = st.container()          # satellite / topo map + parcel tools, filled below
 ctx_us = res["us"] if res else True
 opts = ui_options.render({"us": ctx_us, "ec": res.get("ec") if res else None})
+if res and opts.get("us_override") is not None and opts["us_override"] != res["us"]:
+    st.caption("Region changed since the last analysis: finance inputs use the new region now; "
+               "**Run analysis** again to refresh production and screening.")
+gen_box = st.container()          # one-click generate strip, filled once the model has run
 fin_in = opts["fin"]
 tech, is_tracker = opts["tech"], opts["tech"].startswith("Single")
 bess_on, bess_mw, bess_h = opts["bess_on"], opts["bess_mw"], opts["bess_h"]
@@ -128,18 +151,83 @@ def lonlat_to_latlon(coords):
     return [[c[1], c[0]] for c in coords]
 
 
+DRAW_MODES = ("Parcel boundary", "Array block", "BESS yard", "Keep-out zone")
+
+
 def extract_drawings(out):
+    """Assign the newest shape drawn on the map to the selected draw mode, then redraw."""
     if not out:
         return
-    for f in (out.get("all_drawings") or []):
-        g = f.get("geometry", {})
-        if g.get("type") == "Polygon":
-            ss.polygon = g["coordinates"][0]
-        elif g.get("type") == "Point":
-            ss.marker = g["coordinates"]
+    feats = out.get("all_drawings") or []
+    if not feats:
+        return
+    g = feats[-1].get("geometry", {})
+    sig = json.dumps(g, sort_keys=True)
+    if sig == ss.last_sig:
+        return
+    ss.last_sig = sig
+    if g.get("type") == "Point":
+        ss.marker = g["coordinates"]
+    elif g.get("type") == "Polygon":
+        coords = g["coordinates"][0]
+        mode = ss.draw_mode
+        if mode == "Array block":
+            ss.blocks.append({"name": f"Block {len(ss.blocks) + 1}", "polygon_lonlat": coords,
+                              "azimuth_deg": None})
+        elif mode == "BESS yard":
+            ss.bess_poly = coords
+        elif mode == "Keep-out zone":
+            ss.keepouts.append(coords)
+        else:
+            ss.polygon = coords
+            ss.blocks, ss.bess_poly, ss.keepouts = [], None, []
+    else:
+        return
+    ss.map_key += 1          # clears the drawing layer; stored shapes are redrawn with styles
+    if ss.result is not None and g.get("type") == "Polygon" and ss.draw_mode != "Parcel boundary":
+        ss.relayout_pending = True
+    st.rerun()
 
 
 # ====================================================================================== analysis
+def do_layout(res, poly_ll=None):
+    """(Re)run the row layout and production from cached terrain / screening results.
+    Fast: no network calls, so it runs on every block / BESS / keep-out edit."""
+    o = opts
+    poly_ll = poly_ll or site.polygon_from_lonlat(ss.polygon)
+    proj, terr, best = res["proj"], res["terrain"], res.get("best_poi")
+    lp = site.LayoutParams(
+        technology=tech, gcr=o["gcr"], tilt_deg=o["tilt"], module_w=int(o["module_w"]), dc_ac_ratio=o["dc_ac"],
+        setback_m=o["setback"], packing_factor=o["packing"], target_mwac=o["target_mwac"],
+        bess_enabled=bess_on, bess_mw=bess_mw, bess_mwh=bess_mw * bess_h,
+        bess_lonlat=tuple(ss.marker) if ss.marker else None,
+        poi_lonlat=(best["lon"], best["lat"]) if best else None,
+        azimuth_deg=site.default_azimuth(is_tracker, poly_ll.centroid.y) + o.get("row_rotation", 0.0),
+        blocks=[dict(b) for b in ss.blocks] or None, bess_polygon_lonlat=ss.bess_poly,
+        keepouts_lonlat=ss.keepouts or None, detailed=o.get("detailed", True),
+        road_width_m=o.get("road_width_m", 6.0), inverter_mwac=o.get("inverter_mwac", 4.0),
+        max_axis_slope_pct=o.get("max_axis_slope_pct", 10.0))
+    lay = site.layout_rows(poly_ll, proj, lp, terr.steep_m if terr.ok else None, res.get("excl_m") or {},
+                           terrain_res=terr if terr.ok else None)
+    res["layout"] = lay
+    s = lay.stats
+    for b in s["blocks"]:        # write back the headings actually used (auto ones resolved)
+        for ub in ss.blocks:
+            if ub["name"] == b["name"]:
+                ub["azimuth_used"] = b["azimuth_deg"]
+    grid, qdf = res.get("rank_inputs", (None, None))
+    if grid is not None:
+        res["poi_table"] = ic.rank_pois(grid, s["mwac"], qdf)
+    f = s.get("orientation_factor", 1.0)
+    rsrc = res["rsrc"]
+    rs = dict(rsrc, specific_yield_kwh_kwp=rsrc["specific_yield_kwh_kwp"] * f,
+              monthly_kwh_per_kwp=[m * f for m in rsrc["monthly_kwh_per_kwp"]])
+    res["production"] = resource.build_production(s["mwdc"], s["mwac"], rs, o["sig_iav"], o["sig_mod"], o["avail"])
+    if f < 0.9999:
+        res["production"]["source"] += f" × {f:.3f} row-heading factor"
+    res["layout_notes"] = s.get("layout_notes", [])
+
+
 def run_analysis():
     o = opts
     poly_ll = site.polygon_from_lonlat(ss.polygon)
@@ -152,6 +240,8 @@ def run_analysis():
         st.write("Locating site…")
         loc = ic.reverse_geocode(lat, lon)
         us = (loc.get("country_code") == "US") if loc.get("country_code") else env.is_us(lat, lon)
+        if o.get("us_override") is not None:      # region set on the Basic tab
+            us = bool(o["us_override"])
         res["us"] = us
         res["location"] = {"lat": lat, "lon": lon, "address": ss.place or loc["label"],
                            "state": loc["state"], "county": loc["county"],
@@ -206,25 +296,15 @@ def run_analysis():
         res["poi_table"] = ranked
         best = ranked.iloc[0].to_dict() if not ranked.empty else None
 
-        st.write("Laying out rows and BESS pad…")
-        lp = site.LayoutParams(
-            technology=tech, gcr=o["gcr"], tilt_deg=o["tilt"], module_w=int(o["module_w"]), dc_ac_ratio=o["dc_ac"],
-            setback_m=o["setback"], packing_factor=o["packing"], target_mwac=o["target_mwac"],
-            bess_enabled=bess_on, bess_mw=bess_mw, bess_mwh=bess_mw * bess_h,
-            bess_lonlat=tuple(ss.marker) if ss.marker else None,
-            poi_lonlat=(best["lon"], best["lat"]) if best else None)
-        lay = site.layout_rows(poly_ll, proj, lp, terr.steep_m if terr.ok else None, excl)
-        res["layout"], res["proj"] = lay, proj
-        s = lay.stats
-        if not ranked.empty:   # re-rank with the real MWac
-            res["poi_table"] = ic.rank_pois(grid, s["mwac"], qdf)
-
-        st.write("Modelling production…")
-        rsrc = resource.get_production(lat, lon, tech, o["dc_ac"], o["gcr"], o["tilt"], o["losses"],
-                                       nrel_key or None, o["use_api"], us=us)
-        if rsrc.get("is_estimate"):
-            res["warnings"].append("Production uses the offline estimate: " + rsrc["source"])
-        res["production"] = resource.build_production(s["mwdc"], s["mwac"], rsrc, o["sig_iav"], o["sig_mod"], o["avail"])
+        res["excl_m"], res["rank_inputs"] = excl, (grid, qdf)
+        res["proj"] = proj
+        st.write("Modelling production, then laying out rows and the BESS yard…")
+        res["rsrc"] = resource.get_production(lat, lon, tech, o["dc_ac"], o["gcr"], o["tilt"], o["losses"],
+                                              nrel_key or None, o["use_api"], us=us)
+        if res["rsrc"].get("is_estimate"):
+            res["warnings"].append("Production uses the offline estimate: " + res["rsrc"]["source"])
+        res["best_poi"] = best
+        do_layout(res, poly_ll)
 
         if merchant and us:
             try:
@@ -245,15 +325,34 @@ def selected_poi(res):
     return t.iloc[idx].to_dict()
 
 
+def _poi_alternatives(res, n: int = 5) -> list:
+    t = res.get("poi_table")
+    if t is None or t.empty:
+        return []
+    keep = ["name", "kind", "voltage_kv", "distance_mi", "total_cost", "fits", "queue_requests", "lat", "lon"]
+    return [{k: r.get(k) for k in keep} for r in t.head(n).to_dict("records")]
+
+
+
 def build_project(res) -> dict:
     s, terr, prod = res["layout"].stats, res["terrain"], res["production"]
     ro = res["opts"]
     poi = selected_poi(res) or {}
     fin = dict(fin_in)
     dist = float(poi.get("distance_mi") or 0.0)
+    gt_cost = poi.get("gen_tie_cost")
     if ro.get("auto_ic_cost", True) and poi:
         fin["interconnection_fixed"] = float(poi["poi_cost"] + poi["upgrade_risk_cost"])
         fin["gen_tie_per_mile"] = float(poi["gen_tie_cost"] / dist) if dist > 0 else 0.0
+    # routed gen-tie from the engineering layout replaces the straight line when it ends at this POI
+    gt = (res["layout"].eng or {}).get("gentie") if res["layout"].eng else None
+    dist_basis = "straight line"
+    if gt and gt.get("miles") and poi.get("lon") is not None and \
+            abs(gt["line_lonlat"][-1][0] - poi["lon"]) < 1e-4 and abs(gt["line_lonlat"][-1][1] - poi["lat"]) < 1e-4:
+        per_mi = fin.get("gen_tie_per_mile") or ((gt_cost / dist) if gt_cost and dist > 0 else 0.0)
+        dist, dist_basis = float(gt["miles"]), "routed around wetlands, steep ground and keep-outs"
+        if gt_cost is not None:
+            gt_cost = per_mi * dist
     mwh = bess_mw * bess_h if bess_on else 0.0
     env_ac = s.get("excluded_env_acres", {})
     return {
@@ -273,6 +372,10 @@ def build_project(res) -> dict:
             "gcr": s["gcr"], "row_pitch_m": s["row_pitch_m"], "tilt_deg": s["tilt_deg"],
             "module_w": s["module_w"], "modules": s["modules"], "num_rows": s["num_rows"],
             "acres_per_mwdc": s["acres_per_mwdc"], "rule_of_thumb_mwdc": s["gross_acres"] / 5 * s["dc_ac_ratio"],
+            "orientation_factor": s.get("orientation_factor", 1.0),
+            "blocks": [{k: b[k] for k in ("name", "azimuth_deg", "auto", "usable_acres", "rows", "mwdc")}
+                       for b in s.get("blocks", [])],
+            "quantities": s.get("quantities") or {},
         },
         "storage": {
             "enabled": bess_on, "mw": bess_mw if bess_on else 0.0, "mwh": mwh,
@@ -283,12 +386,15 @@ def build_project(res) -> dict:
         "production": prod,
         "interconnection": {
             "name": poi.get("name", "Not found"), "kind": poi.get("kind", ""),
-            "voltage_kv": poi.get("voltage_kv"), "distance_mi": dist,
+            "voltage_kv": poi.get("voltage_kv"), "distance_mi": dist, "distance_basis": dist_basis,
             "lat": poi.get("lat"), "lon": poi.get("lon"),
             "source": res["grid"].get("source", ""), "queue_context": res.get("queue_msg", ""),
-            "est_gen_tie_cost": poi.get("gen_tie_cost"), "est_poi_cost": poi.get("poi_cost"),
+            "est_gen_tie_cost": gt_cost, "est_poi_cost": poi.get("poi_cost"),
             "est_upgrade_risk_cost": poi.get("upgrade_risk_cost"),
+            "alternatives": _poi_alternatives(res),
         },
+        "layout_objects": site.layout_objects(res["layout"].eng),
+        "market": res.get("market") or {},
         "incentives": {"energy_community": res.get("ec")},
         "finance_inputs": fin,
         "assumptions": list(ASSUMPTION_NOTES) + [
@@ -310,6 +416,28 @@ def _run_fin_cached(project_json: str, case: str):
     return finance.run_finance(json.loads(project_json), case=case)
 
 
+def _slug():
+    return "".join(ch if ch.isalnum() else "_" for ch in project_name).strip("_") or "project"
+
+
+def gen_excel(project):
+    from core import excel_model
+    path = os.path.join(OUT_DIR, f"{_slug()}_finance_model.xlsx")
+    excel_model.build_workbook(project, path, case=case)
+    ss.xlsx = path
+    return path
+
+
+def gen_deck(project, fin, res):
+    from core import cim, cim_deck
+    png = cim.render_site_png(project, os.path.join(OUT_DIR, f"{_slug()}_site.png"),
+                              rows_lonlat=res["layout"].rows_ll)
+    path = os.path.join(OUT_DIR, f"{_slug()}_CIM.pptx")
+    cim_deck.build_cim_pptx(project, fin, path, site_png=png, rows_lonlat=res["layout"].rows_ll)
+    ss.pptx = path
+    return path
+
+
 def run_fin(project):
     try:
         return _run_fin_cached(json.dumps(project, default=str), case), None
@@ -319,37 +447,300 @@ def run_fin(project):
 
 # ====================================================================================== tabs
 warn_box = st.container()
-tabs = st.tabs(["🗺️ Site", "📐 Layout", "🧊 3D view", "⚡ Production", "🔌 Interconnection",
-                "💵 Finance", "📦 Exports"])
+BLOCK_COLORS = ("#3D8BFD", "#A06CFF", "#2EC4B6", "#FF7A59", "#E0C341", "#5AD17A")
 
-with tabs[0]:
+
+def _fc(features):
+    return {"type": "FeatureCollection", "features": features}
+
+
+def _feat(gtype, coords, **props):
+    geom = {"type": "Polygon", "coordinates": [coords]} if gtype == "poly" else {"type": "LineString", "coordinates": coords}
+    return {"type": "Feature", "geometry": geom, "properties": props}
+
+
+def _eng_layers(m, e):
+    """Engineering objects from the detailed layout: trackers, power blocks, roads, yard, gen-tie, fence."""
+    q = e.get("quantities", {})
+    unit = q.get("unit_label", "trackers")
+    if e.get("fence"):
+        folium.GeoJson(_fc([_feat("line", r) for r in e["fence"]["polygons_lonlat"]]),
+                       name=f"Fence ({q.get('fence_km', 0):.1f} km)",
+                       style_function=lambda f: {"color": "#C9CED6", "weight": 1.2, "dashArray": "3 4"}).add_to(m)
+    if e.get("power_blocks"):
+        folium.GeoJson(_fc([_feat("poly", b["polygon_lonlat"], label=f"Power block {b['id']}: {b['mwdc']:.1f} MWdc, "
+                                  f"{b['units']} {unit}") for b in e["power_blocks"] if b["polygon_lonlat"]]),
+                       name=f"Power blocks ({len(e['power_blocks'])})", show=False,
+                       style_function=lambda f: {"color": "#FFB21E", "weight": 1, "fillOpacity": 0.04},
+                       tooltip=folium.GeoJsonTooltip(["label"], labels=False)).add_to(m)
+    if e.get("roads"):
+        folium.GeoJson(_fc([_feat("line", r["line_lonlat"], label=f"{r['kind'].title()} road, {r['width_m']:.0f} m")
+                            for r in e["roads"]]),
+                       name=f"Roads ({q.get('road_km', 0):.1f} km)",
+                       style_function=lambda f: {"color": "#B8A27A", "weight": 4, "opacity": 0.9},
+                       tooltip=folium.GeoJsonTooltip(["label"], labels=False)).add_to(m)
+    if e.get("trackers"):
+        folium.GeoJson(_fc([_feat("poly", t["polygon_lonlat"]) for t in e["trackers"] if t["polygon_lonlat"]]),
+                       name=f"PV {unit} ({len(e['trackers']):,})",
+                       style_function=lambda f: {"color": "#4C8DFF", "weight": 0.6, "fillColor": "#2A5DB0",
+                                                 "fillOpacity": 0.85}).add_to(m)
+    if e.get("dropped"):
+        folium.GeoJson(_fc([_feat("line", d["line_lonlat"]) for d in e["dropped"]]),
+                       name=f"Dropped {unit}: too steep ({len(e['dropped'])})",
+                       style_function=lambda f: {"color": "#FF3B30", "weight": 2, "dashArray": "2 3"}).add_to(m)
+    if e.get("power_blocks"):
+        skids = folium.FeatureGroup(name="Inverter / MV skids")
+        for b in e["power_blocks"]:
+            folium.CircleMarker([b["inverter_lonlat"][1], b["inverter_lonlat"][0]], radius=4, color="#FFB21E",
+                                fill=True, fill_opacity=1, weight=1,
+                                tooltip=f"Skid PB{b['id']}: {b['mwac']:.1f} MWac / {b['mwdc']:.1f} MWdc").add_to(skids)
+        skids.add_to(m)
+    if e.get("bess"):
+        folium.GeoJson(_fc([_feat("poly", b["polygon_lonlat"], kind=b["kind"]) for b in e["bess"]]),
+                       name=f"BESS containers ({q.get('bess_containers', 0)}) + PCS",
+                       style_function=lambda f: {"color": "#00E5A0" if f["properties"]["kind"] == "container"
+                                                 else "#FFFFFF", "weight": 0.8, "fillOpacity": 0.8}).add_to(m)
+    if e.get("substation"):
+        folium.GeoJson(_feat("poly", e["substation"]["polygon_lonlat"]), name="Project substation",
+                       style_function=lambda f: {"color": "#B388FF", "weight": 2, "fillOpacity": 0.45},
+                       tooltip="Project substation").add_to(m)
+    if e.get("gentie"):
+        g = e["gentie"]
+        folium.GeoJson(_feat("line", g["line_lonlat"]), name=f"Gen-tie ({g['miles']:.2f} mi routed)",
+                       style_function=lambda f: {"color": "#FF2D95", "weight": 3.5, "dashArray": "10 6"},
+                       tooltip=f"Gen-tie {g['miles']:.2f} mi routed vs {g['straight_miles'] or 0:.2f} mi straight").add_to(m)
+
+
+def _quantity_rows(q: dict) -> dict:
+    u = q.get("unit_label", "trackers")
+    items = [(f"PV {u}", f"{q['units']:,}"), ("Modules", f"{q['modules']:,}"), ("Piles", f"{q['piles']:,}"),
+             (f"{u.title()} dropped (axis grade)", f"{q['dropped_units_slope']:,}"),
+             ("Power blocks / inverter skids", f"{q['power_blocks']} × {q['inverter_mwac']:.1f} MWac"),
+             ("Roads", f"{q['road_km']:.2f} km ({q['road_acres']:.1f} ac)"), ("Fence", f"{q['fence_km']:.2f} km"),
+             ("DC collection (est.)", f"{q['dc_cable_km']:.1f} km"), ("MV collection (est.)", f"{q['mv_cable_km']:.1f} km"),
+             ("BESS containers / PCS", f"{q['bess_containers']} / {q['bess_pcs']}")]
+    if q.get("gentie_mi_routed"):
+        items.append(("Gen-tie routed / straight", f"{q['gentie_mi_routed']:.2f} / {q['gentie_mi_straight'] or 0:.2f} mi"))
+    return {"Item": [a for a, _ in items], "Quantity": [b for _, b in items]}
+
+
+def _eng_geojson(e) -> list:
+    """Engineering objects as GeoJSON features (Layout GeoJSON export)."""
+    if not e:
+        return []
+    out = [_feat("poly", t["polygon_lonlat"], layer="pv_unit", id=t["id"], block=t["block"],
+                 power_block=t["power_block"], modules=t["modules"]) for t in e["trackers"] if t["polygon_lonlat"]]
+    out += [_feat("poly", b["polygon_lonlat"], layer="power_block", id=b["id"], mwdc=round(b["mwdc"], 3))
+            for b in e["power_blocks"] if b["polygon_lonlat"]]
+    out += [{"type": "Feature", "properties": {"layer": "inverter_skid", "power_block": b["id"]},
+             "geometry": {"type": "Point", "coordinates": b["inverter_lonlat"]}} for b in e["power_blocks"]]
+    out += [_feat("line", r["line_lonlat"], layer="road", kind=r["kind"], width_m=r["width_m"]) for r in e["roads"]]
+    out += [_feat("poly", b["polygon_lonlat"], layer=f"bess_{b['kind']}") for b in e["bess"]]
+    if e.get("substation"):
+        out.append(_feat("poly", e["substation"]["polygon_lonlat"], layer="substation"))
+    if e.get("gentie"):
+        out.append(_feat("line", e["gentie"]["line_lonlat"], layer="gentie", miles=round(e["gentie"]["miles"], 3)))
+    if e.get("fence"):
+        out += [_feat("line", r, layer="fence") for r in e["fence"]["polygons_lonlat"]]
+    return out
+
+
+def _site_map_layers(m, res):
+    """Stored parcel / blocks / BESS yard / keep-outs, plus the last layout if analysed."""
+    if ss.polygon:
+        folium.Polygon(lonlat_to_latlon(ss.polygon), color="#FFB21E", weight=3, fill=True,
+                       fill_opacity=0.06, tooltip="Parcel boundary").add_to(m)
+    lay = res["layout"] if res else None
+    if res:
+        terr = res["terrain"]
+        if terr.ok and terr.raster:
+            folium.raster_layers.ImageOverlay(rgba_to_data_url(terr.raster["image"]),
+                                              bounds=terr.raster["bounds"], name="Slope (green flat → red steep)",
+                                              opacity=0.55, show=False).add_to(m)
+        if lay.excluded_ll is not None:
+            folium.GeoJson(site.geojson(lay.excluded_ll), name="Excluded (setback, slope, wetlands, flood, keep-out)",
+                           style_function=lambda f: {"color": "#FF3B30", "weight": 1, "fillColor": "#FF3B30",
+                                                     "fillOpacity": 0.28}).add_to(m)
+    for i, b in enumerate(ss.blocks):
+        c = BLOCK_COLORS[i % len(BLOCK_COLORS)]
+        az = b.get("azimuth_used", b.get("azimuth_deg"))
+        tip = f"{b['name']} · heading {'auto' if b.get('azimuth_deg') is None else ''}{'' if az is None else f' {az:.0f}°'}"
+        folium.Polygon(lonlat_to_latlon(b["polygon_lonlat"]), color=c, weight=2, dash_array="6",
+                       fill=True, fill_opacity=0.10, tooltip=tip).add_to(m)
+    for k in ss.keepouts:
+        folium.Polygon(lonlat_to_latlon(k), color="#FF3B30", weight=2, fill=True, fill_opacity=0.35,
+                       tooltip="Keep-out zone").add_to(m)
+    if ss.bess_poly:
+        folium.Polygon(lonlat_to_latlon(ss.bess_poly), color="#00E5A0", weight=2, dash_array="4",
+                       fill=False, tooltip="BESS yard (drawn)").add_to(m)
+    if lay is not None and lay.eng:
+        _eng_layers(m, lay.eng)
+    elif lay is not None:
+        rows_fg = folium.FeatureGroup(name=f"PV rows ({lay.stats['num_rows']})")
+        if lay.rows_ll:
+            folium.GeoJson({"type": "MultiLineString", "coordinates": lay.rows_ll},
+                           style_function=lambda f: {"color": "#7FB2FF", "weight": 1.5, "opacity": 0.95}).add_to(rows_fg)
+        rows_fg.add_to(m)
+        if lay.bess_ll is not None:
+            folium.GeoJson(site.geojson(lay.bess_ll), name="BESS + substation yard",
+                           style_function=lambda f: {"color": "#00E5A0", "weight": 2, "fillOpacity": 0.55},
+                           tooltip=f"BESS + project substation ({lay.stats['bess_pad_acres']:.1f} ac)").add_to(m)
+    if ss.marker:
+        folium.Marker([ss.marker[1], ss.marker[0]], tooltip="BESS / substation location",
+                      icon=folium.Icon(color="green", icon="flash")).add_to(m)
+
+
+MODE_HELP = {
+    "Parcel boundary": "Draw the parcel with ⬟ or ▭. Replaces the current parcel and clears blocks.",
+    "Array block": "Draw where the solar goes. Each block gets its own row heading (auto by default). "
+                   "Blocks are trimmed to buildable ground. No blocks = fill the whole parcel.",
+    "BESS yard": "Draw the battery + substation yard. Or drop a 📍 marker and the app sizes the yard there.",
+    "Keep-out zone": "Draw areas to avoid (homes, easements, ponds the screens missed, access roads).",
+}
+
+
+# ====================================================================================== interactive editor
+@st.cache_data(show_spinner=False, ttl=24 * 3600)
+def _editor_image_cached(parcel_json: str):
+    from core import imagery
+    poly = json.loads(parcel_json)
+    b = imagery.bounds_for_polygon(poly, pad=0.35)
+    bm = imagery.fetch_basemap(b, px_w=1600, timeout=8)
+    if bm is None:
+        raise RuntimeError("; ".join(imagery.fetch_basemap.last_errors) or "no imagery provider answered")
+    buf = io.BytesIO()
+    bm.img.convert("RGB").save(buf, format="JPEG", quality=82)
+    w, s_ = imagery.unmerc(bm.bounds[0], bm.bounds[1])
+    e, n = imagery.unmerc(bm.bounds[2], bm.bounds[3])
+    return {"url": "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode(),
+            "bounds": [[w, s_], [e, n]], "source": bm.source}
+
+
+def _editor_image(parcel_json: str):
+    """Site satellite image as an offline basemap for the editor (Google key > Esri > Sentinel-2).
+    Failures are not cached, so a later try can succeed."""
+    try:
+        return _editor_image_cached(parcel_json)
+    except Exception as exc:  # noqa: BLE001
+        st.caption(f"Site image unavailable ({str(exc)[:120]}).")
+        return None
+
+
+def render_site_editor():
+    """MapLibre editor: edits come back as parcel / block polygons + headings / keep-outs / BESS yard."""
+    res_ = ss.result
+    lay = res_["layout"] if res_ else None
+    img = None
+    if ss.polygon and ss.get("editor_img_on"):
+        with st.spinner("Fetching site imagery…"):
+            img = _editor_image(json.dumps(ss.polygon))
+    data = site_editor.editor_data(
+        ss.polygon, ss.blocks, ss.keepouts, ss.bess_poly, lay,
+        center=[ss.center[1], ss.center[0]] if not ss.polygon else None, zoom=ss.zoom, image=img,
+        view=ss.get("editor_view"), basemap="image" if img else "esri", tracker=is_tracker,
+        bess_mw=bess_mw if bess_on else 0, bess_mwh=bess_mw * bess_h if bess_on else 0)
+    ev = site_editor.site_editor(data, height=640, key=f"site_editor{ss.map_key}")
+    st.caption("🖱️ **Select** to drag, rotate (orange handle) and reshape · **Block / Rect** to add array blocks · "
+               "**Paint** keep-outs · click a row for its tracker / module counts · **3D** tilts with terrain. Undo: Ctrl+Z.")
+    st.checkbox("Use downloaded site image as the basemap (for networks that block map tiles)",
+                key="editor_img_on")
+    if not ev or (ev.get("nonce"), ev.get("seq")) == ss.get("editor_seen"):
+        return
+    ss.editor_seen = (ev.get("nonce"), ev.get("seq"))
+    if ev.get("view"):
+        ss.editor_view = ev["view"]
+    pr = res_["proj"] if res_ else None
+    d = site_editor.apply_edit(ev, pr)
+    old_parcel = site_editor._ring(ss.polygon)
+    used = {b["name"]: b.get("azimuth_used") for b in ss.blocks}
+    ss.blocks = [dict(b, azimuth_used=used.get(b["name"])) for b in d["blocks"]]
+    ss.keepouts, ss.bess_poly = d["keepouts"], d["bess_poly"]
+    if d["parcel"] and d["parcel"] != old_parcel:
+        ss.polygon = d["parcel"]
+        if res_:
+            st.toast("Parcel changed: click **Re-run full analysis** to re-screen terrain and wetlands.")
+    elif res_:
+        ss.relayout_pending = True
+    st.rerun()
+
+with map_box:
+    st.markdown("##### Site map and layout")
+    st.caption("Basemaps (Satellite, Terrain topo, Hillshade, Streets) and the slope / exclusion / row layers are "
+               "in the box at the top right of the map. Measure with 📏, search with 🔍.")
+    ss.map_editor = st.segmented_control(
+        "Map", ("Interactive editor", "Classic draw"), default=ss.get("map_editor", "Interactive editor"),
+        key="map_editor_ctl", help="Interactive editor: select, drag, rotate and snap blocks, remove rows "
+        "(with counts), paint keep-outs, 3D with terrain. Classic draw: the original draw-and-replace map."
+    ) or "Interactive editor"
+    use_editor = ss.map_editor == "Interactive editor"
+    if not use_editor:
+        mc = st.columns([2.2, 3], vertical_alignment="center")
+        ss.draw_mode = mc[0].segmented_control("Draw on the map", DRAW_MODES, default=ss.draw_mode,
+                                               key="draw_mode_ctl") or "Parcel boundary"
+        mc[1].caption("✏️ " + MODE_HELP[ss.draw_mode])
     left, right = st.columns([3, 1])
     with left:
-        m = folium.Map(location=ss.center, zoom_start=ss.zoom, tiles=None, control_scale=True)
-        esri_layers(m)
-        Draw(export=False, draw_options={"polyline": False, "circle": False, "circlemarker": False,
-                                          "polygon": {"allowIntersection": False, "showArea": True},
-                                          "rectangle": True, "marker": True},
-             edit_options={"edit": True, "remove": True}).add_to(m)
-        Geocoder(collapsed=True, add_marker=False).add_to(m)
-        MeasureControl(primary_length_unit="miles", primary_area_unit="acres").add_to(m)
-        Fullscreen().add_to(m)
-        if ss.polygon:
-            folium.Polygon(lonlat_to_latlon(ss.polygon), color="#ffcc00", weight=3, fill=True,
-                           fill_opacity=0.08, tooltip="Current site").add_to(m)
-        if ss.marker:
-            folium.Marker([ss.marker[1], ss.marker[0]], tooltip="BESS / substation pad",
-                          icon=folium.Icon(color="green", icon="flash")).add_to(m)
-        folium.LayerControl(collapsed=True).add_to(m)
-        out = st_folium(m, height=600, use_container_width=True, key=f"drawmap{ss.map_key}",
-                        returned_objects=["all_drawings"])
-        extract_drawings(out)
+        if use_editor:
+            render_site_editor()
+        else:
+            m = folium.Map(location=ss.center, zoom_start=ss.zoom, tiles=None, control_scale=True)
+            esri_layers(m)
+            Draw(export=False, draw_options={"polyline": False, "circle": False, "circlemarker": False,
+                                              "polygon": {"allowIntersection": False, "showArea": True},
+                                              "rectangle": True, "marker": True},
+                 edit_options={"edit": False, "remove": False}).add_to(m)
+            Geocoder(collapsed=True, add_marker=False).add_to(m)
+            MeasureControl(primary_length_unit="miles", primary_area_unit="acres").add_to(m)
+            Fullscreen().add_to(m)
+            _site_map_layers(m, ss.result)
+            folium.LayerControl(collapsed=False, position="topright").add_to(m)
+            out = st_folium(m, height=620, use_container_width=True, key=f"drawmap{ss.map_key}",
+                            returned_objects=["all_drawings"])
+            extract_drawings(out)
     with right:
-        st.markdown("**How to use**")
-        st.markdown("1. Search a location (sidebar or 🔍 on the map).\n"
-                    "2. Draw a polygon ⬟ or rectangle ▭ around the site.\n"
-                    "3. Optional: drop a marker 📍 for the BESS/substation pad.\n"
-                    "4. Set Basic / Advanced options above, then **Run analysis**.")
+        res_ = ss.result
+        if ss.polygon:
+            p = site.polygon_from_lonlat(ss.polygon)
+            pr = site.Projector.for_point(p.centroid.x, p.centroid.y)
+            ac = site.acres(pr.fwd(p))
+            if res_:
+                st_ = res_["layout"].stats
+                st.metric("Layout capacity", f"{st_['mwdc']:,.1f} MWdc", f"{st_['mwac']:,.1f} MWac",
+                          delta_color="off")
+                qt = st_.get("quantities") or {}
+                if qt:
+                    st.caption(f"{qt['units']:,} {qt['unit_label']} · {qt['power_blocks']} power blocks · "
+                               f"{qt['road_km']:.1f} km roads" + (f" · gen-tie {qt['gentie_mi_routed']:.2f} mi"
+                                                                  if qt.get("gentie_mi_routed") else ""))
+                st.caption(f"{st_['num_rows']:,} rows on {st_['buildable_acres']:,.0f} buildable of "
+                           f"{ac:,.0f} ac · {st_['acres_per_mwac']:,.1f} ac/MWac "
+                           f"(rule of thumb would say ~{ac / 5:,.0f} MWac)")
+                for n in res_.get("layout_notes") or []:
+                    st.warning(n)
+            else:
+                st.metric("Parcel", f"{ac:,.1f} acres", f"{ac * 0.404686:,.1f} ha", delta_color="off")
+                st.caption(f"Pre-analysis estimate only (5 ac/MWac): ~{ac / 5:,.0f} MWac. **Run analysis** "
+                           "screens slope, wetlands and flood zones and lays out real rows.")
+            if st.button("▶️ Run analysis" if not res_ else "🔄 Re-run full analysis", type="primary",
+                         width="stretch", key="run_btn"):
+                ss.run_pending = True      # runs once the options below are read
+            if res_ and st.button("📐 Update layout", width="stretch", key="relayout_btn",
+                                  help="Re-lays rows with the current blocks, headings and design options using "
+                                       "the cached terrain and screens (no new downloads)."):
+                ss.relayout_pending = True
+            cc = st.columns(2)
+            if cc[0].button("Clear blocks", width="stretch", disabled=not (ss.blocks or ss.bess_poly or ss.keepouts)):
+                ss.blocks, ss.bess_poly, ss.keepouts = [], None, []
+                ss.map_key += 1
+                if res_:
+                    ss.relayout_pending = True
+            if cc[1].button("Clear site", width="stretch"):
+                ss.polygon, ss.marker, ss.result = None, None, None
+                ss.blocks, ss.bess_poly, ss.keepouts = [], None, []
+                ss.map_key += 1
+                st.rerun()
+        else:
+            st.info("No parcel yet: choose **Parcel boundary** and draw it on the map.")
         with st.expander("Paste GeoJSON / coordinates"):
             txt = st.text_area("GeoJSON polygon or [[lon,lat],...]", height=100)
             if st.button("Use pasted shape") and txt.strip():
@@ -368,25 +759,99 @@ with tabs[0]:
                     st.rerun()
                 except Exception as exc:  # noqa: BLE001
                     st.error(f"Could not parse: {exc}")
-        if ss.polygon:
-            p = site.polygon_from_lonlat(ss.polygon)
-            pr = site.Projector.for_point(p.centroid.x, p.centroid.y)
-            ac = site.acres(pr.fwd(p))
-            st.metric("Drawn area", f"{ac:,.1f} acres", f"{ac * 0.404686:,.1f} ha", delta_color="off")
-            st.caption(f"Rule of thumb (5 ac/MWac): **~{ac / 5:,.0f} MWac**")
-            if st.button("▶️ Run analysis", type="primary", width="stretch"):
-                run_analysis()
-                st.rerun()
-            if st.button("Clear site", width="stretch"):
-                ss.polygon, ss.marker, ss.result = None, None, None
-                ss.map_key += 1
-                st.rerun()
-        else:
-            st.info("No site drawn yet.")
 
+    # ---- array blocks: per-block heading + stats
+    if ss.blocks:
+        st.markdown("**Array blocks** · heading = tracker axis bearing (0° = north-south) or fixed-tilt facing "
+                    "azimuth (180° = south). Leave blank for auto (best fit on the block's buildable ground).")
+        stats_by = {b["name"]: b for b in (ss.result["layout"].stats.get("blocks", []) if ss.result else [])}
+        df_b = pd.DataFrame([{
+            "Block": b["name"], "Heading (°)": b.get("azimuth_deg"),
+            "Used (°)": stats_by.get(b["name"], {}).get("azimuth_deg"),
+            "Usable ac": stats_by.get(b["name"], {}).get("usable_acres"),
+            "Rows": stats_by.get(b["name"], {}).get("rows"),
+            "MWdc": stats_by.get(b["name"], {}).get("mwdc")} for b in ss.blocks])
+        ed = st.data_editor(
+            df_b, key=f"blocks_ed{ss.map_key}", num_rows="dynamic", width="stretch", hide_index=True,
+            disabled=["Block", "Used (°)", "Usable ac", "Rows", "MWdc"],
+            column_config={"Heading (°)": st.column_config.NumberColumn(min_value=-180, max_value=360, step=1,
+                                                                         help="Blank = auto"),
+                           "Used (°)": st.column_config.NumberColumn(format="%.0f"),
+                           "Usable ac": st.column_config.NumberColumn(format="%.1f"),
+                           "MWdc": st.column_config.NumberColumn(format="%.1f")})
+        new_blocks, changed = [], len(ed) != len(ss.blocks)
+        by_name = {b["name"]: b for b in ss.blocks}
+        for _, r in ed.iterrows():
+            nm = r["Block"]
+            src = by_name.get(nm)
+            if src is None:            # renamed rows: match by position
+                continue
+            hd = r["Heading (°)"]
+            hd = None if hd is None or (isinstance(hd, float) and np.isnan(hd)) else float(hd)
+            if hd != src.get("azimuth_deg"):
+                changed = True
+            new_blocks.append(dict(src, azimuth_deg=hd))
+        if changed:
+            ss.blocks = new_blocks
+            if ss.result:
+                ss.relayout_pending = True
+            ss.map_key += 1
+            st.rerun()
+
+if ss.pop("run_pending", False):
+    run_analysis()
+    st.rerun()
+if ss.pop("relayout_pending", False) and ss.result is not None:
+    with st.spinner("Updating layout…"):
+        do_layout(ss.result)
+    st.rerun()
+
+tabs = st.tabs(["📐 Layout", "🧊 3D view", "⚡ Production", "🔌 Interconnection", "💵 Finance", "📦 Exports"])
 res = ss.result
 project = build_project(res) if res else None
 fin, fin_err = run_fin(project) if project else (None, None)
+
+if res and bar is not None:
+    _s, _p = res["layout"].stats, res["production"]
+    _sm = (fin or {}).get("summary", {}) if fin else {}
+    _chips = [("MWdc", f"{_s['mwdc']:,.0f}"), ("MWac", f"{_s['mwac']:,.0f}"),
+              ("P50 yr-1", f"{_p.get('p50_mwh', 0) / 1000:,.0f} GWh")]
+    if bess_on:
+        _chips.append(("Storage", f"{bess_mw * bess_h:,.0f} MWh"))
+    if _sm.get("total_capex"):
+        _chips.append(("Capex", fmt_m(_sm["total_capex"])))
+    _chips.append(("Sponsor IRR", fmt_pct(_sm.get("equity_irr")) if _sm else "n/a"))
+    with bar.container():
+        ui_theme.project_bar(project_name, ss.place or res["location"].get("address", ""), _chips)
+
+with gen_box:
+    g = st.columns([1.4, 1, 1, 2.2])
+    if res and project:
+        go = g[0].button("⚡ Generate model + CIM", type="primary", width="stretch", key="gen_all",
+                         disabled=fin is None)
+        if go or ss.pop("gen_pending", False):
+            with st.spinner("Building the Excel model and CIM deck…"):
+                for fn, args, what in ((gen_excel, (project,), "Excel"), (gen_deck, (project, fin, res), "CIM deck")):
+                    try:
+                        fn(*args)
+                    except Exception as exc:  # noqa: BLE001
+                        st.error(f"{what} build failed: {exc}")
+        if ss.get("xlsx") and os.path.exists(ss.xlsx):
+            g[1].download_button("⬇️ Excel model", open(ss.xlsx, "rb").read(), key="dl_x_top",
+                                 file_name=os.path.basename(ss.xlsx), width="stretch")
+        if ss.get("pptx") and os.path.exists(ss.pptx):
+            g[2].download_button("⬇️ CIM deck", open(ss.pptx, "rb").read(), key="dl_p_top",
+                                 file_name=os.path.basename(ss.pptx), width="stretch")
+        g[3].caption("Uses the inputs above. Change a slider and generate again; more formats under **Exports**.")
+    elif ss.get("polygon"):
+        if g[0].button("▶️ Run analysis + generate", type="primary", width="stretch", key="gen_run"):
+            run_analysis()
+            ss.gen_pending = True
+            st.rerun()
+        g[3].caption("Analyzes the drawn site, then builds the Excel model and CIM deck.")
+    else:
+        g[0].button("⚡ Generate model + CIM", width="stretch", key="gen_off", disabled=True)
+        g[3].caption("Load the demo or draw a site on the map first.")
 
 if res and res["warnings"]:
     with warn_box:
@@ -394,7 +859,7 @@ if res and res["warnings"]:
             st.warning("⚠️ " + w)
 
 # ------------------------------------------------------------------ Layout tab
-with tabs[1]:
+with tabs[0]:
     if not res:
         st.info("Draw a site and run the analysis first.")
     else:
@@ -427,12 +892,15 @@ with tabs[1]:
         if lay.excluded_ll is not None:
             folium.GeoJson(site.geojson(lay.excluded_ll), name="All exclusions",
                            style_function=lambda f: {"color": "#ff3b30", "weight": 1, "fillOpacity": 0.2}).add_to(m2)
-        rows_fg = folium.FeatureGroup(name=f"PV rows ({s['num_rows']})")
-        if lay.rows_ll:
-            folium.GeoJson({"type": "MultiLineString", "coordinates": lay.rows_ll},
-                           style_function=lambda f: {"color": "#2b6cff", "weight": 2, "opacity": 0.9}).add_to(rows_fg)
-        rows_fg.add_to(m2)
-        if lay.bess_ll is not None:
+        if lay.eng:
+            _eng_layers(m2, lay.eng)
+        else:
+            rows_fg = folium.FeatureGroup(name=f"PV rows ({s['num_rows']})")
+            if lay.rows_ll:
+                folium.GeoJson({"type": "MultiLineString", "coordinates": lay.rows_ll},
+                               style_function=lambda f: {"color": "#2b6cff", "weight": 2, "opacity": 0.9}).add_to(rows_fg)
+            rows_fg.add_to(m2)
+        if lay.bess_ll is not None and not lay.eng:
             folium.GeoJson(site.geojson(lay.bess_ll), name="BESS + substation pad",
                            style_function=lambda f: {"color": "#00c853", "weight": 2, "fillOpacity": 0.6},
                            tooltip=f"BESS + project substation ({s['bess_pad_acres']:.1f} ac)").add_to(m2)
@@ -440,9 +908,10 @@ with tabs[1]:
         if poi and lay.bess_center:
             folium.Marker([poi["lat"], poi["lon"]], tooltip=f"POI: {poi['name']}",
                           icon=folium.Icon(color="red", icon="bolt", prefix="fa")).add_to(m2)
-            folium.PolyLine([[lay.bess_center[1], lay.bess_center[0]], [poi["lat"], poi["lon"]]],
-                            color="#ff9500", dash_array="8", weight=3,
-                            tooltip=f"Gen-tie ~{poi['route_mi']:.1f} mi routed").add_to(m2)
+            if not (lay.eng and lay.eng.get("gentie")):
+                folium.PolyLine([[lay.bess_center[1], lay.bess_center[0]], [poi["lat"], poi["lon"]]],
+                                color="#ff9500", dash_array="8", weight=3,
+                                tooltip=f"Gen-tie ~{poi['route_mi']:.1f} mi routed").add_to(m2)
         folium.LayerControl(collapsed=False).add_to(m2)
         st_folium(m2, height=540, use_container_width=True, key="layoutmap", returned_objects=[])
 
@@ -463,6 +932,13 @@ with tabs[1]:
                           f"{s['array_acres']:.1f}", f"{s['bess_pad_acres']:.1f}"]}),
                 hide_index=True, width="stretch")
             st.caption("Environmental screens run: " + (", ".join(e.get("ran", [])) or "none"))
+            qt = s.get("quantities") or {}
+            if qt:
+                st.markdown("**Engineering quantities** (screening-grade)")
+                st.dataframe(pd.DataFrame(_quantity_rows(qt)), hide_index=True, width="stretch")
+                st.caption("Whole trackers / tables placed inside the buildable blocks after internal roads; "
+                           "power blocks grouped around inverter skids; cable lengths are Manhattan estimates. "
+                           "Not a substitute for civil or electrical design.")
         with c2:
             st.markdown("**Terrain**")
             if terr.ok:
@@ -479,7 +955,7 @@ with tabs[1]:
                 st.warning(terr.message)
 
 # ------------------------------------------------------------------ 3D tab
-with tabs[2]:
+with tabs[1]:
     if not res:
         st.info("Run the analysis first.")
     else:
@@ -499,7 +975,7 @@ with tabs[2]:
         st.pydeck_chart(deck, height=650, width="stretch")
 
 # ------------------------------------------------------------------ Production tab
-with tabs[3]:
+with tabs[2]:
     if not res:
         st.info("Run the analysis first.")
     else:
@@ -530,7 +1006,7 @@ with tabs[3]:
                        f"{p['sigma_model_pct']:.1f}%²). Pxx = P50·(1 − z·σ).")
 
 # ------------------------------------------------------------------ Interconnection tab
-with tabs[4]:
+with tabs[3]:
     if not res:
         st.info("Run the analysis first.")
     else:
@@ -539,7 +1015,7 @@ with tabs[4]:
             labels = [f"{r['name']} · {('%.0f kV' % r['voltage_kv']) if r['voltage_kv'] == r['voltage_kv'] and r['voltage_kv'] else 'kV n/a'}"
                       f" · {r['route_mi']:.1f} mi · {fmt_m(r['total_cost'])}" for _, r in t.iterrows()]
             st.selectbox("Point of interconnection (ranked by estimated cost)", range(len(labels)),
-                         format_func=lambda i: labels[i], key="poi_idx")
+                         format_func=lambda i, _l=labels: _l[i], key="poi_idx")
             poi = selected_poi(res)
             k = st.columns(5)
             k[0].metric("Routed gen-tie", f"{poi['route_mi']:.1f} mi")
@@ -578,7 +1054,7 @@ with tabs[4]:
                 st.dataframe(qdf, hide_index=True, width="stretch")
 
 # ------------------------------------------------------------------ Finance tab
-with tabs[5]:
+with tabs[4]:
     if not res:
         st.info("Run the analysis first.")
     elif fin is None:
@@ -680,6 +1156,15 @@ with tabs[5]:
             st.markdown("**Capex breakdown**")
             st.dataframe(pd.DataFrame({"Item": [labels.get(k, k) for k in cb], "$M": [v / 1e6 for v in cb.values()]})
                          .style.format({"$M": "{:,.2f}"}), hide_index=True, width="stretch")
+            bu = sm.get("pv_build_up") or {}
+            if bu:
+                w = (res["layout"].stats["mwdc"] or 1) * 1e6
+                st.markdown(f"**PV EPC built from layout quantities** · ${sum(bu.values()) / w:.3f}/Wdc")
+                st.dataframe(pd.DataFrame({"Item": list(bu), "$M": [v / 1e6 for v in bu.values()],
+                                           "$/Wdc": [v / w for v in bu.values()]})
+                             .style.format({"$M": "{:,.2f}", "$/Wdc": "{:.3f}"}), hide_index=True, width="stretch")
+            else:
+                st.caption("PV EPC priced at $/Wdc all-in (no layout quantities, or the method is set to $/Wdc).")
 
         # ---- merchant history -> curve
         st.markdown("### Merchant price history")
@@ -737,7 +1222,7 @@ with tabs[5]:
             st.dataframe(an.style.format(precision=0, thousands=","), width="stretch")
 
 # ------------------------------------------------------------------ Exports tab
-with tabs[6]:
+with tabs[5]:
     if not res:
         st.info("Run the analysis first.")
     else:
@@ -757,10 +1242,7 @@ with tabs[6]:
             st.caption("Live formulas; blue cells are inputs.")
             if st.button("Generate Excel", width="stretch", type="primary"):
                 try:
-                    from core import excel_model
-                    path = os.path.join(OUT_DIR, f"{slug}_finance_model.xlsx")
-                    excel_model.build_workbook(project, path, case=case)
-                    ss.xlsx = path
+                    gen_excel(project)
                 except Exception as exc:  # noqa: BLE001
                     st.error(f"Excel build failed: {exc}")
             if ss.get("xlsx") and os.path.exists(ss.xlsx):
@@ -771,12 +1253,7 @@ with tabs[6]:
             st.caption("Landscape 16:9 deck with editable charts. PDF of the old one-pager is below.")
             if st.button("Generate CIM deck", width="stretch"):
                 try:
-                    from core import cim, cim_deck
-                    png = cim.render_site_png(project, os.path.join(OUT_DIR, f"{slug}_site.png"),
-                                              rows_lonlat=res["layout"].rows_ll)
-                    path = os.path.join(OUT_DIR, f"{slug}_CIM.pptx")
-                    cim_deck.build_cim_pptx(project, fin, path, site_png=png, rows_lonlat=res["layout"].rows_ll)
-                    ss.pptx = path
+                    gen_deck(project, fin, res)
                 except Exception as exc:  # noqa: BLE001
                     st.error(f"CIM deck build failed: {exc}")
             if ss.get("pptx") and os.path.exists(ss.pptx):
@@ -825,6 +1302,7 @@ with tabs[6]:
             if res["layout"].bess_ll is not None:
                 gj["features"].append({"type": "Feature", "properties": {"layer": "bess_pad"},
                                        "geometry": site.geojson(res["layout"].bess_ll)})
+            gj["features"] += _eng_geojson(res["layout"].eng)
             st.download_button("⬇️ Layout GeoJSON", json.dumps(gj), file_name=f"{slug}_layout.geojson",
                                width="stretch")
         st.divider()
