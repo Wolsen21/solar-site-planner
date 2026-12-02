@@ -100,8 +100,8 @@ with st.container(border=True, key="start_box"):
     if sc[2].button("Demo", width="stretch", help="Reload the demo parcel", key="demo_btn"):
         load_demo()
     project_name = sc[3].text_input("Project name", "Project Sunrise", key="pname")
-    nrel_key = sc[4].text_input("NREL API key (optional)", type="password", value="", key="nrel",
-                                help="Free at developer.nrel.gov/signup. Blank = DEMO_KEY (rate-limited). "
+    nrel_key = sc[4].text_input("NREL API key (optional)", type="password", value="", key="nrel",  # never prefill: a hosted deploy would expose the key
+                                help="Free at developer.nlr.gov/signup. Blank = server key if set, else DEMO_KEY (rate-limited). "
                                      "Outside the US, PVGIS is used and needs no key.")
     if not nrel_key:   # Streamlit Cloud: Settings -> Secrets (NREL_API_KEY = "..."); else env var
         try:
